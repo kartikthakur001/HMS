@@ -1,0 +1,55 @@
+using FluentValidation;
+using FluentValidation.AspNetCore;
+using System.Reflection;
+using AppointmentMicroservice.Entities;
+using AppointmentMicroservice.Interfaces;
+using DoctorClient.Interfaces;
+using DoctorClient;
+
+
+var builder = WebApplication.CreateBuilder(args);
+
+// Add services to the container.
+
+builder.Services.AddControllers();
+// Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen();
+using var context = new CosmosDbContext();
+await context.Database.EnsureCreatedAsync();
+builder.Services.AddDbContext<CosmosDbContext>();
+builder.Services.AddScoped<CosmosDbContext>();
+builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(Assembly.GetExecutingAssembly()));
+builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(AppointmentRepository).Assembly));
+builder.Services.AddScoped<IAppointmentRepository, AppointmentRepository>();
+builder.Services.AddScoped<IDoctorServiceClient, DoctorServiceClient>();
+builder.Services.AddFluentValidationAutoValidation();
+builder.Services.AddFluentValidationClientsideAdapters();
+
+
+var app = builder.Build();
+
+// Configure the HTTP request pipeline.
+if (app.Environment.IsDevelopment())
+{
+	app.UseSwagger();
+	app.UseSwaggerUI();
+}
+
+app.UseHttpsRedirection();
+app.UseAuthentication();
+app.UseAuthorization();
+//app.UseMiddleware<CacheMiddleware>();
+app.UseRouting();
+app.MapControllers();
+
+app.Run();
+
+
+
+
+//builder.Services.AddSingleton<ICacheService, CacheService>();
+//builder.Services.AddMemoryCache();
+//builder.Services.AddLazyCache();
+
+

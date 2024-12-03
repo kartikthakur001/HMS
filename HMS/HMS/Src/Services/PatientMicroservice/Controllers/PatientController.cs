@@ -1,0 +1,79 @@
+using MediatR;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using PatientMicroservice.Commands;
+using PatientMicroservice.Entities;
+using PatientMicroservice.Queries;
+
+namespace PatientMicroservice.Controllers
+{
+	[Authorize]
+	[ApiController]
+	[Route("[controller]")]
+	public class PatientController : ControllerBase
+	{
+
+		private readonly IMediator _mediator;
+
+		public PatientController(IMediator mediator)
+		{
+			_mediator = mediator;
+		}
+		/// <summary>
+		/// Creates a new product
+		/// </summary>
+		/// <param name="command">PatientDetails.</param>
+		[HttpPost("RegisterPatientAsync")]
+		public async Task<IActionResult> RegisterPatientAsync([FromBody] UpsertPatientCommand command)
+		{
+			var result = await _mediator.Send(command);
+			return Ok(result);
+		}
+
+		/// <summary>
+		/// Get All Patients from Database
+		/// </summary>
+		[HttpGet("GetAllPatientsDataAsync")]
+		public async Task<List<PatientDto>> GetAllPatientsDataAsync()
+		{
+			var products = await _mediator.Send(new GetAllPatientsQuery());
+			return products;
+		}
+
+		/// <summary>
+		/// Get Details of a product
+		/// </summary>
+		/// <param name="id">product id</param>
+		[HttpGet("{id}/GetPatientDataByIdAsync")]
+		public async Task<IActionResult> GetPatientDataByIdAsync(Guid id)
+		{
+			var product = await _mediator.Send(new GetPatientQuery {PatientId = id });
+			return product == null ? NotFound() : Ok(product);
+
+		}
+
+		/// <summary>
+		/// update an existing product.
+		/// </summary>
+		/// <param name="id">product id</param>
+		/// <param name="command">Patient Details.</param>
+		[HttpPut("UpdatePatientRegistrationAsync")]
+		public async Task<IActionResult> UpdatePatientRegistrationAsync(Guid id,UpsertPatientCommand command)
+		{
+			command.SetId(id);
+			var result = await _mediator.Send(command);
+			return result == null ? NotFound() : Ok(result);
+		}
+
+		/// <summary>
+		/// Delete an existing product.
+		/// </summary>
+		/// <param name="id">product id</param>
+		[HttpDelete("{id}/RemovePatientRegistrationAsync")]
+		public async Task<IActionResult> RemovePatientRegistrationAsync(Guid id)
+		{
+			await _mediator.Send(new DeletePatientCommand { PatientId = id });
+			return Ok("Deleted");
+		}
+	}
+}

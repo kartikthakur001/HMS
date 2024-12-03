@@ -1,0 +1,26 @@
+﻿using MediatR;
+using PatientMicroservice.Interfaces;
+
+namespace PatientMicroservice.Commands
+{
+	public class DeletePatientCommandHandler:IRequestHandler<DeletePatientCommand>
+	{
+		private readonly IPatientRepository _repository;
+
+		public DeletePatientCommandHandler(IPatientRepository repository)
+		{
+			_repository = repository;
+		}
+
+		public async Task Handle(DeletePatientCommand request, CancellationToken cancellationToken)
+		{
+			var ans = await _repository.GetByPatientIdAsync(request.PatientId);
+			if(ans is null)
+			{
+				throw new Exception("Not Found");
+			}
+
+			 await _repository.DeleteAsync(request.PatientId);
+		}
+	}
+}
