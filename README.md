@@ -1,0 +1,1 @@
+A Hospital Management System (HMS) is an integrated software solution designed to manage various aspects of hospital operations, including patient management, staff management, billing, and inventory control. The primary goal of an HMS is to enhance patient care, improve operational efficiency, and facilitate effective management of hospital resources.
