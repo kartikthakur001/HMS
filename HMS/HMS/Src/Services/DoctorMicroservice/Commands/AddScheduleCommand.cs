@@ -4,7 +4,7 @@ using System.Text.Json.Serialization;
 
 namespace DoctorMicroservice.Commands
 {
-	public class AddScheduleCommand : IRequest<ScheduleDto>
+	public class AddScheduleCommand : IRequest<ScheduleDto?>
 	{
 		public string DoctorID  { get; set; }
 		public DayOfWeek DayOfWeek { get; set; }

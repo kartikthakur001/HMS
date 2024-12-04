@@ -2,12 +2,28 @@
 {
 		public class MedicalRecord
 		{
-			public int RecordId { get; set; }
-			public Guid PatientId { get; set; }
-			public int DoctorId { get; set; }
 			public string Diagnosis { get; set; }
 			public string Treatment { get; set; }
 			public DateTime DateOfVisit { get; set; }
 			public string TestResults { get; set; }
+
+			public MedicalRecord(string Diagnosis,string Treatment,DateTime DateOfVisit,string TestResults)
+			{
+				this.Diagnosis = Diagnosis;
+				this.Treatment = Treatment;
+				this.DateOfVisit = DateOfVisit;
+				this.TestResults = TestResults;
+			}
+
+			public void Update(string Diagnosis,string Treatment,DateTime DateOfVisit,string TestResults)
+			{
+				this.Diagnosis = Diagnosis;
+				this.Treatment = Treatment;
+				this.DateOfVisit = DateOfVisit;
+				this.TestResults = TestResults;
+			}
+
+
+
 	    }
 }

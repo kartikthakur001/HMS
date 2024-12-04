@@ -38,11 +38,6 @@ namespace DoctorMicroservice.Entities
             DoctorID = id;
         }
 
-		public void AddSpecialization(Specialization specialization)
-		{
-			Specialization = specialization;
-		}
-
 		public void AddSchedule(Schedule schedule)
 		{
 			Schedule = schedule;

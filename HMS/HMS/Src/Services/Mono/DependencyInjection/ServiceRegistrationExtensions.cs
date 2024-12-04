@@ -15,7 +15,12 @@ namespace Mono.DependencyInjection
 		public static IServiceCollection AddAppointmentService(this IServiceCollection services)
 		{
 			services.AddAutoMapper(typeof(AppointmentMicroservice.Entities.MappingProfile));
-			services.AddHttpClient();
+			services.AddHttpClient("DoctorMicroservice", client =>
+            {
+           client.BaseAddress = new Uri("https://localhost:7041/");
+           client.Timeout = TimeSpan.FromSeconds(30);
+           client.DefaultRequestHeaders.Add("Accept", "application/json");
+            }); 
 			services.AddStackExchangeRedisCache(options =>
 			{
 				options.Configuration = "localhost:6379"; // Connection string for Redis

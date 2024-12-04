@@ -15,7 +15,6 @@ namespace DoctorMicroservice.Entities
 				entity.Property<DateTime>("CreatedAt");
 				entity.HasKey(p => p.DoctorID); // Primary key configuration
 				entity.Property(p => p.DoctorID).ValueGeneratedOnAdd();
-				// entity.OwnsOne(p=>p.Schedule);	
 			});
 		}
 		protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)

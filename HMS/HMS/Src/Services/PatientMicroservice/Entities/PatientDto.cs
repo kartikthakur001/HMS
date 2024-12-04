@@ -16,5 +16,7 @@ namespace PatientMicroservice.Entities
 		public string MedicalHistory { get; init; }
 		public string Allergies { get; init; }
 		public string BloodType { get; init; }
+		public Prescription? prescription {get; init;}
+		public MedicalRecord? medicalRecord { get; init;}
 	}
 }

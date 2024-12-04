@@ -19,25 +19,29 @@ namespace ScheduleMicroservice.Commands
 			_mediator = mediator;
 		}
 
-		public async Task<ScheduleDto> Handle(AddScheduleCommand request, CancellationToken cancellationToken)
+		public async Task<ScheduleDto?> Handle(AddScheduleCommand request, CancellationToken cancellationToken)
 		{
-			var existingSchedule = await _DoctorRepository.GetByDoctorIdAsync(Guid.Parse(request.DoctorID));
+			var doctor = await _DoctorRepository.GetByDoctorIdAsync(Guid.Parse(request.DoctorID));
 
-			if (existingSchedule.Schedule is null)
+			if (doctor is not null)
 			{
-				var schedule = new Schedule(request.DayOfWeek, request.StartTime, request.EndTime, request.IsAvailable);
-				existingSchedule.AddSchedule(schedule);
-				await _DoctorRepository.UpdateEntitiesAsync(existingSchedule);
-				return _mapper.Map<ScheduleDto>(schedule);
-			}
+				if (doctor.Schedule is null)
+				{
+					var schedule = new Schedule(request.DayOfWeek, request.StartTime, request.EndTime, request.IsAvailable);
+					doctor.AddSchedule(schedule);
+					await _DoctorRepository.UpdateEntitiesAsync(doctor);
+					return _mapper.Map<ScheduleDto>(schedule);
+				}
 
-			else
-			{
-				existingSchedule.Schedule.Update(request.DayOfWeek, request.StartTime, request.EndTime, request.IsAvailable);
-                await _DoctorRepository.UpdateEntitiesAsync(existingSchedule);
-				var schedule  = existingSchedule.Schedule;
-				return _mapper.Map<ScheduleDto>(schedule);
+				else
+				{
+					doctor.Schedule.Update(request.DayOfWeek, request.StartTime, request.EndTime, request.IsAvailable);
+					await _DoctorRepository.UpdateEntitiesAsync(doctor);
+					var schedule = doctor.Schedule;
+					return _mapper.Map<ScheduleDto>(schedule);
+				}
 			}
+			return null;
 		}
 	}
 }
