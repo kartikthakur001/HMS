@@ -294,3 +294,4 @@ C:\Kartik\HMS\HMS\HMS\Src\Services\AppointmentMicroservice\bin\Debug\net8.0\Micr
 C:\Kartik\HMS\HMS\HMS\Src\Services\AppointmentMicroservice\bin\Debug\net8.0\Microsoft.Extensions.Options.ConfigurationExtensions.dll
 C:\Kartik\HMS\HMS\HMS\Src\Services\AppointmentMicroservice\bin\Debug\net8.0\Polly.dll
 C:\Kartik\HMS\HMS\HMS\Src\Services\AppointmentMicroservice\bin\Debug\net8.0\Polly.Extensions.Http.dll
+C:\Kartik\HMS\HMS\HMS\Src\Services\AppointmentMicroservice\obj\Debug\net8.0\AppointmentMicroservice.sourcelink.json

@@ -111,3 +111,4 @@ C:\Kartik\HMS\HMS\HMS\Src\Clients\DoctorClient\bin\Debug\net8.0\Microsoft.Extens
 C:\Kartik\HMS\HMS\HMS\Src\Clients\DoctorClient\bin\Debug\net8.0\Microsoft.Extensions.Options.ConfigurationExtensions.dll
 C:\Kartik\HMS\HMS\HMS\Src\Clients\DoctorClient\bin\Debug\net8.0\Polly.dll
 C:\Kartik\HMS\HMS\HMS\Src\Clients\DoctorClient\bin\Debug\net8.0\Polly.Extensions.Http.dll
+C:\Kartik\HMS\HMS\HMS\Src\Clients\DoctorClient\obj\Debug\net8.0\DoctorClient.sourcelink.json
