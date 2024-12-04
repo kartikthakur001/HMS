@@ -77,7 +77,14 @@ namespace PatientMicroservice.Controllers
 		}
 
 		[HttpPut("AddMedicalRecordAsync")]
-		public async Task<IActionResult> AddMedicalRecordAsync([FromBody]AddMedicalRecordCommand command)
+		public async Task<IActionResult> AddMedicalRecordAsync([FromBody] AddMedicalRecordCommand command)
+		{
+			var result = await _mediator.Send(command);
+			return result == null ? NotFound() : Ok(result);
+		}
+
+		[HttpPut("AddPrescriptionAsync")]
+		public async Task<IActionResult> AddPrescriptionAsync([FromBody] AddPrescriptionCommand command)
 		{
 			var result = await _mediator.Send(command);
 			return result == null ? NotFound() : Ok(result);
