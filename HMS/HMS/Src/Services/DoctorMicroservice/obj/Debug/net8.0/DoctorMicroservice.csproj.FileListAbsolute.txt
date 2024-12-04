@@ -274,3 +274,4 @@ C:\Kartik\HMS\HMS\HMS\Src\Services\DoctorMicroservice\bin\Debug\net8.0\Common.ex
 C:\Kartik\HMS\HMS\HMS\Src\Services\DoctorMicroservice\bin\Debug\net8.0\Microsoft.AspNetCore.OpenApi.dll
 C:\Kartik\HMS\HMS\HMS\Src\Services\DoctorMicroservice\bin\Debug\net8.0\Common.dll
 C:\Kartik\HMS\HMS\HMS\Src\Services\DoctorMicroservice\bin\Debug\net8.0\Common.pdb
+C:\Kartik\HMS\HMS\HMS\Src\Services\DoctorMicroservice\obj\Debug\net8.0\DoctorMicroservice.sourcelink.json
