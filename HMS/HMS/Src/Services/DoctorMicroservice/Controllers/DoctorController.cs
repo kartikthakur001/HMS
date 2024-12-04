@@ -9,7 +9,7 @@ namespace DoctorMicroservice.Controllers
 {
 	[Authorize]
 	[ApiController]
-	[Route("HMS/Doctors")]
+	[Route("Doctors")]
 	public class DoctorController : ControllerBase
 	{
 

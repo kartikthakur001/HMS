@@ -52,10 +52,10 @@ namespace PatientMicroservice.Interfaces
 		public async Task DeleteAsync(Guid id)
 		{
 			var ans = await _dbContext.Patients.Where(s => s.PatientId == id).FirstOrDefaultAsync();
-            ClearCache(id);
 			if (ans is not null)
 			{
 				_dbContext.Patients.Remove(ans);
+				ClearCache(id);
 				await _dbContext.SaveChangesAsync();
 			}
 			else
@@ -68,9 +68,7 @@ namespace PatientMicroservice.Interfaces
 		{
 			_dbContext.Patients.Update(patient);
 			await _dbContext.SaveChangesAsync(cancellationToken);
-
 			ClearCache(patient.PatientId);
-
 			return true;
 		}
 
@@ -89,7 +87,7 @@ namespace PatientMicroservice.Interfaces
 
 		private void ClearCache(Guid Id)
 	 {
-		var cacheKey1 = $"patients:{Id}";
+		var cacheKey1 = $"patient:{Id}";
         var cacheKey2 = $"patients";
 		_cacheService.RemoveData(cacheKey1);
 		_cacheService.RemoveData(cacheKey2);

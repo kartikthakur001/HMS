@@ -13,6 +13,8 @@
 			public string MedicalHistory { get; set; }
 			public string Allergies { get; set; }
 			public string BloodType { get; set; }
+			public Prescription? prescription {get; set;}
+			public MedicalRecord? medicalRecord { get; set;}
 
 		public Patient(string Name, DateTime DateOfBirth, string Gender, string ContactNumber, string Email, string Address, string EmergencyContact, string MedicalHistory, string Allergies, string BloodType)
 		{
@@ -40,6 +42,16 @@
 			this.MedicalHistory = MedicalHistory;
 			this.Allergies = Allergies;
 			this.BloodType = BloodType;
+		}
+
+		public void AddMedicalRecord(MedicalRecord medicalRecord)
+		{
+			this.medicalRecord = medicalRecord;
+		}
+
+		public void AddPrescription(Prescription prescription)
+		{
+			this.prescription = prescription;
 		}
 	}
 

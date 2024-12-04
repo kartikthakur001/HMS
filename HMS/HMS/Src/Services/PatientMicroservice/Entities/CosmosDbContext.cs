@@ -8,41 +8,17 @@ namespace PatientMicroservice.Entities
 	{
 		
 		public  DbSet<Patient>? Patients { get; set; }
-		public  DbSet<Prescription>? Prescriptions { get; set; }
-		public  DbSet<MedicalRecord>? MedicalRecords { get; set; }
 
 		protected override void OnModelCreating(ModelBuilder builder)
 		{
 			builder.Entity<Patient>(entity =>
 			{
-
 				entity.ToContainer("Patients");
 				entity.Ignore("DomainEvents");
 				entity.Property<DateTime>("CreatedAt");
 				entity.HasKey(p => p.PatientId); // Primary key configuration
 				entity.Property(p => p.PatientId).ValueGeneratedOnAdd();
 			});
-
-			builder.Entity<Prescription>(entity =>
-			{
-
-				entity.ToContainer("Prescriptions");
-				entity.Ignore("DomainEvents");
-				entity.Property<DateTime>("CreatedAt");
-				entity.HasKey(p => p.PrescriptionId); // Primary key configuration
-				entity.Property(p => p.PrescriptionId).ValueGeneratedOnAdd();
-			});
-
-			builder.Entity<MedicalRecord>(entity =>
-			{
-
-				entity.ToContainer("MedicalRecords");
-				entity.Ignore("DomainEvents");
-				entity.Property<DateTime>("CreatedAt");
-				entity.HasKey(p => p.RecordId); // Primary key configuration
-				entity.Property(p => p.RecordId).ValueGeneratedOnAdd();
-			});
-
 		}
 
 		protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)

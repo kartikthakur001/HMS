@@ -9,7 +9,7 @@ namespace AppointmentMicroservice.Controllers
 {
 	[Authorize]
 	[ApiController]
-	[Route("[controller]")]
+	[Route("Appointments")]
 	public class AppointmentController : ControllerBase
 	{
 		private readonly IMediator _mediator;
