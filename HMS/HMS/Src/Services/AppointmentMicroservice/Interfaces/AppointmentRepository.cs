@@ -1,31 +1,31 @@
 ﻿using AppointmentMicroservice.Entities;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
-using DoctorClient;
+using PatientClient;
+using Common.Caching;
+using System.Text.Json;
 namespace AppointmentMicroservice.Interfaces
 {
 	public class AppointmentRepository : IAppointmentRepository
 	{
 		private readonly CosmosDbContext _dbContext;
 		private readonly IMediator _mediator;
-		private readonly IDoctorServiceClient _doctorServiceClient;
-		public AppointmentRepository(CosmosDbContext dbContext,IMediator mediator,IDoctorServiceClient doctorServiceClient)
+
+		private readonly ICacheService _cacheService;
+		
+		public AppointmentRepository(CosmosDbContext dbContext, IMediator mediator, ICacheService cacheService)
 		{
 			_dbContext = dbContext;
 			_mediator = mediator;
-            _doctorServiceClient = doctorServiceClient;
+			
+			_cacheService = cacheService;
 		}
 		public async Task<bool> AddEntitiesAsync(Appointment appointment, CancellationToken cancellationToken = default)
 		{
 			_dbContext.Entry(appointment).Property("CreatedAt").CurrentValue = DateTime.UtcNow;
-
-			var e =  _doctorServiceClient.GetDoctorByIdAsync(appointment.DoctorID , cancellationToken);
-			if(e is not null)
-			{
-            await _dbContext.Appointments.AddAsync(appointment);
-			}
-			await _dbContext.SaveChangesAsync(cancellationToken);
-			return true;
+				await _dbContext.Appointments.AddAsync(appointment);
+				await _dbContext.SaveChangesAsync(cancellationToken);
+				return true;
 		}
 
 		public async Task DeleteAsync(Guid id)
@@ -35,6 +35,7 @@ namespace AppointmentMicroservice.Interfaces
 			if (ans is not null)
 			{
 				_dbContext.Appointments.Remove(ans);
+				ClearCache(id);
 				await _dbContext.SaveChangesAsync();
 			}
 			else
@@ -45,21 +46,46 @@ namespace AppointmentMicroservice.Interfaces
 
 		public async Task<List<Appointment>> GetAllAppointmentsAsync()
 		{
-			return await _dbContext.Appointments.ToListAsync();
+			var cacheKey = $"appointments";
+			var cachedDataString = await _cacheService.GetCacheDataAsync<string>(cacheKey);
+			if (!string.IsNullOrEmpty(cachedDataString))
+			{
+				return JsonSerializer.Deserialize<List<Appointment>>(cachedDataString);
+			}
+			var data = await _dbContext.Appointments.ToListAsync();
+			var serializedData = JsonSerializer.Serialize(data);
+			await _cacheService.SetCacheDataAsync<String>(cacheKey, serializedData);
+			return data;
 		}
 
 		public async Task<Appointment?> GetByAppointmentIdAsync(Guid id)
 		{
-		   var appointment = await _dbContext.Appointments.Where(x => x.AppointmentID == id).FirstOrDefaultAsync(); // Simulated database fetch
-           return appointment;
+			var cacheKey = $"appointment:{id}";
+			var cachedDataString = await _cacheService.GetCacheDataAsync<string>(cacheKey);
+			if (!string.IsNullOrEmpty(cachedDataString))
+			{
+				return JsonSerializer.Deserialize<Appointment>(cachedDataString);
+			}
+			var data = await _dbContext.Appointments.Where(x => x.AppointmentID == id).FirstOrDefaultAsync();
+			var serializedData = JsonSerializer.Serialize(data);
+			await _cacheService.SetCacheDataAsync<String>(cacheKey, serializedData);
+			return data;
 		}
 
 		public async Task<bool> UpdateEntitiesAsync(Appointment appointment, CancellationToken cancellationToken = default)
 		{
 			_dbContext.Appointments.Update(appointment);
 			await _dbContext.SaveChangesAsync(cancellationToken);
-			//await _mediator.TriggerDomainEventsAsync(_dbContext, cancellationToken);
+			ClearCache(appointment.AppointmentID);
 			return true;
+		}
+
+		private void ClearCache(Guid Id)
+		{
+			var cacheKey1 = $"appointment:{Id}";
+			var cacheKey2 = $"appointments";
+			_cacheService.RemoveData(cacheKey1);
+			_cacheService.RemoveData(cacheKey2);
 		}
 	}
 }

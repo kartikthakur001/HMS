@@ -26,16 +26,16 @@ namespace AppointmentMicroservice.Controllers
 		public async Task<IActionResult> FixAppointmentAsync([FromBody] UpsertAppointmentCommand command)
 		{
 			var result = await _mediator.Send(command);
-			return Ok(result);
+			return result == null ? NotFound() : Ok(result);
 		}
 
 		/// <summary>
-		/// Get All Appointments from Database
+		/// Get All Appointments
 		/// </summary>
 		[HttpGet("GetAllAppointmentsAsync")]
 		public async Task<List<AppointmentDto>> GetAllAppointmentsAsync()
 		{
-			var appointments = await _mediator.Send(new GetAllAppointmentsQuery());
+			var appointments = await _mediator.Send(new GetAllAppointmentsQuery{});
 			return appointments;
 		}
 
@@ -47,11 +47,7 @@ namespace AppointmentMicroservice.Controllers
 		public async Task<IActionResult> GetAppointmentByIdAsync(Guid id)
 		{
 			var appointment = await _mediator.Send(new GetAppointmentQuery { AppointmentId = id });
-			if (appointment == null)
-			{
-				return NotFound();
-			}
-			return Ok(appointment);
+			return appointment == null ? NotFound() : Ok(appointment);
 		}
 
 		/// <summary>
@@ -64,8 +60,6 @@ namespace AppointmentMicroservice.Controllers
 		{
 			command.SetId(id);
 			var result = await _mediator.Send(command);
-			if (result == null)
-				return NotFound();
 			return Ok(result);
 		}
 

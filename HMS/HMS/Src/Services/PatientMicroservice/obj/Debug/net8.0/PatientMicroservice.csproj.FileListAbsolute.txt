@@ -275,3 +275,8 @@ C:\Kartik\HMS\HMS\HMS\Src\Services\PatientMicroservice\bin\Debug\net8.0\Microsof
 C:\Kartik\HMS\HMS\HMS\Src\Services\PatientMicroservice\bin\Debug\net8.0\Common.dll
 C:\Kartik\HMS\HMS\HMS\Src\Services\PatientMicroservice\bin\Debug\net8.0\Common.pdb
 C:\Kartik\HMS\HMS\HMS\Src\Services\PatientMicroservice\obj\Debug\net8.0\PatientMicroservice.sourcelink.json
+C:\Kartik\HMS\HMS\HMS\Src\Services\PatientMicroservice\bin\Debug\net8.0\PatientClient.deps.json
+C:\Kartik\HMS\HMS\HMS\Src\Services\PatientMicroservice\bin\Debug\net8.0\PatientClient.runtimeconfig.json
+C:\Kartik\HMS\HMS\HMS\Src\Services\PatientMicroservice\bin\Debug\net8.0\PatientClient.exe
+C:\Kartik\HMS\HMS\HMS\Src\Services\PatientMicroservice\bin\Debug\net8.0\PatientClient.dll
+C:\Kartik\HMS\HMS\HMS\Src\Services\PatientMicroservice\bin\Debug\net8.0\PatientClient.pdb

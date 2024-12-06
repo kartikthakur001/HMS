@@ -33,7 +33,7 @@ builder.Services.AddStackExchangeRedisCache(options =>
     options.Configuration = builder.Configuration["RedisCacheOptions:Configuration"];
     options.InstanceName = builder.Configuration["RedisCacheOptions:InstanceName"];
 });
-// builder.Services.AddScoped<ICacheService, CacheService>();
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.

@@ -3,8 +3,10 @@ using FluentValidation.AspNetCore;
 using System.Reflection;
 using AppointmentMicroservice.Entities;
 using AppointmentMicroservice.Interfaces;
-using DoctorClient.Interfaces;
-using DoctorClient;
+
+using PatientClient;
+using PatientClient.Interfaces;
+using Common.Caching;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -22,7 +24,11 @@ builder.Services.AddScoped<CosmosDbContext>();
 builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(Assembly.GetExecutingAssembly()));
 builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(AppointmentRepository).Assembly));
 builder.Services.AddScoped<IAppointmentRepository, AppointmentRepository>();
-builder.Services.AddScoped<IDoctorServiceClient, DoctorServiceClient>();
+builder.Services.AddScoped<ICacheService, CacheService>();
+builder.Services.AddScoped<IPatientServiceClient, PatientServiceClient>();
+builder.Services.AddScoped<IApiService, ApiService>();
+builder.Services.AddHttpClient();
+builder.Services.AddHttpContextAccessor();
 builder.Services.AddFluentValidationAutoValidation();
 builder.Services.AddFluentValidationClientsideAdapters();
 

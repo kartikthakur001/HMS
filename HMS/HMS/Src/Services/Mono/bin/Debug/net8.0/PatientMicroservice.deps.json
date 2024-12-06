@@ -17,6 +17,7 @@
           "Microsoft.AspNetCore.Authentication.JwtBearer": "8.0.11",
           "Microsoft.EntityFrameworkCore.Cosmos": "9.0.0",
           "Microsoft.Extensions.Caching.StackExchangeRedis": "9.0.0",
+          "PatientClient": "1.0.0",
           "StackExchange.Redis": "2.8.22",
           "Swashbuckle.AspNetCore": "6.4.0"
         },
@@ -704,6 +705,16 @@
         "runtime": {
           "Common.dll": {}
         }
+      },
+      "PatientClient/1.0.0": {
+        "dependencies": {
+          "MediatR": "12.4.1",
+          "Microsoft.AspNetCore.OpenApi": "8.0.3",
+          "Swashbuckle.AspNetCore": "6.4.0"
+        },
+        "runtime": {
+          "PatientClient.dll": {}
+        }
       }
     }
   },
@@ -1148,6 +1159,11 @@
       "hashPath": "system.windows.extensions.6.0.0.nupkg.sha512"
     },
     "Common/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "PatientClient/1.0.0": {
       "type": "project",
       "serviceable": false,
       "sha512": ""

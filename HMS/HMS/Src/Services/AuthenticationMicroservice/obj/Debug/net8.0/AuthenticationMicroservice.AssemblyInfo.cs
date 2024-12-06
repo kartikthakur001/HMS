@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("AuthenticationMicroservice")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+01abc6f35b087a98656fef0448fb442de92dafdb")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+0b2f4ac4686f08ce1ebc8fe98f1b498387622acc")]
 [assembly: System.Reflection.AssemblyProductAttribute("AuthenticationMicroservice")]
 [assembly: System.Reflection.AssemblyTitleAttribute("AuthenticationMicroservice")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

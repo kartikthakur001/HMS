@@ -27,14 +27,14 @@ namespace PatientMicroservice.Commands
 			{
 				if (patient.prescription is null)
 				{
-					var prescription = new Prescription(request.DoctorId,request.MedicineDetails, request.DateIssued, request.DosageInstructions);
+					var prescription = new Prescription(request.DoctorId,request.MedicineDetails, request.DateIssued);
 					patient.AddPrescription(prescription);
 					await _PatientRepository.UpdateEntitiesAsync(patient);
 					return patient.prescription;
 				}
 				else
 				{
-					patient.prescription.Update(request.DoctorId,request.MedicineDetails, request.DateIssued, request.DosageInstructions);
+					patient.prescription.Update(request.DoctorId,request.MedicineDetails, request.DateIssued);
 					await _PatientRepository.UpdateEntitiesAsync(patient);
 					return patient.prescription;
 				}
