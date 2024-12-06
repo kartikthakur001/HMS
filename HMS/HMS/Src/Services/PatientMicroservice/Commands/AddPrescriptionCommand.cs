@@ -8,8 +8,7 @@ namespace PatientMicroservice.Commands
 	{
 		public string PatientID  { get; set; }
 		public string DoctorId { get; set; }
-		public IList<string> MedicineDetails { get; set; }
+		public IList<MedicineDetail> MedicineDetails { get; set; }
 		public DateTime DateIssued { get; set; }
-		public string DosageInstructions { get; set; }
 	}
 }

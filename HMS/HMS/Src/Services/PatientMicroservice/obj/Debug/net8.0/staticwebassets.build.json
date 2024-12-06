@@ -1,11 +1,22 @@
 {
   "Version": 1,
-  "Hash": "egp3nDa40ys67sCGZGWt9/UHRRX8w+KALqa2bc8soXo=",
+  "Hash": "rULphjzGuEXkFT1VAXpZrIeJePSn96r59SV56myxMHk=",
   "Source": "PatientMicroservice",
   "BasePath": "_content/PatientMicroservice",
   "Mode": "Default",
   "ManifestType": "Build",
   "ReferencedProjectsConfiguration": [
+    {
+      "Identity": "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Clients\\PatientClient\\PatientClient.csproj",
+      "Version": 2,
+      "Source": "PatientClient",
+      "GetPublishAssetsTargets": "ComputeReferencedStaticWebAssetsPublishManifest;GetCurrentProjectPublishStaticWebAssetItems",
+      "AdditionalPublishProperties": "",
+      "AdditionalPublishPropertiesToRemove": "WebPublishProfileFile;Configuration;Platform;TargetFramework",
+      "GetBuildAssetsTargets": "GetCurrentProjectBuildStaticWebAssetItems",
+      "AdditionalBuildProperties": "",
+      "AdditionalBuildPropertiesToRemove": "WebPublishProfileFile;Configuration;Platform;TargetFramework"
+    },
     {
       "Identity": "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Common\\Common.csproj",
       "Version": 2,

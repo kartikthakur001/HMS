@@ -6,7 +6,6 @@ namespace AppointmentMicroservice.Entities
 	public class CosmosDbContext :DbContext
 	{
 		public DbSet<Appointment> Appointments { get; set; }
-		public DbSet<Schedule> Schedules { get; set; }
 
 		protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
 		{
@@ -31,15 +30,6 @@ namespace AppointmentMicroservice.Entities
 				entity.Property<DateTime>("CreatedAt");
 				entity.HasKey(p => p.AppointmentID); 
 				entity.Property(p => p.AppointmentID).ValueGeneratedOnAdd();
-			});
-
-			modelBuilder.Entity<Schedule>(entity =>
-			{
-
-				entity.ToContainer("Schedules");
-				entity.Property<DateTime>("CreatedAt");
-				entity.HasKey(p => p.ScheduleID); 
-				entity.Property(p => p.ScheduleID).ValueGeneratedOnAdd();
 			});
 		}
 	}

@@ -4,7 +4,8 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using Mono.DependencyInjection;
-
+using PatientClient;
+using PatientClient.Interfaces;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -17,70 +18,88 @@ builder.Services.AddAuthService();
 builder.Services.AddPatientService();
 builder.Services.AddAppointmentService();
 builder.Services.AddDoctorService();
-
-var apiServiceSettings=builder.Configuration.GetSection("ApiServiceSettings").Get<ApiServiceSettings>();
+builder.Services.AddScoped<IPatientServiceClient, PatientServiceClient>();
+builder.Services.AddScoped<IApiService, ApiService>();
+builder.Services.AddHttpContextAccessor();
+var apiServiceSettings = builder
+    .Configuration.GetSection("ApiServiceSettings")
+    .Get<ApiServiceSettings>();
 
 builder.Services.AddApiService(apiServiceSettings);
 
-builder.Services.AddSwaggerGen(c => {
-	c.SwaggerDoc("v1", new OpenApiInfo
-	{
-		Title = "JWTToken_Auth_API",
-		Version = "v1"
-	});
-	c.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme()
-	{
-		Name = "Authorization",
-		Type = SecuritySchemeType.ApiKey,
-		Scheme = "Bearer",
-		BearerFormat = "JWT",
-		In = ParameterLocation.Header,
-		Description = "JWT Authorization header using the Bearer scheme. \r\n\r\n Enter 'Bearer' [space] and then your token in the text input below.\r\n\r\nExample: \"Bearer 1safsfsdfdfd\"",
-	});
-	c.AddSecurityRequirement(new OpenApiSecurityRequirement {
-		{
-			new OpenApiSecurityScheme {
-				Reference = new OpenApiReference {
-					Type = ReferenceType.SecurityScheme,
-						Id = "Bearer"
-				}
-			},
-			new string[] {}
-		}
-	});
+builder.Services.AddSwaggerGen(c =>
+{
+    // Define the Swagger document
+    c.SwaggerDoc("v1", new OpenApiInfo { Title = "JWTToken_Auth_API", Version = "v1" });
+
+    // Configure JWT Bearer authentication
+    var securityScheme = new OpenApiSecurityScheme
+    {
+        Name = "Authorization",
+        Type = SecuritySchemeType.ApiKey,
+        Scheme = "Bearer",
+        BearerFormat = "JWT",
+        In = ParameterLocation.Header,
+        Description =
+            "JWT Authorization header using the Bearer scheme. \r\n\r\n"
+            + "Enter 'Bearer' [space] and then your token in the text input below.\r\n\r\n"
+            + "Example: \"Bearer 1qwertyuiop\"",
+    };
+
+    c.AddSecurityDefinition("Bearer", securityScheme);
+
+    // Add security requirement for the defined scheme
+    c.AddSecurityRequirement(
+        new OpenApiSecurityRequirement
+        {
+            {
+                new OpenApiSecurityScheme
+                {
+                    Reference = new OpenApiReference
+                    {
+                        Type = ReferenceType.SecurityScheme,
+                        Id = "Bearer",
+                    },
+                },
+                Array.Empty<string>() // No scopes required
+            },
+        }
+    );
 });
 
-builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer(options =>
-{
-	options.RequireHttpsMetadata = false;
-	options.SaveToken = true;
+builder
+    .Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+        options.RequireHttpsMetadata = false;
+        options.SaveToken = true;
 #pragma warning disable CS8604 // Possible null reference argument.
-	options.TokenValidationParameters = new TokenValidationParameters()
-	{
-		ValidateIssuer = true,
-		ValidateAudience = true,
-		ValidateLifetime = true,
-		ValidateIssuerSigningKey = true,
-		ValidAudience = builder.Configuration["Jwt:Audience"],
-		ValidIssuer = builder.Configuration["Jwt:Issuer"],
-		IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(builder.Configuration["Jwt:Key"]))
-	};
+        options.TokenValidationParameters = new TokenValidationParameters()
+        {
+            ValidateIssuer = true,
+            ValidateAudience = true,
+            ValidateLifetime = true,
+            ValidateIssuerSigningKey = true,
+            ValidAudience = builder.Configuration["Jwt:Audience"],
+            ValidIssuer = builder.Configuration["Jwt:Issuer"],
+            IssuerSigningKey = new SymmetricSecurityKey(
+                Encoding.UTF8.GetBytes(builder.Configuration["Jwt:Key"])
+            ),
+        };
 #pragma warning restore CS8604 // Possible null reference argument.
-});
+    });
 
 builder.Services.AddAuthorization(options =>
 {
-	options.DefaultPolicy = new AuthorizationPolicyBuilder(
-		JwtBearerDefaults.AuthenticationScheme)
-			.RequireAuthenticatedUser()
-			.Build();
+    options.DefaultPolicy = new AuthorizationPolicyBuilder(JwtBearerDefaults.AuthenticationScheme)
+        .RequireAuthenticatedUser()
+        .Build();
 });
 
-// Configure Redis distributed cache
 builder.Services.AddStackExchangeRedisCache(options =>
 {
-    options.Configuration = "localhost:6379"; // Replace with your Redis server configuration
-    options.InstanceName = "SampleInstance"; // Optional: specify an instance name
+    options.Configuration = builder.Configuration["RedisCacheOptions:Configuration"]; // Connection string for Redis
+    options.InstanceName = builder.Configuration["RedisCacheOptions:InstanceName"]; // Optional instance name
 });
 
 var app = builder.Build();
@@ -88,8 +107,8 @@ var app = builder.Build();
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
-	app.UseSwagger();
-	app.UseSwaggerUI();
+    app.UseSwagger();
+    app.UseSwaggerUI();
 }
 
 app.UseHttpsRedirection();
@@ -99,5 +118,3 @@ app.UseAuthorization();
 app.MapControllers();
 
 app.Run();
-
-

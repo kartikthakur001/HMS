@@ -18,8 +18,8 @@ namespace AppointmentMicroservice.Queries
 
 		public async Task<AppointmentDto> Handle(GetAppointmentQuery request, CancellationToken cancellationToken)
 		{
-			var patient = await _patientRepository.GetByAppointmentIdAsync(request.AppointmentId);
-			return _mapper.Map<AppointmentDto>(patient);
+			var appointment = await _patientRepository.GetByAppointmentIdAsync(request.AppointmentId);
+			return _mapper.Map<AppointmentDto>(appointment);
 		}
 	
 	}

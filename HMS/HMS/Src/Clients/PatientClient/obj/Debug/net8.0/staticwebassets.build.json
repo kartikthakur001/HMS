@@ -1,0 +1,11 @@
+{
+  "Version": 1,
+  "Hash": "W+7QyrwVDvn6RtZA1SAh60GXkM8lk1/87OhOoHOJOQE=",
+  "Source": "PatientClient",
+  "BasePath": "_content/PatientClient",
+  "Mode": "Default",
+  "ManifestType": "Build",
+  "ReferencedProjectsConfiguration": [],
+  "DiscoveryPatterns": [],
+  "Assets": []
+}

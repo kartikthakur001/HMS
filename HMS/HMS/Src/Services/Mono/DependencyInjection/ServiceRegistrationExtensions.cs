@@ -1,9 +1,9 @@
 ﻿using AppointmentMicroservice.Interfaces;
 using AuthenticationMicroservice.Interfaces;
 using Common.Caching;
-using DoctorClient;
-using DoctorClient.Interfaces;
 using DoctorMicroservice.Interfaces;
+using PatientClient;
+using PatientClient.Interfaces;
 using PatientMicroservice.Interfaces;
 using PatientMicroservice.Queries;
 
@@ -15,20 +15,9 @@ namespace Mono.DependencyInjection
 		public static IServiceCollection AddAppointmentService(this IServiceCollection services)
 		{
 			services.AddAutoMapper(typeof(AppointmentMicroservice.Entities.MappingProfile));
-			services.AddHttpClient("DoctorMicroservice", client =>
-            {
-           client.BaseAddress = new Uri("https://localhost:7041/");
-           client.Timeout = TimeSpan.FromSeconds(30);
-           client.DefaultRequestHeaders.Add("Accept", "application/json");
-            }); 
-			services.AddStackExchangeRedisCache(options =>
-			{
-				options.Configuration = "localhost:6379"; // Connection string for Redis
-				options.InstanceName = "SampleInstance"; // Optional instance name
-			});
 			services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(AppointmentRepository).Assembly));
 			services.AddScoped<IAppointmentRepository, AppointmentRepository>();
-			services.AddHttpClient<IDoctorServiceClient, DoctorServiceClient>();
+            services.AddScoped<IPatientServiceClient, PatientServiceClient>();
 			services.AddScoped<AppointmentMicroservice.Entities.CosmosDbContext>();
 			services.AddSingleton<IHostedService, DbInitializerService>();
 			services.AddControllers().AddApplicationPart(typeof(AppointmentMicroservice.Controllers.AppointmentController).Assembly);
@@ -51,11 +40,6 @@ namespace Mono.DependencyInjection
 		{
 			services.AddAutoMapper(typeof(DoctorMicroservice.Entities.MappingProfile));
 			services.AddHttpClient();
-			services.AddStackExchangeRedisCache(options =>
-			{
-				options.Configuration = "localhost:6379"; // Connection string for Redis
-				options.InstanceName = "SampleInstance"; // Optional instance name
-			});
 			services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(DoctorRepository).Assembly));
 			services.AddScoped<IDoctorRepository, DoctorRepository>();
 			services.AddScoped<DoctorMicroservice.Entities.CosmosDbContext>();
@@ -69,11 +53,6 @@ namespace Mono.DependencyInjection
 		{
 			services.AddAutoMapper(typeof(PatientMicroservice.Entities.MappingProfile));
 			services.AddHttpClient();
-			services.AddStackExchangeRedisCache(options =>
-			{
-				options.Configuration = "localhost:6379"; // Connection string for Redis
-				options.InstanceName = "SampleInstance"; // Optional instance name
-			});
 			services.AddScoped<ICacheService, CacheService>();
 			services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(PatientRepository).Assembly));
 			services.AddScoped<IPatientRepository, PatientRepository>();
@@ -84,16 +63,15 @@ namespace Mono.DependencyInjection
 
 			return services;
 		}
-
-		public static IServiceCollection AddApiService(this IServiceCollection services,ApiServiceSettings serviceSettings)
-        {
-			services.AddHttpClient<IDoctorServiceClient, DoctorServiceClient>("DoctorServiceClient", client =>
-             {
-               client.BaseAddress = serviceSettings.GetBaseUri(serviceSettings.Apis.Keys.First());
-             });
-			 return services;
+			public  static IServiceCollection AddApiService(this IServiceCollection services, ApiServiceSettings settings)
+           {
+            foreach (var key in settings.Apis.Keys)
+            {
+                services.AddHttpClient(key, client => client.BaseAddress = settings.GetBaseUri(key));
+            }
+            return services.AddTransient<IApiService, ApiService>();
         }
-
+    
 	}
 }
 
