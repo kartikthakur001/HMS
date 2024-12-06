@@ -11,21 +11,21 @@ namespace AppointmentMicroservice.Commands
 		private readonly IMapper _mapper;
 		private readonly IAppointmentRepository _AppointmentRepository;
 		private readonly IMediator _mediator;
-		private readonly IPatientServiceClient _doctorServiceClient;
+		private readonly IPatientServiceClient _patientServiceClient;
 
 		public UpsertAppointmentCommandHandler(IMapper mapper, IAppointmentRepository AppointmentRepository, IPatientServiceClient patientServiceClient, IMediator mediator)
 		{
 			_mapper = mapper;
 			_AppointmentRepository = AppointmentRepository;
 			_mediator = mediator;
-			_doctorServiceClient = patientServiceClient;
+			_patientServiceClient = patientServiceClient;
 		}
 
 		public async Task<AppointmentDto?> Handle(UpsertAppointmentCommand request, CancellationToken cancellationToken)
 		{
-			var d = _doctorServiceClient.GetPatientDataByIdAsync(request.PatientID, cancellationToken);
+			var d = _patientServiceClient.GetPatientDataByIdAsync(request.PatientID, cancellationToken);
 			
-			if (d is not null)
+			if (d.Result is not null)
 			{
 				var existingAppointment = await _AppointmentRepository.GetByAppointmentIdAsync(request.AppointmentID);
 

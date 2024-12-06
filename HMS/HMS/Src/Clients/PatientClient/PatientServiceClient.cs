@@ -5,7 +5,8 @@ using PatientClient.Interfaces;
 
 namespace PatientClient
 {
-    public record PatientServiceClient : IPatientServiceClient
+    public class PatientServiceClient : IPatientServiceClient
+
     {
         private readonly IApiService _apiservice;
 
@@ -15,7 +16,8 @@ namespace PatientClient
         }
         public Task<IActionResult?> GetPatientDataByIdAsync(Guid id,CancellationToken cancellationToken)
         {
-             var url = $"Patients/{id}/GetPatientDataByIdAsync";
+             var url = $"https://localhost:7041/Patients/{id}/GetPatientDataByIdAsync";
+             
             return _apiservice.GetAsync<IActionResult>("PatientMicroservice", url, cancellationToken);
         }
     }
