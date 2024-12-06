@@ -5,6 +5,8 @@ C:\Kartik\HMS\HMS\HMS\Src\Clients\PatientClient\bin\Debug\net8.0\PatientClient.d
 C:\Kartik\HMS\HMS\HMS\Src\Clients\PatientClient\bin\Debug\net8.0\PatientClient.runtimeconfig.json
 C:\Kartik\HMS\HMS\HMS\Src\Clients\PatientClient\bin\Debug\net8.0\PatientClient.dll
 C:\Kartik\HMS\HMS\HMS\Src\Clients\PatientClient\bin\Debug\net8.0\PatientClient.pdb
+C:\Kartik\HMS\HMS\HMS\Src\Clients\PatientClient\bin\Debug\net8.0\MediatR.dll
+C:\Kartik\HMS\HMS\HMS\Src\Clients\PatientClient\bin\Debug\net8.0\MediatR.Contracts.dll
 C:\Kartik\HMS\HMS\HMS\Src\Clients\PatientClient\bin\Debug\net8.0\Microsoft.AspNetCore.OpenApi.dll
 C:\Kartik\HMS\HMS\HMS\Src\Clients\PatientClient\bin\Debug\net8.0\Microsoft.OpenApi.dll
 C:\Kartik\HMS\HMS\HMS\Src\Clients\PatientClient\bin\Debug\net8.0\Swashbuckle.AspNetCore.Swagger.dll
@@ -32,5 +34,3 @@ C:\Kartik\HMS\HMS\HMS\Src\Clients\PatientClient\obj\Debug\net8.0\refint\PatientC
 C:\Kartik\HMS\HMS\HMS\Src\Clients\PatientClient\obj\Debug\net8.0\PatientClient.pdb
 C:\Kartik\HMS\HMS\HMS\Src\Clients\PatientClient\obj\Debug\net8.0\PatientClient.genruntimeconfig.cache
 C:\Kartik\HMS\HMS\HMS\Src\Clients\PatientClient\obj\Debug\net8.0\ref\PatientClient.dll
-C:\Kartik\HMS\HMS\HMS\Src\Clients\PatientClient\bin\Debug\net8.0\MediatR.dll
-C:\Kartik\HMS\HMS\HMS\Src\Clients\PatientClient\bin\Debug\net8.0\MediatR.Contracts.dll

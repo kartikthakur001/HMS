@@ -12,20 +12,21 @@ namespace AppointmentMicroservice.Interfaces
 		private readonly IMediator _mediator;
 
 		private readonly ICacheService _cacheService;
-		
+
 		public AppointmentRepository(CosmosDbContext dbContext, IMediator mediator, ICacheService cacheService)
 		{
 			_dbContext = dbContext;
 			_mediator = mediator;
-			
+
 			_cacheService = cacheService;
 		}
 		public async Task<bool> AddEntitiesAsync(Appointment appointment, CancellationToken cancellationToken = default)
 		{
 			_dbContext.Entry(appointment).Property("CreatedAt").CurrentValue = DateTime.UtcNow;
-				await _dbContext.Appointments.AddAsync(appointment);
-				await _dbContext.SaveChangesAsync(cancellationToken);
-				return true;
+			await _dbContext.Appointments.AddAsync(appointment);
+			await _dbContext.SaveChangesAsync(cancellationToken);
+			ClearCache(appointment.AppointmentID);
+			return true;
 		}
 
 		public async Task DeleteAsync(Guid id)

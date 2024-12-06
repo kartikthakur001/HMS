@@ -21,7 +21,6 @@
   
    <ItemGroup>
     <ProjectReference Include="..\..\Common\Common.csproj" />
-    <ProjectReference Include="..\..\Clients\DoctorClient\DoctorClient.csproj" />
   </ItemGroup>
 
 </Project>

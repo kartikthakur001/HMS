@@ -26,6 +26,7 @@ C:\Kartik\HMS\HMS\HMS\Src\Common\obj\Debug\net8.0\Common.AssemblyInfo.cs
 C:\Kartik\HMS\HMS\HMS\Src\Common\obj\Debug\net8.0\Common.csproj.CoreCompileInputs.cache
 C:\Kartik\HMS\HMS\HMS\Src\Common\obj\Debug\net8.0\Common.MvcApplicationPartsAssemblyInfo.cs
 C:\Kartik\HMS\HMS\HMS\Src\Common\obj\Debug\net8.0\Common.MvcApplicationPartsAssemblyInfo.cache
+C:\Kartik\HMS\HMS\HMS\Src\Common\obj\Debug\net8.0\Common.sourcelink.json
 C:\Kartik\HMS\HMS\HMS\Src\Common\obj\Debug\net8.0\staticwebassets.build.json
 C:\Kartik\HMS\HMS\HMS\Src\Common\obj\Debug\net8.0\staticwebassets.development.json
 C:\Kartik\HMS\HMS\HMS\Src\Common\obj\Debug\net8.0\staticwebassets\msbuild.Common.Microsoft.AspNetCore.StaticWebAssets.props
@@ -40,4 +41,3 @@ C:\Kartik\HMS\HMS\HMS\Src\Common\obj\Debug\net8.0\refint\Common.dll
 C:\Kartik\HMS\HMS\HMS\Src\Common\obj\Debug\net8.0\Common.pdb
 C:\Kartik\HMS\HMS\HMS\Src\Common\obj\Debug\net8.0\Common.genruntimeconfig.cache
 C:\Kartik\HMS\HMS\HMS\Src\Common\obj\Debug\net8.0\ref\Common.dll
-C:\Kartik\HMS\HMS\HMS\Src\Common\obj\Debug\net8.0\Common.sourcelink.json
