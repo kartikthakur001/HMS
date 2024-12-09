@@ -1,11 +1,23 @@
 {
   "Version": 1,
-  "Hash": "W+7QyrwVDvn6RtZA1SAh60GXkM8lk1/87OhOoHOJOQE=",
+  "Hash": "A45G58GWYK+EDtbFpWB+8hwZwQJVwyBJmlkY/GA0mRw=",
   "Source": "PatientClient",
   "BasePath": "_content/PatientClient",
   "Mode": "Default",
   "ManifestType": "Build",
-  "ReferencedProjectsConfiguration": [],
+  "ReferencedProjectsConfiguration": [
+    {
+      "Identity": "C:\\HMS\\HMS\\HMS\\Src\\Common\\Common.csproj",
+      "Version": 2,
+      "Source": "Common",
+      "GetPublishAssetsTargets": "ComputeReferencedStaticWebAssetsPublishManifest;GetCurrentProjectPublishStaticWebAssetItems",
+      "AdditionalPublishProperties": "Configuration=Debug;Platform=AnyCPU",
+      "AdditionalPublishPropertiesToRemove": "WebPublishProfileFile;TargetFramework",
+      "GetBuildAssetsTargets": "GetCurrentProjectBuildStaticWebAssetItems",
+      "AdditionalBuildProperties": "Configuration=Debug;Platform=AnyCPU",
+      "AdditionalBuildPropertiesToRemove": "WebPublishProfileFile;TargetFramework"
+    }
+  ],
   "DiscoveryPatterns": [],
   "Assets": []
 }

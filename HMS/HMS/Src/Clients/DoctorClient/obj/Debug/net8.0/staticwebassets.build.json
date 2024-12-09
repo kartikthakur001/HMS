@@ -1,0 +1,23 @@
+{
+  "Version": 1,
+  "Hash": "g6zM5/zBHLQ3KJKZVKzviiVCEziOp4atJDg0CRFOeQc=",
+  "Source": "DoctorClient",
+  "BasePath": "_content/DoctorClient",
+  "Mode": "Default",
+  "ManifestType": "Build",
+  "ReferencedProjectsConfiguration": [
+    {
+      "Identity": "C:\\HMS\\HMS\\HMS\\Src\\Common\\Common.csproj",
+      "Version": 2,
+      "Source": "Common",
+      "GetPublishAssetsTargets": "ComputeReferencedStaticWebAssetsPublishManifest;GetCurrentProjectPublishStaticWebAssetItems",
+      "AdditionalPublishProperties": "Configuration=Debug;Platform=AnyCPU",
+      "AdditionalPublishPropertiesToRemove": "WebPublishProfileFile;TargetFramework",
+      "GetBuildAssetsTargets": "GetCurrentProjectBuildStaticWebAssetItems",
+      "AdditionalBuildProperties": "Configuration=Debug;Platform=AnyCPU",
+      "AdditionalBuildPropertiesToRemove": "WebPublishProfileFile;TargetFramework"
+    }
+  ],
+  "DiscoveryPatterns": [],
+  "Assets": []
+}

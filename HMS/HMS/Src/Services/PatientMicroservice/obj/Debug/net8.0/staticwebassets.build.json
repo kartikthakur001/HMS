@@ -1,24 +1,24 @@
 {
   "Version": 1,
-  "Hash": "rULphjzGuEXkFT1VAXpZrIeJePSn96r59SV56myxMHk=",
+  "Hash": "Rsq40RoyfYpD84a8X8hrrdKxVb9v9A8SbYwnJSoXVvg=",
   "Source": "PatientMicroservice",
   "BasePath": "_content/PatientMicroservice",
   "Mode": "Default",
   "ManifestType": "Build",
   "ReferencedProjectsConfiguration": [
     {
-      "Identity": "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Clients\\PatientClient\\PatientClient.csproj",
+      "Identity": "C:\\HMS\\HMS\\HMS\\Src\\Clients\\PatientClient\\PatientClient.csproj",
       "Version": 2,
       "Source": "PatientClient",
       "GetPublishAssetsTargets": "ComputeReferencedStaticWebAssetsPublishManifest;GetCurrentProjectPublishStaticWebAssetItems",
-      "AdditionalPublishProperties": "",
-      "AdditionalPublishPropertiesToRemove": "WebPublishProfileFile;Configuration;Platform;TargetFramework",
+      "AdditionalPublishProperties": "Configuration=Debug;Platform=AnyCPU",
+      "AdditionalPublishPropertiesToRemove": "WebPublishProfileFile;TargetFramework",
       "GetBuildAssetsTargets": "GetCurrentProjectBuildStaticWebAssetItems",
-      "AdditionalBuildProperties": "",
-      "AdditionalBuildPropertiesToRemove": "WebPublishProfileFile;Configuration;Platform;TargetFramework"
+      "AdditionalBuildProperties": "Configuration=Debug;Platform=AnyCPU",
+      "AdditionalBuildPropertiesToRemove": "WebPublishProfileFile;TargetFramework"
     },
     {
-      "Identity": "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Common\\Common.csproj",
+      "Identity": "C:\\HMS\\HMS\\HMS\\Src\\Common\\Common.csproj",
       "Version": 2,
       "Source": "Common",
       "GetPublishAssetsTargets": "ComputeReferencedStaticWebAssetsPublishManifest;GetCurrentProjectPublishStaticWebAssetItems",

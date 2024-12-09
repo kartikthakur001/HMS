@@ -1,7 +1,6 @@
-using System.Net.Http.Headers;
-using Microsoft.AspNetCore.Mvc;
+using Common.APIService;
 using PatientClient.DTOs;
-using PatientClient.Interfaces;
+
 
 namespace PatientClient
 {
@@ -14,11 +13,11 @@ namespace PatientClient
         {
             _apiservice = apiservice;
         }
-        public Task<IActionResult?> GetPatientDataByIdAsync(Guid id,CancellationToken cancellationToken)
+        public Task<PatientDto?> GetPatientDataByIdAsync(Guid id,CancellationToken cancellationToken)
         {
-             var url = $"https://localhost:7041/Patients/{id}/GetPatientDataByIdAsync";
+             var url = $"Patients/{id}/GetPatientDataByIdAsync";
              
-            return _apiservice.GetAsync<IActionResult>("PatientMicroservice", url, cancellationToken);
+            return _apiservice.GetAsync<PatientDto>("Microservices", url, cancellationToken);
         }
     }
 }

@@ -10,6 +10,7 @@
         "dependencies": {
           "AutoMapper": "13.0.1",
           "Common": "1.0.0",
+          "DoctorClient": "1.0.0",
           "FluentValidation": "11.10.0",
           "FluentValidation.AspNetCore": "11.3.0",
           "LazyCache.AspNetCore": "2.4.0",
@@ -704,6 +705,16 @@
         "runtime": {
           "Common.dll": {}
         }
+      },
+      "DoctorClient/1.0.0": {
+        "dependencies": {
+          "Common": "1.0.0",
+          "Microsoft.AspNetCore.OpenApi": "8.0.3",
+          "Swashbuckle.AspNetCore": "6.4.0"
+        },
+        "runtime": {
+          "DoctorClient.dll": {}
+        }
       }
     }
   },
@@ -1148,6 +1159,11 @@
       "hashPath": "system.windows.extensions.6.0.0.nupkg.sha512"
     },
     "Common/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "DoctorClient/1.0.0": {
       "type": "project",
       "serviceable": false,
       "sha512": ""

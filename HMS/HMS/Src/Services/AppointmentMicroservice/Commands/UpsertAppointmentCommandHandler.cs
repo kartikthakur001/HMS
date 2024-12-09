@@ -3,6 +3,7 @@ using MediatR;
 using AppointmentMicroservice.Entities;
 using AppointmentMicroservice.Interfaces;
 using PatientClient;
+using DoctorClient;
 
 namespace AppointmentMicroservice.Commands
 {
@@ -13,19 +14,24 @@ namespace AppointmentMicroservice.Commands
 		private readonly IMediator _mediator;
 		private readonly IPatientServiceClient _patientServiceClient;
 
-		public UpsertAppointmentCommandHandler(IMapper mapper, IAppointmentRepository AppointmentRepository, IPatientServiceClient patientServiceClient, IMediator mediator)
+		private readonly IDoctorServiceClient _doctorServiceClient;
+		
+
+		public UpsertAppointmentCommandHandler(IMapper mapper, IAppointmentRepository AppointmentRepository, IPatientServiceClient patientServiceClient,IDoctorServiceClient doctorServiceClient, IMediator mediator)
 		{
 			_mapper = mapper;
 			_AppointmentRepository = AppointmentRepository;
 			_mediator = mediator;
 			_patientServiceClient = patientServiceClient;
+			_doctorServiceClient = doctorServiceClient;
 		}
 
 		public async Task<AppointmentDto?> Handle(UpsertAppointmentCommand request, CancellationToken cancellationToken)
 		{
-			var d = _patientServiceClient.GetPatientDataByIdAsync(request.PatientID, cancellationToken);
+			var p = _patientServiceClient.GetPatientDataByIdAsync(request.PatientID, cancellationToken);
+			var d = _doctorServiceClient.GetDoctorByIdAsync(request.DoctorID,cancellationToken);
 			
-			if (d.Result is not null)
+			if (d.Result is not null && p.Result is not null )
 			{
 				var existingAppointment = await _AppointmentRepository.GetByAppointmentIdAsync(request.AppointmentID);
 

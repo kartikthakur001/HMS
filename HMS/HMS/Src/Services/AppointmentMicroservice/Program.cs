@@ -3,10 +3,10 @@ using FluentValidation.AspNetCore;
 using System.Reflection;
 using AppointmentMicroservice.Entities;
 using AppointmentMicroservice.Interfaces;
-
 using PatientClient;
-using PatientClient.Interfaces;
 using Common.Caching;
+using DoctorClient;
+using Common.APIService;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -26,6 +26,7 @@ builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(Appoi
 builder.Services.AddScoped<IAppointmentRepository, AppointmentRepository>();
 builder.Services.AddScoped<ICacheService, CacheService>();
 builder.Services.AddScoped<IPatientServiceClient, PatientServiceClient>();
+builder.Services.AddScoped<IDoctorServiceClient, DoctorServiceClient>();
 builder.Services.AddScoped<IApiService, ApiService>();
 builder.Services.AddHttpClient();
 builder.Services.AddHttpContextAccessor();

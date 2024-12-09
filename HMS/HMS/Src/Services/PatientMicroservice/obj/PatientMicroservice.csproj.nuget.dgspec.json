@@ -27,7 +27,11 @@
         "frameworks": {
           "net8.0": {
             "targetAlias": "net8.0",
-            "projectReferences": {}
+            "projectReferences": {
+              "C:\\HMS\\HMS\\HMS\\Src\\Common\\Common.csproj": {
+                "projectPath": "C:\\HMS\\HMS\\HMS\\Src\\Common\\Common.csproj"
+              }
+            }
           }
         },
         "warningProperties": {
