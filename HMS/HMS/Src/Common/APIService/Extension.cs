@@ -1,6 +1,6 @@
 using System.Net.Http.Headers;
 
-namespace PatientClient
+namespace Common.APIService
 {
     public static class Extension
     {

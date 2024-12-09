@@ -1,11 +1,12 @@
 using System.Text;
+using Common.APIService;
+using DoctorClient;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using Mono.DependencyInjection;
 using PatientClient;
-using PatientClient.Interfaces;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -19,6 +20,7 @@ builder.Services.AddPatientService();
 builder.Services.AddAppointmentService();
 builder.Services.AddDoctorService();
 builder.Services.AddScoped<IPatientServiceClient, PatientServiceClient>();
+builder.Services.AddScoped<IDoctorServiceClient, DoctorServiceClient>();
 builder.Services.AddScoped<IApiService, ApiService>();
 builder.Services.AddHttpContextAccessor();
 var apiServiceSettings = builder

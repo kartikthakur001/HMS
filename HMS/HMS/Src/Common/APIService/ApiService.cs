@@ -1,6 +1,6 @@
 using System.Net;
 
-namespace PatientClient.Interfaces
+namespace Common.APIService
 {
     public record ApiService : IApiService
     {

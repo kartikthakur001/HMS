@@ -45,10 +45,10 @@ namespace PatientMicroservice.Controllers
 		/// </summary>
 		/// <param name="id">patient id</param>
 		[HttpGet("{id}/GetPatientDataByIdAsync")]
-		public async Task<IActionResult> GetPatientDataByIdAsync(Guid id)
+		public async Task<PatientDto?> GetPatientDataByIdAsync(Guid id)
 		{
 			var patient = await _mediator.Send(new GetPatientQuery {PatientId = id });
-			return patient == null ? NotFound() : Ok(patient);
+			return patient == null ? null : patient;
 
 		}
 

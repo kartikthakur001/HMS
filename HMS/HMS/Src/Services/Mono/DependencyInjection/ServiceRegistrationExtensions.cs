@@ -1,9 +1,11 @@
 ﻿using AppointmentMicroservice.Interfaces;
 using AuthenticationMicroservice.Interfaces;
+using Common.APIService;
 using Common.Caching;
+using DoctorClient;
+using DoctorMicroservice.Entities;
 using DoctorMicroservice.Interfaces;
 using PatientClient;
-using PatientClient.Interfaces;
 using PatientMicroservice.Interfaces;
 using PatientMicroservice.Queries;
 
@@ -18,6 +20,7 @@ namespace Mono.DependencyInjection
 			services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(AppointmentRepository).Assembly));
 			services.AddScoped<IAppointmentRepository, AppointmentRepository>();
             services.AddScoped<IPatientServiceClient, PatientServiceClient>();
+			services.AddScoped<IDoctorServiceClient, DoctorServiceClient>();
 			services.AddScoped<AppointmentMicroservice.Entities.CosmosDbContext>();
 			services.AddSingleton<IHostedService, DbInitializerService>();
 			services.AddControllers().AddApplicationPart(typeof(AppointmentMicroservice.Controllers.AppointmentController).Assembly);

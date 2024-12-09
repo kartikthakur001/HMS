@@ -47,10 +47,10 @@ namespace DoctorMicroservice.Controllers
         /// </summary>
         /// <param name="id">doctor id</param>
         [HttpGet("{id}/GetDoctorByIdAsync")]
-        public async Task<ActionResult<DoctorDto>> GetDoctorByIdAsync(string id)
+        public async Task<DoctorDto?> GetDoctorByIdAsync(Guid id)
         {
-            var doctor = await _mediator.Send(new GetDoctorQuery(Guid.Parse(id)));
-            return doctor == null ? NotFound() : Ok(doctor);
+            var doctor = await _mediator.Send(new GetDoctorQuery(id));
+            return doctor == null ? null : doctor;
         }
 
         /// <summary>

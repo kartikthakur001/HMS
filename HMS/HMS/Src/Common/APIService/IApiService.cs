@@ -1,4 +1,4 @@
-namespace PatientClient.Interfaces
+namespace Common.APIService
 {
     public interface IApiService
     {
