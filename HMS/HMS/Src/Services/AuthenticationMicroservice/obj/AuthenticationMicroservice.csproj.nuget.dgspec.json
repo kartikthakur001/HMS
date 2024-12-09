@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Services\\AuthenticationMicroservice\\AuthenticationMicroservice.csproj": {}
+    "C:\\HMS\\HMS\\HMS\\Src\\Services\\AuthenticationMicroservice\\AuthenticationMicroservice.csproj": {}
   },
   "projects": {
-    "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Services\\AuthenticationMicroservice\\AuthenticationMicroservice.csproj": {
+    "C:\\HMS\\HMS\\HMS\\Src\\Services\\AuthenticationMicroservice\\AuthenticationMicroservice.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Services\\AuthenticationMicroservice\\AuthenticationMicroservice.csproj",
+        "projectUniqueName": "C:\\HMS\\HMS\\HMS\\Src\\Services\\AuthenticationMicroservice\\AuthenticationMicroservice.csproj",
         "projectName": "AuthenticationMicroservice",
-        "projectPath": "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Services\\AuthenticationMicroservice\\AuthenticationMicroservice.csproj",
+        "projectPath": "C:\\HMS\\HMS\\HMS\\Src\\Services\\AuthenticationMicroservice\\AuthenticationMicroservice.csproj",
         "packagesPath": "C:\\Users\\Ditspc10\\.nuget\\packages\\",
-        "outputPath": "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Services\\AuthenticationMicroservice\\obj\\",
+        "outputPath": "C:\\HMS\\HMS\\HMS\\Src\\Services\\AuthenticationMicroservice\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
           "C:\\Users\\Ditspc10\\AppData\\Roaming\\NuGet\\NuGet.Config",

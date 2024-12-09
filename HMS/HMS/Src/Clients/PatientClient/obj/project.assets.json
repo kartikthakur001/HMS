@@ -575,11 +575,11 @@
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Clients\\PatientClient\\PatientClient.csproj",
+      "projectUniqueName": "C:\\HMS\\HMS\\HMS\\Src\\Clients\\PatientClient\\PatientClient.csproj",
       "projectName": "PatientClient",
-      "projectPath": "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Clients\\PatientClient\\PatientClient.csproj",
+      "projectPath": "C:\\HMS\\HMS\\HMS\\Src\\Clients\\PatientClient\\PatientClient.csproj",
       "packagesPath": "C:\\Users\\Ditspc10\\.nuget\\packages\\",
-      "outputPath": "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Clients\\PatientClient\\obj\\",
+      "outputPath": "C:\\HMS\\HMS\\HMS\\Src\\Clients\\PatientClient\\obj\\",
       "projectStyle": "PackageReference",
       "configFilePaths": [
         "C:\\Users\\Ditspc10\\AppData\\Roaming\\NuGet\\NuGet.Config",

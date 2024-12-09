@@ -2963,11 +2963,11 @@
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Services\\PatientMicroservice\\PatientMicroservice.csproj",
+      "projectUniqueName": "C:\\HMS\\HMS\\HMS\\Src\\Services\\PatientMicroservice\\PatientMicroservice.csproj",
       "projectName": "PatientMicroservice",
-      "projectPath": "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Services\\PatientMicroservice\\PatientMicroservice.csproj",
+      "projectPath": "C:\\HMS\\HMS\\HMS\\Src\\Services\\PatientMicroservice\\PatientMicroservice.csproj",
       "packagesPath": "C:\\Users\\Ditspc10\\.nuget\\packages\\",
-      "outputPath": "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Services\\PatientMicroservice\\obj\\",
+      "outputPath": "C:\\HMS\\HMS\\HMS\\Src\\Services\\PatientMicroservice\\obj\\",
       "projectStyle": "PackageReference",
       "configFilePaths": [
         "C:\\Users\\Ditspc10\\AppData\\Roaming\\NuGet\\NuGet.Config",
@@ -2984,11 +2984,11 @@
         "net8.0": {
           "targetAlias": "net8.0",
           "projectReferences": {
-            "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Clients\\PatientClient\\PatientClient.csproj": {
-              "projectPath": "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Clients\\PatientClient\\PatientClient.csproj"
+            "C:\\HMS\\HMS\\HMS\\Src\\Clients\\PatientClient\\PatientClient.csproj": {
+              "projectPath": "C:\\HMS\\HMS\\HMS\\Src\\Clients\\PatientClient\\PatientClient.csproj"
             },
-            "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Common\\Common.csproj": {
-              "projectPath": "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Common\\Common.csproj"
+            "C:\\HMS\\HMS\\HMS\\Src\\Common\\Common.csproj": {
+              "projectPath": "C:\\HMS\\HMS\\HMS\\Src\\Common\\Common.csproj"
             }
           }
         }

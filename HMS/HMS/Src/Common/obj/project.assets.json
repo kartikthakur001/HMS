@@ -971,11 +971,11 @@
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Common\\Common.csproj",
+      "projectUniqueName": "C:\\HMS\\HMS\\HMS\\Src\\Common\\Common.csproj",
       "projectName": "Common",
-      "projectPath": "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Common\\Common.csproj",
+      "projectPath": "C:\\HMS\\HMS\\HMS\\Src\\Common\\Common.csproj",
       "packagesPath": "C:\\Users\\Ditspc10\\.nuget\\packages\\",
-      "outputPath": "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Common\\obj\\",
+      "outputPath": "C:\\HMS\\HMS\\HMS\\Src\\Common\\obj\\",
       "projectStyle": "PackageReference",
       "configFilePaths": [
         "C:\\Users\\Ditspc10\\AppData\\Roaming\\NuGet\\NuGet.Config",

@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Services\\AppointmentMicroservice\\AppointmentMicroservice.csproj": {}
+    "C:\\HMS\\HMS\\HMS\\Src\\Services\\AppointmentMicroservice\\AppointmentMicroservice.csproj": {}
   },
   "projects": {
-    "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Clients\\PatientClient\\PatientClient.csproj": {
+    "C:\\HMS\\HMS\\HMS\\Src\\Clients\\PatientClient\\PatientClient.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Clients\\PatientClient\\PatientClient.csproj",
+        "projectUniqueName": "C:\\HMS\\HMS\\HMS\\Src\\Clients\\PatientClient\\PatientClient.csproj",
         "projectName": "PatientClient",
-        "projectPath": "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Clients\\PatientClient\\PatientClient.csproj",
+        "projectPath": "C:\\HMS\\HMS\\HMS\\Src\\Clients\\PatientClient\\PatientClient.csproj",
         "packagesPath": "C:\\Users\\Ditspc10\\.nuget\\packages\\",
-        "outputPath": "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Clients\\PatientClient\\obj\\",
+        "outputPath": "C:\\HMS\\HMS\\HMS\\Src\\Clients\\PatientClient\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
           "C:\\Users\\Ditspc10\\AppData\\Roaming\\NuGet\\NuGet.Config",
@@ -81,14 +81,14 @@
         }
       }
     },
-    "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Common\\Common.csproj": {
+    "C:\\HMS\\HMS\\HMS\\Src\\Common\\Common.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Common\\Common.csproj",
+        "projectUniqueName": "C:\\HMS\\HMS\\HMS\\Src\\Common\\Common.csproj",
         "projectName": "Common",
-        "projectPath": "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Common\\Common.csproj",
+        "projectPath": "C:\\HMS\\HMS\\HMS\\Src\\Common\\Common.csproj",
         "packagesPath": "C:\\Users\\Ditspc10\\.nuget\\packages\\",
-        "outputPath": "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Common\\obj\\",
+        "outputPath": "C:\\HMS\\HMS\\HMS\\Src\\Common\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
           "C:\\Users\\Ditspc10\\AppData\\Roaming\\NuGet\\NuGet.Config",
@@ -162,14 +162,14 @@
         }
       }
     },
-    "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Services\\AppointmentMicroservice\\AppointmentMicroservice.csproj": {
+    "C:\\HMS\\HMS\\HMS\\Src\\Services\\AppointmentMicroservice\\AppointmentMicroservice.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Services\\AppointmentMicroservice\\AppointmentMicroservice.csproj",
+        "projectUniqueName": "C:\\HMS\\HMS\\HMS\\Src\\Services\\AppointmentMicroservice\\AppointmentMicroservice.csproj",
         "projectName": "AppointmentMicroservice",
-        "projectPath": "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Services\\AppointmentMicroservice\\AppointmentMicroservice.csproj",
+        "projectPath": "C:\\HMS\\HMS\\HMS\\Src\\Services\\AppointmentMicroservice\\AppointmentMicroservice.csproj",
         "packagesPath": "C:\\Users\\Ditspc10\\.nuget\\packages\\",
-        "outputPath": "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Services\\AppointmentMicroservice\\obj\\",
+        "outputPath": "C:\\HMS\\HMS\\HMS\\Src\\Services\\AppointmentMicroservice\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
           "C:\\Users\\Ditspc10\\AppData\\Roaming\\NuGet\\NuGet.Config",
@@ -186,11 +186,11 @@
           "net8.0": {
             "targetAlias": "net8.0",
             "projectReferences": {
-              "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Clients\\PatientClient\\PatientClient.csproj": {
-                "projectPath": "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Clients\\PatientClient\\PatientClient.csproj"
+              "C:\\HMS\\HMS\\HMS\\Src\\Clients\\PatientClient\\PatientClient.csproj": {
+                "projectPath": "C:\\HMS\\HMS\\HMS\\Src\\Clients\\PatientClient\\PatientClient.csproj"
               },
-              "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Common\\Common.csproj": {
-                "projectPath": "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Common\\Common.csproj"
+              "C:\\HMS\\HMS\\HMS\\Src\\Common\\Common.csproj": {
+                "projectPath": "C:\\HMS\\HMS\\HMS\\Src\\Common\\Common.csproj"
               }
             }
           }
