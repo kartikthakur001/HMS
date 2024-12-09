@@ -1,5 +1,3 @@
-using System.Net.Http.Headers;
-using Microsoft.AspNetCore.Mvc;
 using DoctorClient.DTOs;
 using Common.APIService;
 

@@ -4,17 +4,7 @@ namespace PatientClient.DTOs
         {
                 public string medicine { get; set; }
                 public string DosageInstructions { get; set; }
-
-
-                // public MedicineDetail()
-                // {
-                // }
-
-                // public MedicineDetail(string medicine, string DosageInstructions)
-                // {
-                //         this.medicine = medicine;
-                //         this.DosageInstructions = DosageInstructions;
-                // }
+                
         }
 
 }

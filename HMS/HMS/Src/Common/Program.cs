@@ -1,5 +1,4 @@
 using Common.Caching;
-using Microsoft.Extensions.Caching.StackExchangeRedis;
 
 var builder = WebApplication.CreateBuilder(args);
 
