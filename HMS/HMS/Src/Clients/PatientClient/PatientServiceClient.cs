@@ -1,7 +1,6 @@
 using Common.APIService;
 using PatientClient.DTOs;
 
-
 namespace PatientClient
 {
     public class PatientServiceClient : IPatientServiceClient

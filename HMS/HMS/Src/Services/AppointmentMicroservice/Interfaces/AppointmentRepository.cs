@@ -1,7 +1,6 @@
 ﻿using AppointmentMicroservice.Entities;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
-using PatientClient;
 using Common.Caching;
 using System.Text.Json;
 namespace AppointmentMicroservice.Interfaces
