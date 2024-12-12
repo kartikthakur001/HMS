@@ -1,0 +1,26 @@
+namespace PatientMicroservice.Entities
+{
+    public enum DosageInstruction
+	{
+        /// <summary>
+        /// Once a Day. You must take medicine once a day at the same time.
+        /// </summary>
+		OD = 1,
+        /// <summary>
+        /// Twice a Day. You must take medicine two times a day at the same time.
+        /// </summary>
+		BD = 2,
+        /// <summary>
+        /// Three Times a Day. You must take medicine three times a day at regular intervals.
+        /// </summary>
+		TDS = 3 ,
+        /// <summary>
+        /// As Needed. You must take medicine only when you need it.
+        /// </summary>
+		SOS = 4,
+        /// <summary>
+        /// At Bedtime. You must take medicine at night before bed.
+        /// </summary>
+		HS = 5  
+	}
+}

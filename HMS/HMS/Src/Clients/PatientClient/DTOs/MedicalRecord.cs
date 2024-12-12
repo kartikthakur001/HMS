@@ -2,10 +2,9 @@
 {
 		public class MedicalRecord
 		{
-			public string Diagnosis { get; set; }
-			public string Treatment { get; set; }
+			public string Diagnosis { get; set; } = string.Empty;
+			public string Treatment { get; set; }= string.Empty;
 			public DateTime DateOfVisit { get; set; }
-			public string TestResults { get; set; }
-
+			public string TestResults { get; set; }= string.Empty;
 	    }
 }

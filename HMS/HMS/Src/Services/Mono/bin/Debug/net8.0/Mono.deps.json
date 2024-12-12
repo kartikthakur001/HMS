@@ -784,6 +784,7 @@
         "dependencies": {
           "AutoMapper": "13.0.1",
           "Common": "1.0.0",
+          "DoctorClient": "1.0.0",
           "FluentValidation": "11.10.0",
           "FluentValidation.AspNetCore": "11.3.0",
           "LazyCache.AspNetCore": "2.4.0",

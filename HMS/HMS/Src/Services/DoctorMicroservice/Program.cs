@@ -4,9 +4,6 @@ using System.Reflection;
 using DoctorMicroservice.Entities;
 using DoctorMicroservice.Interfaces;
 using DoctorMicroservice.Validators;
-using Microsoft.Extensions.Caching.StackExchangeRedis;
-using Microsoft.Extensions.Hosting;
-
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -50,12 +47,5 @@ app.UseRouting();
 app.MapControllers();
 
 app.Run();
-
-
-
-
-//builder.Services.AddSingleton<ICacheService, CacheService>();
-//builder.Services.AddMemoryCache();
-//builder.Services.AddLazyCache();
 
 

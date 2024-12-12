@@ -5,22 +5,22 @@ namespace DoctorMicroservice.Commands
 {
 	public class DeleteDoctorCommandHandler:IRequestHandler<DeleteDoctorCommand>
 	{
-		private readonly IDoctorRepository _repository;
+		private readonly IDoctorRepository DoctorRepository;
 
 		public DeleteDoctorCommandHandler(IDoctorRepository repository)
 		{
-			_repository = repository;
+			DoctorRepository = repository;
 		}
 
 		public async Task Handle(DeleteDoctorCommand request, CancellationToken cancellationToken)
 		{
-			var ans = await _repository.GetByDoctorIdAsync(request.DoctorId);
+			var ans = await DoctorRepository.GetByDoctorIdAsync(request.DoctorId);
 			if(ans is null)
 			{
-				throw new Exception("Not Found");
+				 throw new ArgumentNullException(nameof(ans),"Doctor's Details not found");
 			}
 
-			 await _repository.DeleteAsync(request.DoctorId);
+			 await DoctorRepository.DeleteAsync(request.DoctorId);
 		}
 	}
 }
