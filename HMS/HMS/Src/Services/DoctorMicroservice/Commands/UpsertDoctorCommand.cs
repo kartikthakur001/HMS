@@ -9,7 +9,7 @@ namespace DoctorMicroservice.Commands
 	public class UpsertDoctorCommand :BaseCommand, IRequest<DoctorDto>
 	{
 		public  string Name { get; init; }
-		public string Specialization { get; init; } = string.Empty;
+		public string Specialization { get; init; } 
 		public  string LicenseNumber { get; init; }
 		public  string ContactInfo { get; init; }
 		public  string HospitalAffiliation { get; init; }

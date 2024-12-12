@@ -696,6 +696,9 @@
           "net8.0": {
             "targetAlias": "net8.0",
             "projectReferences": {
+              "C:\\HMS\\HMS\\HMS\\Src\\Clients\\DoctorClient\\DoctorClient.csproj": {
+                "projectPath": "C:\\HMS\\HMS\\HMS\\Src\\Clients\\DoctorClient\\DoctorClient.csproj"
+              },
               "C:\\HMS\\HMS\\HMS\\Src\\Clients\\PatientClient\\PatientClient.csproj": {
                 "projectPath": "C:\\HMS\\HMS\\HMS\\Src\\Clients\\PatientClient\\PatientClient.csproj"
               },

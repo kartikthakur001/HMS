@@ -4,7 +4,7 @@ namespace DoctorMicroservice.Entities
 {
 	public class CosmosDbContext : DbContext
 	{
-		public DbSet<Doctor> Doctors { get; set; }
+		public DbSet<Doctor>? Doctors { get; set; }
 	
 		protected override void OnModelCreating(ModelBuilder modelBuilder)
 		{

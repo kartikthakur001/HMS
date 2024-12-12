@@ -2,7 +2,7 @@
 using MediatR;
 using PatientMicroservice.Entities;
 using PatientMicroservice.Interfaces;
-using PatientMicroservice.Commands;
+using DoctorClient;
 
 namespace PatientMicroservice.Commands
 {
@@ -11,19 +11,22 @@ namespace PatientMicroservice.Commands
 		private readonly IMapper _mapper;
 		private readonly IPatientRepository _PatientRepository;
 		private readonly IMediator _mediator;
+		private readonly IDoctorServiceClient _doctorClient;
 
-		public AddPrescriptionCommandHandler(IMapper mapper, IPatientRepository PatientRepository, IMediator mediator)
+
+		public AddPrescriptionCommandHandler(IMapper mapper, IPatientRepository PatientRepository, IMediator mediator,IDoctorServiceClient doctorClient)
 		{
 			_mapper = mapper;
 			_PatientRepository = PatientRepository;
 			_mediator = mediator;
+			_doctorClient = doctorClient;
 		}
 
 		public async Task<Prescription?> Handle(AddPrescriptionCommand request, CancellationToken cancellationToken)
 		{
 			var patient = await _PatientRepository.GetByPatientIdAsync(Guid.Parse(request.PatientID));
-
-			if (patient is not null)
+			var doctor = await _doctorClient.GetDoctorByIdAsync(Guid.Parse(request.DoctorId), cancellationToken);
+			if (patient!=null && doctor!=null)
 			{
 				if (patient.prescription is null)
 				{

@@ -73,7 +73,6 @@ namespace AppointmentMicroservice.Controllers
 			await _mediator.Send(new DeleteAppointmentCommand { AppointmentId = id });
 			return Ok("Deleted");
 		}
-
 	}
 }
 

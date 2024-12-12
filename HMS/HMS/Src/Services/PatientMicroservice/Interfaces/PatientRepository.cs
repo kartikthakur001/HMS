@@ -4,49 +4,47 @@ using PatientMicroservice.Entities;
 using Common.Caching;
 using System.Text.Json;
 
-
-
 namespace PatientMicroservice.Interfaces
 {
-	public class PatientRepository:IPatientRepository
+	public class PatientRepository : IPatientRepository
 	{
 		private readonly CosmosDbContext _dbContext;
 		private readonly IMediator _mediator;
 		private readonly ICacheService _cacheService;
 
-		public PatientRepository(CosmosDbContext dbContext, IMediator mediator,ICacheService cacheService)
+		public PatientRepository(CosmosDbContext dbContext, IMediator mediator, ICacheService cacheService)
 		{
 			_dbContext = dbContext;
 			_mediator = mediator;
-		   _cacheService = cacheService;
+			_cacheService = cacheService;
 		}
 
 		public async Task<Patient?> GetByPatientIdAsync(Guid id)
-		{	
-		var cacheKey = $"patient:{id}";
-        var cachedDataString = await _cacheService.GetCacheDataAsync<string>(cacheKey);
-        if (!string.IsNullOrEmpty(cachedDataString))
-        {
-            return JsonSerializer.Deserialize<Patient>(cachedDataString);
-        }
-        var data = await _dbContext.Patients.Where(x => x.PatientId == id).FirstOrDefaultAsync();
-        var serializedData = JsonSerializer.Serialize(data);
-        await _cacheService.SetCacheDataAsync<String>(cacheKey, serializedData);
-        return data;
+		{
+			var cacheKey = $"patient:{id}";
+			var cachedDataString = await _cacheService.GetCacheDataAsync<string>(cacheKey);
+			if (!string.IsNullOrEmpty(cachedDataString))
+			{
+				return JsonSerializer.Deserialize<Patient>(cachedDataString);
+			}
+			var data = await _dbContext.Patients.Where(x => x.PatientId == id).FirstOrDefaultAsync();
+			var serializedData = JsonSerializer.Serialize(data);
+			await _cacheService.SetCacheDataAsync<String>(cacheKey, serializedData);
+			return data;
 		}
 
 		public async Task<List<Patient>> GetAllAsync()
 		{
-		var cacheKey = $"patients";
-        var cachedDataString = await _cacheService.GetCacheDataAsync<string>(cacheKey);
-        if (!string.IsNullOrEmpty(cachedDataString))
-        {
-            return JsonSerializer.Deserialize<List<Patient>>(cachedDataString);
-        }
-        var data = await _dbContext.Patients.ToListAsync();
-        var serializedData = JsonSerializer.Serialize(data);
-        await _cacheService.SetCacheDataAsync<String>(cacheKey, serializedData);
-        return data;
+			var cacheKey = $"patients";
+			var cachedDataString = await _cacheService.GetCacheDataAsync<string>(cacheKey);
+			if (!string.IsNullOrEmpty(cachedDataString))
+			{
+				return JsonSerializer.Deserialize<List<Patient>>(cachedDataString);
+			}
+			var data = await _dbContext.Patients.ToListAsync();
+			var serializedData = JsonSerializer.Serialize(data);
+			await _cacheService.SetCacheDataAsync<String>(cacheKey, serializedData);
+			return data;
 		}
 
 		public async Task DeleteAsync(Guid id)
@@ -86,11 +84,11 @@ namespace PatientMicroservice.Interfaces
 		}
 
 		private void ClearCache(Guid Id)
-	 {
-		var cacheKey1 = $"patient:{Id}";
-        var cacheKey2 = $"patients";
-		_cacheService.RemoveData(cacheKey1);
-		_cacheService.RemoveData(cacheKey2);
-	 }
+		{
+			var cacheKey1 = $"patient:{Id}";
+			var cacheKey2 = $"patients";
+			_cacheService.RemoveData(cacheKey1);
+			_cacheService.RemoveData(cacheKey2);
+		}
 	}
 }

@@ -5,6 +5,8 @@ using PatientMicroservice.Entities;
 using PatientMicroservice.Interfaces;
 using PatientMicroservice.Validators;
 using Common.Caching;
+using DoctorClient;
+using Common.APIService;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -23,6 +25,8 @@ builder.Services.AddMemoryCache();
 builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(Assembly.GetExecutingAssembly()));
 builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(PatientRepository).Assembly));
 builder.Services.AddScoped<IPatientRepository, PatientRepository>();
+builder.Services.AddScoped<IDoctorServiceClient, DoctorServiceClient>();
+builder.Services.AddScoped<IApiService, ApiService>();
 builder.Services.AddFluentValidationAutoValidation();
 builder.Services.AddFluentValidationClientsideAdapters();
 builder.Services.AddValidatorsFromAssembly(typeof(PatientValidator).Assembly);

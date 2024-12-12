@@ -59,6 +59,7 @@ namespace Mono.DependencyInjection
 			services.AddScoped<ICacheService, CacheService>();
 			services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(PatientRepository).Assembly));
 			services.AddScoped<IPatientRepository, PatientRepository>();
+			services.AddScoped<IDoctorServiceClient, DoctorServiceClient>();
 			services.AddScoped<PatientMicroservice.Entities.CosmosDbContext>();
 			services.AddSingleton<IHostedService, DbInitializerService>();
 			services.AddControllers().AddApplicationPart(typeof(PatientMicroservice.Controllers.PatientController).Assembly);

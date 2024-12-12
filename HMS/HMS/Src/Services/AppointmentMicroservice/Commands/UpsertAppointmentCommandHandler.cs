@@ -15,9 +15,9 @@ namespace AppointmentMicroservice.Commands
 		private readonly IPatientServiceClient _patientServiceClient;
 
 		private readonly IDoctorServiceClient _doctorServiceClient;
-		
 
-		public UpsertAppointmentCommandHandler(IMapper mapper, IAppointmentRepository AppointmentRepository, IPatientServiceClient patientServiceClient,IDoctorServiceClient doctorServiceClient, IMediator mediator)
+
+		public UpsertAppointmentCommandHandler(IMapper mapper, IAppointmentRepository AppointmentRepository, IPatientServiceClient patientServiceClient, IDoctorServiceClient doctorServiceClient, IMediator mediator)
 		{
 			_mapper = mapper;
 			_AppointmentRepository = AppointmentRepository;
@@ -28,36 +28,48 @@ namespace AppointmentMicroservice.Commands
 
 		public async Task<AppointmentDto?> Handle(UpsertAppointmentCommand request, CancellationToken cancellationToken)
 		{
-			var p = _patientServiceClient.GetPatientDataByIdAsync(request.PatientID, cancellationToken);
-			var d = _doctorServiceClient.GetDoctorByIdAsync(request.DoctorID,cancellationToken);
-			
-			if (d.Result is not null && p.Result is not null )
+			try
 			{
-				var existingAppointment = await _AppointmentRepository.GetByAppointmentIdAsync(request.AppointmentID);
+				var p = _patientServiceClient.GetPatientDataByIdAsync(request.PatientID, cancellationToken);
+				var d = _doctorServiceClient.GetDoctorByIdAsync(request.DoctorID, cancellationToken);
 
-				if (existingAppointment is not null)
+				if (d.Result != null && p.Result != null)
 				{
-					existingAppointment.Update(request.PatientID, request.DoctorID, request.AppointmentDateTime, request.Status);
+					var existingAppointment = await _AppointmentRepository.GetByAppointmentIdAsync(request.AppointmentID);
 
-					await _AppointmentRepository.UpdateEntitiesAsync(existingAppointment);
+					if (existingAppointment is not null)
+					{
+						existingAppointment.Update(request.PatientID, p.Result.Name, request.DoctorID, d.Result.Name, request.ReasonforVisit, request.AppointmentDateTime, request.Status);
 
-					return _mapper.Map<AppointmentDto>(existingAppointment);
+						await _AppointmentRepository.UpdateEntitiesAsync(existingAppointment);
+
+						return _mapper.Map<AppointmentDto>(existingAppointment);
+					}
+
+					else
+					{
+						var Appointments = new Appointment(request.PatientID, p.Result.Name, request.DoctorID, d.Result.Name, request.ReasonforVisit, request.AppointmentDateTime, request.Status);
+
+						await _AppointmentRepository.AddEntitiesAsync(Appointments);
+
+						return _mapper.Map<AppointmentDto>(Appointments);
+					}
 				}
-
-				else
+				var t = new Appointment
 				{
-					var Appointments = new Appointment(request.PatientID, request.DoctorID, request.AppointmentDateTime, request.Status);
-
-					await _AppointmentRepository.AddEntitiesAsync(Appointments);
-
-					return _mapper.Map<AppointmentDto>(Appointments);
-				}
+					Status = Status.NotBooked
+				};
+				return _mapper.Map<AppointmentDto>(t);
 			}
-			else
+			catch (Exception ex)
 			{
-				return null;
+				Console.WriteLine($"JSON Error: {ex.Message}");
+				var t = new Appointment
+				{
+					Status = Status.NotBooked
+				};
+				return _mapper.Map<AppointmentDto>(t);
 			}
-
 		}
 	}
 }
