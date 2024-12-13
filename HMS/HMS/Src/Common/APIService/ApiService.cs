@@ -15,7 +15,7 @@ namespace Common.APIService
 
         public async Task<TResponse?> GetAsync<TResponse>(string serviceType, string url, CancellationToken cancellationToken = default)
         {
-            var client = GetHttpClient(serviceType, cancellationToken);
+            var client = GetHttpClient(serviceType);
             var response = await client.GetAsync(url, cancellationToken);
             if (response.StatusCode == HttpStatusCode.NotFound)
             {
@@ -26,7 +26,7 @@ namespace Common.APIService
 
         public async Task<TResponse?> PutAsync<TRequest, TResponse>(string serviceType, string url, TRequest request, CancellationToken cancellationToken = default)
         {
-            var client = GetHttpClient(serviceType, cancellationToken);
+            var client = GetHttpClient(serviceType);
             var response = await client.PutAsJsonAsync(url, request, cancellationToken);
             return await ReadContentAsync<TResponse>(response, cancellationToken);
         }
@@ -43,7 +43,7 @@ namespace Common.APIService
             }
         }
 
-        private HttpClient GetHttpClient(string serviceType, CancellationToken cancellationToken)
+        private HttpClient GetHttpClient(string serviceType)
         {
             var client = _clientFactory.CreateClient(serviceType);
             client.DefaultRequestVersion = HttpVersion.Version20;

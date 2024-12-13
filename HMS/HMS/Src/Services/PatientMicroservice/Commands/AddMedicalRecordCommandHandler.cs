@@ -10,13 +10,11 @@ namespace PatientMicroservice.Commands
 	{
 		private readonly IMapper _mapper;
 		private readonly IPatientRepository _PatientRepository;
-		private readonly IMediator _mediator;
 
-		public AddMedicalRecordCommandHandler(IMapper mapper, IPatientRepository ScheduleRepository, IMediator mediator)
+		public AddMedicalRecordCommandHandler(IMapper mapper, IPatientRepository ScheduleRepository)
 		{
 			_mapper = mapper;
 			_PatientRepository = ScheduleRepository;
-			_mediator = mediator;
 		}
 
 		public async Task<MedicalRecord?> Handle(AddMedicalRecordCommand request, CancellationToken cancellationToken)

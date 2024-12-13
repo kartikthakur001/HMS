@@ -6,17 +6,14 @@ using DoctorMicroservice.Commands;
 
 namespace ScheduleMicroservice.Commands
 {
-	public class AddScheduleCommandHandler : IRequestHandler<AddScheduleCommand, ScheduleDto>
+	public class AddScheduleCommandHandler : IRequestHandler<AddScheduleCommand, ScheduleDto?>
 	{
 		private readonly IMapper _mapper;
 		private readonly IDoctorRepository _DoctorRepository;
-		private readonly IMediator _mediator;
-
-		public AddScheduleCommandHandler(IMapper mapper, IDoctorRepository ScheduleRepository, IMediator mediator)
+		public AddScheduleCommandHandler(IMapper mapper, IDoctorRepository ScheduleRepository)
 		{
 			_mapper = mapper;
 			_DoctorRepository = ScheduleRepository;
-			_mediator = mediator;
 		}
 
 		public async Task<ScheduleDto?> Handle(AddScheduleCommand request, CancellationToken cancellationToken)

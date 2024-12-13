@@ -15,9 +15,10 @@ namespace DoctorMicroservice.Commands
 		public async Task Handle(DeleteDoctorCommand request, CancellationToken cancellationToken)
 		{
 			var ans = await DoctorRepository.GetByDoctorIdAsync(request.DoctorId);
+
 			if(ans is null)
 			{
-				 throw new ArgumentNullException(nameof(ans),"Doctor's Details not found");
+				throw new ArgumentNullException(nameof(request),$"Doctor:{request.DoctorId} could not be found");
 			}
 
 			 await DoctorRepository.DeleteAsync(request.DoctorId);

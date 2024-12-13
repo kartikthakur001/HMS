@@ -1,5 +1,6 @@
 ﻿using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
+using System.Text.Json.Serialization;
 
 namespace PatientMicroservice.Entities
 {
@@ -15,7 +16,9 @@ namespace PatientMicroservice.Entities
 		public string EmergencyContact { get; init; }
 		public string MedicalHistory { get; init; }
 		public string Allergies { get; init; }
-		public string BloodType { get; init; }
+		
+		[JsonConverter(typeof(JsonStringEnumConverter))]
+		public BloodType BloodType { get; init; }
 		public Prescription? prescription {get; init;}
 		public MedicalRecord? medicalRecord { get; init;}
 	}

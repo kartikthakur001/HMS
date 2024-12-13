@@ -14,9 +14,9 @@ namespace PatientClient
         }
         public Task<PatientDto?> GetPatientDataByIdAsync(Guid id,CancellationToken cancellationToken)
         {
-             var url = $"Patients/{id}/GetPatientDataByIdAsync";
+             var url = $"{id}/GetPatientDataByIdAsync";
              
-            return _apiservice.GetAsync<PatientDto>("Microservices", url, cancellationToken);
+            return _apiservice.GetAsync<PatientDto>("PatientMicroservice", url, cancellationToken);
         }
     }
 }
