@@ -21,6 +21,5 @@ namespace DoctorMicroservice.Queries
 			var doctor = await _doctorRepository.GetByDoctorIdAsync(request.DoctorId);
 			return _mapper.Map<DoctorDto>(doctor);
 		}
-	
 	}
 }

@@ -12,11 +12,11 @@
 			public string EmergencyContact { get; set; }
 			public string MedicalHistory { get; set; }
 			public string Allergies { get; set; }
-			public string BloodType { get; set; }
+			public BloodType BloodType { get; set; }
 			public Prescription? prescription {get; set;}
 			public MedicalRecord? medicalRecord { get; set;}
 
-		public Patient(string Name, DateTime DateOfBirth, string Gender, string ContactNumber, string Email, string Address, string EmergencyContact, string MedicalHistory, string Allergies, string BloodType)
+		public Patient(string Name, DateTime DateOfBirth, string Gender, string ContactNumber, string Email, string Address, string EmergencyContact, string MedicalHistory, string Allergies, BloodType BloodType)
 		{
 			this.Name = Name;
 			this.DateOfBirth = DateOfBirth;
@@ -30,7 +30,7 @@
 			this.BloodType = BloodType;
 		}
 
-		public void Update(string Name, DateTime DateOfBirth, string Gender, string ContactNumber, string Email, string Address, string EmergencyContact, string MedicalHistory, string Allergies, string BloodType)
+		public void Update(string Name, DateTime DateOfBirth, string Gender, string ContactNumber, string Email, string Address, string EmergencyContact, string MedicalHistory, string Allergies, BloodType BloodType)
 		{
 			this.Name = Name;
 			this.DateOfBirth = DateOfBirth;

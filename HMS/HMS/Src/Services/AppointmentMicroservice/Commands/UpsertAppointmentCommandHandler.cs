@@ -64,11 +64,7 @@ namespace AppointmentMicroservice.Commands
 			catch (Exception ex)
 			{
 				Console.WriteLine($"JSON Error: {ex.Message}");
-				var t = new Appointment
-				{
-					Status = Status.NotBooked
-				};
-				return _mapper.Map<AppointmentDto>(t);
+				return null;
 			}
 		}
 	}

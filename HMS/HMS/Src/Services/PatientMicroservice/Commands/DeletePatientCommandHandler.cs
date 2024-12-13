@@ -15,9 +15,10 @@ namespace PatientMicroservice.Commands
 		public async Task Handle(DeletePatientCommand request, CancellationToken cancellationToken)
 		{
 			var ans = await _repository.GetByPatientIdAsync(request.PatientId);
+
 			if(ans is null)
 			{
-				throw new Exception("Not Found");
+				throw new ArgumentNullException(nameof(request),$"Patient:{request.PatientId} could not be found");
 			}
 
 			 await _repository.DeleteAsync(request.PatientId);

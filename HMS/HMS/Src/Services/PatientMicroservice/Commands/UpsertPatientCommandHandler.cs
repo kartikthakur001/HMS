@@ -9,13 +9,11 @@ namespace PatientMicroservice.Commands
 	{
 		private readonly IMapper _mapper;
 		private readonly IPatientRepository _patientRepository;
-		private readonly IMediator _mediator;
 		
-		public UpsertPatientCommandHandler(IMapper mapper, IPatientRepository patientRepository, IMediator mediator )
+		public UpsertPatientCommandHandler(IMapper mapper, IPatientRepository patientRepository)
 		{
 			_mapper = mapper;
 			_patientRepository = patientRepository;
-			_mediator = mediator;
 		}
 
 		public async Task<PatientDto> Handle(UpsertPatientCommand request, CancellationToken cancellationToken)

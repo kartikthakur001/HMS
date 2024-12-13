@@ -10,6 +10,5 @@ namespace DoctorMicroservice.Queries
 		{
 			DoctorId = Id;
 		}
-	
 	}
 }

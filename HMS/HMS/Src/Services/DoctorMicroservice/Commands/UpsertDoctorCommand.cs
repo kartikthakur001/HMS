@@ -31,7 +31,6 @@ namespace DoctorMicroservice.Commands
             this.ContactInfo = contactInfo;
 			this.HospitalAffiliation = hospitalAffiliation;
         }
-
 	}
 	
 }

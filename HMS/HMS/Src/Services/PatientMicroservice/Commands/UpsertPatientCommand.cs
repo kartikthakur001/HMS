@@ -15,6 +15,6 @@ namespace PatientMicroservice.Commands
 		public string EmergencyContact { get; init; }
 		public string MedicalHistory { get; init; }
 		public string Allergies { get; init; }
-		public string BloodType { get; init; }
+		public BloodType BloodType { get; init; }
 	}
 }

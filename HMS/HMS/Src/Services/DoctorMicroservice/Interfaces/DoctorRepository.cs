@@ -42,7 +42,7 @@ namespace DoctorMicroservice.Interfaces
 			}
 			else
 			{
-				throw new Exception("doctorID not Found");
+				throw new ArgumentNullException(nameof(id),"DoctorId:{id} could not be found");
 			}
 		}
 
