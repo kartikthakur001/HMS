@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "C:\\HMS\\HMS\\HMS\\Src\\Common\\Common.csproj": {}
+    "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Common\\Common.csproj": {}
   },
   "projects": {
-    "C:\\HMS\\HMS\\HMS\\Src\\Common\\Common.csproj": {
+    "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Common\\Common.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\HMS\\HMS\\HMS\\Src\\Common\\Common.csproj",
+        "projectUniqueName": "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Common\\Common.csproj",
         "projectName": "Common",
-        "projectPath": "C:\\HMS\\HMS\\HMS\\Src\\Common\\Common.csproj",
+        "projectPath": "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Common\\Common.csproj",
         "packagesPath": "C:\\Users\\Ditspc10\\.nuget\\packages\\",
-        "outputPath": "C:\\HMS\\HMS\\HMS\\Src\\Common\\obj\\",
+        "outputPath": "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Common\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
           "C:\\Users\\Ditspc10\\AppData\\Roaming\\NuGet\\NuGet.Config",
@@ -47,7 +47,7 @@
           "dependencies": {
             "Microsoft.AspNetCore.OpenApi": {
               "target": "Package",
-              "version": "[8.0.3, )"
+              "version": "[9.0.0, )"
             },
             "Microsoft.Extensions.Caching.Abstractions": {
               "target": "Package",
@@ -59,7 +59,7 @@
             },
             "Swashbuckle.AspNetCore": {
               "target": "Package",
-              "version": "[6.4.0, )"
+              "version": "[7.2.0, )"
             }
           },
           "imports": [
