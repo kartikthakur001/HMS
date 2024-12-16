@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "C:\\HMS\\HMS\\HMS\\Src\\Services\\AuthenticationMicroservice\\AuthenticationMicroservice.csproj": {}
+    "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Services\\AuthenticationMicroservice\\AuthenticationMicroservice.csproj": {}
   },
   "projects": {
-    "C:\\HMS\\HMS\\HMS\\Src\\Services\\AuthenticationMicroservice\\AuthenticationMicroservice.csproj": {
+    "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Services\\AuthenticationMicroservice\\AuthenticationMicroservice.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\HMS\\HMS\\HMS\\Src\\Services\\AuthenticationMicroservice\\AuthenticationMicroservice.csproj",
+        "projectUniqueName": "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Services\\AuthenticationMicroservice\\AuthenticationMicroservice.csproj",
         "projectName": "AuthenticationMicroservice",
-        "projectPath": "C:\\HMS\\HMS\\HMS\\Src\\Services\\AuthenticationMicroservice\\AuthenticationMicroservice.csproj",
+        "projectPath": "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Services\\AuthenticationMicroservice\\AuthenticationMicroservice.csproj",
         "packagesPath": "C:\\Users\\Ditspc10\\.nuget\\packages\\",
-        "outputPath": "C:\\HMS\\HMS\\HMS\\Src\\Services\\AuthenticationMicroservice\\obj\\",
+        "outputPath": "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Services\\AuthenticationMicroservice\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
           "C:\\Users\\Ditspc10\\AppData\\Roaming\\NuGet\\NuGet.Config",
@@ -51,7 +51,7 @@
             },
             "FluentValidation": {
               "target": "Package",
-              "version": "[11.10.0, )"
+              "version": "[11.11.0, )"
             },
             "FluentValidation.AspNetCore": {
               "target": "Package",
@@ -63,7 +63,7 @@
             },
             "Microsoft.AspNetCore.Authentication.JwtBearer": {
               "target": "Package",
-              "version": "[8.0.11, )"
+              "version": "[9.0.0, )"
             },
             "Microsoft.EntityFrameworkCore.Cosmos": {
               "target": "Package",
@@ -79,7 +79,7 @@
             },
             "Swashbuckle.AspNetCore": {
               "target": "Package",
-              "version": "[6.4.0, )"
+              "version": "[7.2.0, )"
             }
           },
           "imports": [

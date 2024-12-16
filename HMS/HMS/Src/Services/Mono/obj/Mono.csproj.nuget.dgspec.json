@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "C:\\HMS\\HMS\\HMS\\Src\\Services\\Mono\\Mono.csproj": {}
+    "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Services\\Mono\\Mono.csproj": {}
   },
   "projects": {
-    "C:\\HMS\\HMS\\HMS\\Src\\Clients\\DoctorClient\\DoctorClient.csproj": {
+    "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Clients\\DoctorClient\\DoctorClient.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\HMS\\HMS\\HMS\\Src\\Clients\\DoctorClient\\DoctorClient.csproj",
+        "projectUniqueName": "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Clients\\DoctorClient\\DoctorClient.csproj",
         "projectName": "DoctorClient",
-        "projectPath": "C:\\HMS\\HMS\\HMS\\Src\\Clients\\DoctorClient\\DoctorClient.csproj",
+        "projectPath": "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Clients\\DoctorClient\\DoctorClient.csproj",
         "packagesPath": "C:\\Users\\Ditspc10\\.nuget\\packages\\",
-        "outputPath": "C:\\HMS\\HMS\\HMS\\Src\\Clients\\DoctorClient\\obj\\",
+        "outputPath": "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Clients\\DoctorClient\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
           "C:\\Users\\Ditspc10\\AppData\\Roaming\\NuGet\\NuGet.Config",
@@ -28,8 +28,8 @@
           "net8.0": {
             "targetAlias": "net8.0",
             "projectReferences": {
-              "C:\\HMS\\HMS\\HMS\\Src\\Common\\Common.csproj": {
-                "projectPath": "C:\\HMS\\HMS\\HMS\\Src\\Common\\Common.csproj"
+              "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Common\\Common.csproj": {
+                "projectPath": "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Common\\Common.csproj"
               }
             }
           }
@@ -51,11 +51,11 @@
           "dependencies": {
             "Microsoft.AspNetCore.OpenApi": {
               "target": "Package",
-              "version": "[8.0.3, )"
+              "version": "[9.0.0, )"
             },
             "Swashbuckle.AspNetCore": {
               "target": "Package",
-              "version": "[6.4.0, )"
+              "version": "[7.2.0, )"
             }
           },
           "imports": [
@@ -81,14 +81,14 @@
         }
       }
     },
-    "C:\\HMS\\HMS\\HMS\\Src\\Clients\\PatientClient\\PatientClient.csproj": {
+    "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Clients\\PatientClient\\PatientClient.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\HMS\\HMS\\HMS\\Src\\Clients\\PatientClient\\PatientClient.csproj",
+        "projectUniqueName": "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Clients\\PatientClient\\PatientClient.csproj",
         "projectName": "PatientClient",
-        "projectPath": "C:\\HMS\\HMS\\HMS\\Src\\Clients\\PatientClient\\PatientClient.csproj",
+        "projectPath": "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Clients\\PatientClient\\PatientClient.csproj",
         "packagesPath": "C:\\Users\\Ditspc10\\.nuget\\packages\\",
-        "outputPath": "C:\\HMS\\HMS\\HMS\\Src\\Clients\\PatientClient\\obj\\",
+        "outputPath": "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Clients\\PatientClient\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
           "C:\\Users\\Ditspc10\\AppData\\Roaming\\NuGet\\NuGet.Config",
@@ -105,8 +105,8 @@
           "net8.0": {
             "targetAlias": "net8.0",
             "projectReferences": {
-              "C:\\HMS\\HMS\\HMS\\Src\\Common\\Common.csproj": {
-                "projectPath": "C:\\HMS\\HMS\\HMS\\Src\\Common\\Common.csproj"
+              "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Common\\Common.csproj": {
+                "projectPath": "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Common\\Common.csproj"
               }
             }
           }
@@ -132,11 +132,11 @@
             },
             "Microsoft.AspNetCore.OpenApi": {
               "target": "Package",
-              "version": "[8.0.3, )"
+              "version": "[9.0.0, )"
             },
             "Swashbuckle.AspNetCore": {
               "target": "Package",
-              "version": "[6.4.0, )"
+              "version": "[7.2.0, )"
             }
           },
           "imports": [
@@ -162,14 +162,14 @@
         }
       }
     },
-    "C:\\HMS\\HMS\\HMS\\Src\\Common\\Common.csproj": {
+    "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Common\\Common.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\HMS\\HMS\\HMS\\Src\\Common\\Common.csproj",
+        "projectUniqueName": "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Common\\Common.csproj",
         "projectName": "Common",
-        "projectPath": "C:\\HMS\\HMS\\HMS\\Src\\Common\\Common.csproj",
+        "projectPath": "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Common\\Common.csproj",
         "packagesPath": "C:\\Users\\Ditspc10\\.nuget\\packages\\",
-        "outputPath": "C:\\HMS\\HMS\\HMS\\Src\\Common\\obj\\",
+        "outputPath": "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Common\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
           "C:\\Users\\Ditspc10\\AppData\\Roaming\\NuGet\\NuGet.Config",
@@ -205,7 +205,7 @@
           "dependencies": {
             "Microsoft.AspNetCore.OpenApi": {
               "target": "Package",
-              "version": "[8.0.3, )"
+              "version": "[9.0.0, )"
             },
             "Microsoft.Extensions.Caching.Abstractions": {
               "target": "Package",
@@ -217,7 +217,7 @@
             },
             "Swashbuckle.AspNetCore": {
               "target": "Package",
-              "version": "[6.4.0, )"
+              "version": "[7.2.0, )"
             }
           },
           "imports": [
@@ -243,14 +243,14 @@
         }
       }
     },
-    "C:\\HMS\\HMS\\HMS\\Src\\Services\\AppointmentMicroservice\\AppointmentMicroservice.csproj": {
+    "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Services\\AppointmentMicroservice\\AppointmentMicroservice.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\HMS\\HMS\\HMS\\Src\\Services\\AppointmentMicroservice\\AppointmentMicroservice.csproj",
+        "projectUniqueName": "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Services\\AppointmentMicroservice\\AppointmentMicroservice.csproj",
         "projectName": "AppointmentMicroservice",
-        "projectPath": "C:\\HMS\\HMS\\HMS\\Src\\Services\\AppointmentMicroservice\\AppointmentMicroservice.csproj",
+        "projectPath": "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Services\\AppointmentMicroservice\\AppointmentMicroservice.csproj",
         "packagesPath": "C:\\Users\\Ditspc10\\.nuget\\packages\\",
-        "outputPath": "C:\\HMS\\HMS\\HMS\\Src\\Services\\AppointmentMicroservice\\obj\\",
+        "outputPath": "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Services\\AppointmentMicroservice\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
           "C:\\Users\\Ditspc10\\AppData\\Roaming\\NuGet\\NuGet.Config",
@@ -267,14 +267,14 @@
           "net8.0": {
             "targetAlias": "net8.0",
             "projectReferences": {
-              "C:\\HMS\\HMS\\HMS\\Src\\Clients\\DoctorClient\\DoctorClient.csproj": {
-                "projectPath": "C:\\HMS\\HMS\\HMS\\Src\\Clients\\DoctorClient\\DoctorClient.csproj"
+              "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Clients\\DoctorClient\\DoctorClient.csproj": {
+                "projectPath": "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Clients\\DoctorClient\\DoctorClient.csproj"
               },
-              "C:\\HMS\\HMS\\HMS\\Src\\Clients\\PatientClient\\PatientClient.csproj": {
-                "projectPath": "C:\\HMS\\HMS\\HMS\\Src\\Clients\\PatientClient\\PatientClient.csproj"
+              "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Clients\\PatientClient\\PatientClient.csproj": {
+                "projectPath": "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Clients\\PatientClient\\PatientClient.csproj"
               },
-              "C:\\HMS\\HMS\\HMS\\Src\\Common\\Common.csproj": {
-                "projectPath": "C:\\HMS\\HMS\\HMS\\Src\\Common\\Common.csproj"
+              "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Common\\Common.csproj": {
+                "projectPath": "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Common\\Common.csproj"
               }
             }
           }
@@ -300,7 +300,7 @@
             },
             "FluentValidation": {
               "target": "Package",
-              "version": "[11.10.0, )"
+              "version": "[11.11.0, )"
             },
             "FluentValidation.AspNetCore": {
               "target": "Package",
@@ -316,7 +316,7 @@
             },
             "Microsoft.AspNetCore.Authentication.JwtBearer": {
               "target": "Package",
-              "version": "[8.0.11, )"
+              "version": "[9.0.0, )"
             },
             "Microsoft.EntityFrameworkCore.Cosmos": {
               "target": "Package",
@@ -332,7 +332,7 @@
             },
             "Swashbuckle.AspNetCore": {
               "target": "Package",
-              "version": "[6.4.0, )"
+              "version": "[7.2.0, )"
             }
           },
           "imports": [
@@ -358,14 +358,14 @@
         }
       }
     },
-    "C:\\HMS\\HMS\\HMS\\Src\\Services\\AuthenticationMicroservice\\AuthenticationMicroservice.csproj": {
+    "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Services\\AuthenticationMicroservice\\AuthenticationMicroservice.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\HMS\\HMS\\HMS\\Src\\Services\\AuthenticationMicroservice\\AuthenticationMicroservice.csproj",
+        "projectUniqueName": "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Services\\AuthenticationMicroservice\\AuthenticationMicroservice.csproj",
         "projectName": "AuthenticationMicroservice",
-        "projectPath": "C:\\HMS\\HMS\\HMS\\Src\\Services\\AuthenticationMicroservice\\AuthenticationMicroservice.csproj",
+        "projectPath": "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Services\\AuthenticationMicroservice\\AuthenticationMicroservice.csproj",
         "packagesPath": "C:\\Users\\Ditspc10\\.nuget\\packages\\",
-        "outputPath": "C:\\HMS\\HMS\\HMS\\Src\\Services\\AuthenticationMicroservice\\obj\\",
+        "outputPath": "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Services\\AuthenticationMicroservice\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
           "C:\\Users\\Ditspc10\\AppData\\Roaming\\NuGet\\NuGet.Config",
@@ -405,7 +405,7 @@
             },
             "FluentValidation": {
               "target": "Package",
-              "version": "[11.10.0, )"
+              "version": "[11.11.0, )"
             },
             "FluentValidation.AspNetCore": {
               "target": "Package",
@@ -417,7 +417,7 @@
             },
             "Microsoft.AspNetCore.Authentication.JwtBearer": {
               "target": "Package",
-              "version": "[8.0.11, )"
+              "version": "[9.0.0, )"
             },
             "Microsoft.EntityFrameworkCore.Cosmos": {
               "target": "Package",
@@ -433,7 +433,7 @@
             },
             "Swashbuckle.AspNetCore": {
               "target": "Package",
-              "version": "[6.4.0, )"
+              "version": "[7.2.0, )"
             }
           },
           "imports": [
@@ -459,14 +459,14 @@
         }
       }
     },
-    "C:\\HMS\\HMS\\HMS\\Src\\Services\\DoctorMicroservice\\DoctorMicroservice.csproj": {
+    "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Services\\DoctorMicroservice\\DoctorMicroservice.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\HMS\\HMS\\HMS\\Src\\Services\\DoctorMicroservice\\DoctorMicroservice.csproj",
+        "projectUniqueName": "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Services\\DoctorMicroservice\\DoctorMicroservice.csproj",
         "projectName": "DoctorMicroservice",
-        "projectPath": "C:\\HMS\\HMS\\HMS\\Src\\Services\\DoctorMicroservice\\DoctorMicroservice.csproj",
+        "projectPath": "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Services\\DoctorMicroservice\\DoctorMicroservice.csproj",
         "packagesPath": "C:\\Users\\Ditspc10\\.nuget\\packages\\",
-        "outputPath": "C:\\HMS\\HMS\\HMS\\Src\\Services\\DoctorMicroservice\\obj\\",
+        "outputPath": "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Services\\DoctorMicroservice\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
           "C:\\Users\\Ditspc10\\AppData\\Roaming\\NuGet\\NuGet.Config",
@@ -483,11 +483,11 @@
           "net8.0": {
             "targetAlias": "net8.0",
             "projectReferences": {
-              "C:\\HMS\\HMS\\HMS\\Src\\Clients\\DoctorClient\\DoctorClient.csproj": {
-                "projectPath": "C:\\HMS\\HMS\\HMS\\Src\\Clients\\DoctorClient\\DoctorClient.csproj"
+              "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Clients\\DoctorClient\\DoctorClient.csproj": {
+                "projectPath": "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Clients\\DoctorClient\\DoctorClient.csproj"
               },
-              "C:\\HMS\\HMS\\HMS\\Src\\Common\\Common.csproj": {
-                "projectPath": "C:\\HMS\\HMS\\HMS\\Src\\Common\\Common.csproj"
+              "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Common\\Common.csproj": {
+                "projectPath": "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Common\\Common.csproj"
               }
             }
           }
@@ -513,7 +513,7 @@
             },
             "FluentValidation": {
               "target": "Package",
-              "version": "[11.10.0, )"
+              "version": "[11.11.0, )"
             },
             "FluentValidation.AspNetCore": {
               "target": "Package",
@@ -529,7 +529,7 @@
             },
             "Microsoft.AspNetCore.Authentication.JwtBearer": {
               "target": "Package",
-              "version": "[8.0.11, )"
+              "version": "[9.0.0, )"
             },
             "Microsoft.EntityFrameworkCore.Cosmos": {
               "target": "Package",
@@ -545,7 +545,7 @@
             },
             "Swashbuckle.AspNetCore": {
               "target": "Package",
-              "version": "[6.4.0, )"
+              "version": "[7.2.0, )"
             }
           },
           "imports": [
@@ -571,14 +571,14 @@
         }
       }
     },
-    "C:\\HMS\\HMS\\HMS\\Src\\Services\\Mono\\Mono.csproj": {
+    "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Services\\Mono\\Mono.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\HMS\\HMS\\HMS\\Src\\Services\\Mono\\Mono.csproj",
+        "projectUniqueName": "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Services\\Mono\\Mono.csproj",
         "projectName": "Mono",
-        "projectPath": "C:\\HMS\\HMS\\HMS\\Src\\Services\\Mono\\Mono.csproj",
+        "projectPath": "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Services\\Mono\\Mono.csproj",
         "packagesPath": "C:\\Users\\Ditspc10\\.nuget\\packages\\",
-        "outputPath": "C:\\HMS\\HMS\\HMS\\Src\\Services\\Mono\\obj\\",
+        "outputPath": "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Services\\Mono\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
           "C:\\Users\\Ditspc10\\AppData\\Roaming\\NuGet\\NuGet.Config",
@@ -595,20 +595,20 @@
           "net8.0": {
             "targetAlias": "net8.0",
             "projectReferences": {
-              "C:\\HMS\\HMS\\HMS\\Src\\Common\\Common.csproj": {
-                "projectPath": "C:\\HMS\\HMS\\HMS\\Src\\Common\\Common.csproj"
+              "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Common\\Common.csproj": {
+                "projectPath": "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Common\\Common.csproj"
               },
-              "C:\\HMS\\HMS\\HMS\\Src\\Services\\AppointmentMicroservice\\AppointmentMicroservice.csproj": {
-                "projectPath": "C:\\HMS\\HMS\\HMS\\Src\\Services\\AppointmentMicroservice\\AppointmentMicroservice.csproj"
+              "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Services\\AppointmentMicroservice\\AppointmentMicroservice.csproj": {
+                "projectPath": "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Services\\AppointmentMicroservice\\AppointmentMicroservice.csproj"
               },
-              "C:\\HMS\\HMS\\HMS\\Src\\Services\\AuthenticationMicroservice\\AuthenticationMicroservice.csproj": {
-                "projectPath": "C:\\HMS\\HMS\\HMS\\Src\\Services\\AuthenticationMicroservice\\AuthenticationMicroservice.csproj"
+              "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Services\\AuthenticationMicroservice\\AuthenticationMicroservice.csproj": {
+                "projectPath": "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Services\\AuthenticationMicroservice\\AuthenticationMicroservice.csproj"
               },
-              "C:\\HMS\\HMS\\HMS\\Src\\Services\\DoctorMicroservice\\DoctorMicroservice.csproj": {
-                "projectPath": "C:\\HMS\\HMS\\HMS\\Src\\Services\\DoctorMicroservice\\DoctorMicroservice.csproj"
+              "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Services\\DoctorMicroservice\\DoctorMicroservice.csproj": {
+                "projectPath": "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Services\\DoctorMicroservice\\DoctorMicroservice.csproj"
               },
-              "C:\\HMS\\HMS\\HMS\\Src\\Services\\PatientMicroservice\\PatientMicroservice.csproj": {
-                "projectPath": "C:\\HMS\\HMS\\HMS\\Src\\Services\\PatientMicroservice\\PatientMicroservice.csproj"
+              "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Services\\PatientMicroservice\\PatientMicroservice.csproj": {
+                "projectPath": "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Services\\PatientMicroservice\\PatientMicroservice.csproj"
               }
             }
           }
@@ -646,7 +646,7 @@
             },
             "Swashbuckle.AspNetCore": {
               "target": "Package",
-              "version": "[6.4.0, )"
+              "version": "[7.2.0, )"
             }
           },
           "imports": [
@@ -672,14 +672,14 @@
         }
       }
     },
-    "C:\\HMS\\HMS\\HMS\\Src\\Services\\PatientMicroservice\\PatientMicroservice.csproj": {
+    "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Services\\PatientMicroservice\\PatientMicroservice.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\HMS\\HMS\\HMS\\Src\\Services\\PatientMicroservice\\PatientMicroservice.csproj",
+        "projectUniqueName": "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Services\\PatientMicroservice\\PatientMicroservice.csproj",
         "projectName": "PatientMicroservice",
-        "projectPath": "C:\\HMS\\HMS\\HMS\\Src\\Services\\PatientMicroservice\\PatientMicroservice.csproj",
+        "projectPath": "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Services\\PatientMicroservice\\PatientMicroservice.csproj",
         "packagesPath": "C:\\Users\\Ditspc10\\.nuget\\packages\\",
-        "outputPath": "C:\\HMS\\HMS\\HMS\\Src\\Services\\PatientMicroservice\\obj\\",
+        "outputPath": "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Services\\PatientMicroservice\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
           "C:\\Users\\Ditspc10\\AppData\\Roaming\\NuGet\\NuGet.Config",
@@ -696,14 +696,14 @@
           "net8.0": {
             "targetAlias": "net8.0",
             "projectReferences": {
-              "C:\\HMS\\HMS\\HMS\\Src\\Clients\\DoctorClient\\DoctorClient.csproj": {
-                "projectPath": "C:\\HMS\\HMS\\HMS\\Src\\Clients\\DoctorClient\\DoctorClient.csproj"
+              "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Clients\\DoctorClient\\DoctorClient.csproj": {
+                "projectPath": "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Clients\\DoctorClient\\DoctorClient.csproj"
               },
-              "C:\\HMS\\HMS\\HMS\\Src\\Clients\\PatientClient\\PatientClient.csproj": {
-                "projectPath": "C:\\HMS\\HMS\\HMS\\Src\\Clients\\PatientClient\\PatientClient.csproj"
+              "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Clients\\PatientClient\\PatientClient.csproj": {
+                "projectPath": "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Clients\\PatientClient\\PatientClient.csproj"
               },
-              "C:\\HMS\\HMS\\HMS\\Src\\Common\\Common.csproj": {
-                "projectPath": "C:\\HMS\\HMS\\HMS\\Src\\Common\\Common.csproj"
+              "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Common\\Common.csproj": {
+                "projectPath": "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Common\\Common.csproj"
               }
             }
           }
@@ -729,7 +729,7 @@
             },
             "FluentValidation": {
               "target": "Package",
-              "version": "[11.10.0, )"
+              "version": "[11.11.0, )"
             },
             "FluentValidation.AspNetCore": {
               "target": "Package",
@@ -745,7 +745,7 @@
             },
             "Microsoft.AspNetCore.Authentication.JwtBearer": {
               "target": "Package",
-              "version": "[8.0.11, )"
+              "version": "[9.0.0, )"
             },
             "Microsoft.EntityFrameworkCore.Cosmos": {
               "target": "Package",
@@ -761,7 +761,7 @@
             },
             "Swashbuckle.AspNetCore": {
               "target": "Package",
-              "version": "[6.4.0, )"
+              "version": "[7.2.0, )"
             }
           },
           "imports": [
