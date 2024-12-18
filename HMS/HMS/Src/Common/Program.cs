@@ -11,7 +11,6 @@ builder.Services.AddStackExchangeRedisCache(options =>
     options.Configuration = "localhost:6379"; // Your Redis configuration
     options.InstanceName = "CommonCacheInstance"; // Optional instance name
 });
-
 // Register your cache service implementation
 builder.Services.AddScoped<ICacheService, CacheService>(); 
 var app = builder.Build();

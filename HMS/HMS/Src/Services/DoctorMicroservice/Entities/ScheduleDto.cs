@@ -1,13 +1,13 @@
-using System.Globalization;
+using System.Text.Json.Serialization;
 
 namespace DoctorMicroservice.Entities
 {
     public class ScheduleDto 
-    { 
-        public int DayOfWeek { get; set; } 
-        public TimeOnly StartTime { get; set; } 
-        public TimeOnly EndTime { get; set; }
-         public bool IsAvailable { get; set; }
+    {
+        public string DayOfWeek { get; init; } = string.Empty;
+        public TimeOnly StartTime { get; init; } 
+        public TimeOnly EndTime { get; init; }
+        public bool IsAvailable { get; init; }
          
     }
 }

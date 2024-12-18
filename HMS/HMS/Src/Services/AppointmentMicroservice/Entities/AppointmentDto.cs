@@ -14,8 +14,6 @@ namespace AppointmentMicroservice.Entities
 		public string  DoctorName { get; init; } = string.Empty;
 		public string ReasonforVisit { get; init; } = string.Empty;
 		public DateTime AppointmentDateTime { get; init; }
-
-		[JsonConverter(typeof(JsonStringEnumConverter))]
-		public required Status Status { get; init; }
+		public string Status { get; init; } = string.Empty;
 	}
 }

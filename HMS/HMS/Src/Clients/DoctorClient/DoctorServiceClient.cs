@@ -17,7 +17,7 @@ namespace DoctorClient
         {
              var url = $"{id}/GetDoctorByIdAsync";
              
-            return await _apiservice.GetAsync<DoctorDto>("PatientMicroservice", url, cancellationToken);
+            return await _apiservice.GetAsync<DoctorDto>("DoctorMicroservice", url, cancellationToken);
         }
     }
 }

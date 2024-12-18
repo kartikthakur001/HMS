@@ -17,6 +17,8 @@ namespace PatientMicroservice.Entities
 				entity.Ignore("DomainEvents");
 				entity.Property<DateTime>("CreatedAt");
 				entity.HasKey(p => p.PatientId); // Primary key configuration
+				entity.OwnsOne(p => p.prescription)
+            .OwnsMany(k => k.MedicineDetails).HasKey(md => new { md.medicine, md.DosageInstructions });
 				entity.Property(p => p.PatientId).ValueGeneratedOnAdd();
 			});
 		}

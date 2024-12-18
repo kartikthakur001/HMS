@@ -469,3 +469,8 @@ C:\HMS\HMS\HMS\Src\Services\Mono\bin\Debug\net8.0\DoctorClient.runtimeconfig.jso
 C:\HMS\HMS\HMS\Src\Services\Mono\bin\Debug\net8.0\DoctorClient.exe
 C:\HMS\HMS\HMS\Src\Services\Mono\bin\Debug\net8.0\DoctorClient.dll
 C:\HMS\HMS\HMS\Src\Services\Mono\bin\Debug\net8.0\DoctorClient.pdb
+C:\Kartik\HMS\HMS\HMS\Src\Services\Mono\bin\Debug\net8.0\DoctorClient.deps.json
+C:\Kartik\HMS\HMS\HMS\Src\Services\Mono\bin\Debug\net8.0\DoctorClient.runtimeconfig.json
+C:\Kartik\HMS\HMS\HMS\Src\Services\Mono\bin\Debug\net8.0\DoctorClient.exe
+C:\Kartik\HMS\HMS\HMS\Src\Services\Mono\bin\Debug\net8.0\DoctorClient.dll
+C:\Kartik\HMS\HMS\HMS\Src\Services\Mono\bin\Debug\net8.0\DoctorClient.pdb

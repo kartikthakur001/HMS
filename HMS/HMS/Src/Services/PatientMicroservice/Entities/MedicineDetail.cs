@@ -6,8 +6,6 @@ namespace PatientMicroservice.Entities
         public class MedicineDetail
         {
                 public string medicine { get; set; }
-
-                [JsonConverter(typeof(JsonStringEnumConverter))]
                 public DosageInstruction DosageInstructions { get; set; }
                 public MedicineDetail()
                 {

@@ -194,8 +194,6 @@ C:\Kartik\HMS\HMS\HMS\Src\Services\AppointmentMicroservice\bin\Debug\net8.0\Azur
 C:\Kartik\HMS\HMS\HMS\Src\Services\AppointmentMicroservice\bin\Debug\net8.0\FluentValidation.dll
 C:\Kartik\HMS\HMS\HMS\Src\Services\AppointmentMicroservice\bin\Debug\net8.0\FluentValidation.AspNetCore.dll
 C:\Kartik\HMS\HMS\HMS\Src\Services\AppointmentMicroservice\bin\Debug\net8.0\FluentValidation.DependencyInjectionExtensions.dll
-C:\Kartik\HMS\HMS\HMS\Src\Services\AppointmentMicroservice\bin\Debug\net8.0\LazyCache.dll
-C:\Kartik\HMS\HMS\HMS\Src\Services\AppointmentMicroservice\bin\Debug\net8.0\LazyCache.AspNetCore.dll
 C:\Kartik\HMS\HMS\HMS\Src\Services\AppointmentMicroservice\bin\Debug\net8.0\MediatR.dll
 C:\Kartik\HMS\HMS\HMS\Src\Services\AppointmentMicroservice\bin\Debug\net8.0\MediatR.Contracts.dll
 C:\Kartik\HMS\HMS\HMS\Src\Services\AppointmentMicroservice\bin\Debug\net8.0\Microsoft.AspNetCore.Authentication.JwtBearer.dll
@@ -389,3 +387,8 @@ C:\HMS\HMS\HMS\Src\Services\AppointmentMicroservice\bin\Debug\net8.0\DoctorClien
 C:\HMS\HMS\HMS\Src\Services\AppointmentMicroservice\bin\Debug\net8.0\DoctorClient.exe
 C:\HMS\HMS\HMS\Src\Services\AppointmentMicroservice\bin\Debug\net8.0\DoctorClient.dll
 C:\HMS\HMS\HMS\Src\Services\AppointmentMicroservice\bin\Debug\net8.0\DoctorClient.pdb
+C:\Kartik\HMS\HMS\HMS\Src\Services\AppointmentMicroservice\bin\Debug\net8.0\DoctorClient.deps.json
+C:\Kartik\HMS\HMS\HMS\Src\Services\AppointmentMicroservice\bin\Debug\net8.0\DoctorClient.runtimeconfig.json
+C:\Kartik\HMS\HMS\HMS\Src\Services\AppointmentMicroservice\bin\Debug\net8.0\DoctorClient.exe
+C:\Kartik\HMS\HMS\HMS\Src\Services\AppointmentMicroservice\bin\Debug\net8.0\DoctorClient.dll
+C:\Kartik\HMS\HMS\HMS\Src\Services\AppointmentMicroservice\bin\Debug\net8.0\DoctorClient.pdb

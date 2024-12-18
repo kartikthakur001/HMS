@@ -57,7 +57,20 @@ namespace PatientMicroservice.Entities
         /// <summary>
         /// O- Blood Type
         /// </summary>
-        O_Negative = 8,
+        O_Negative = 8
+    }
+
+    public enum Gender
+    {
+        /// <summary>
+        /// gemder - male
+        /// </summary>
+        male = 1,
+
+       /// <summary>
+       /// gender- female
+       /// </summary>
+        female = 2
     }
 
 }

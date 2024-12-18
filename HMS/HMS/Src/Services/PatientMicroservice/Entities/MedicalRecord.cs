@@ -5,10 +5,10 @@
 			
 			public string Diagnosis { get; set; }
 			public string Treatment { get; set; }
-			public DateTime DateOfVisit { get; set; }
+			public DateOnly DateOfVisit { get; set; }
 			public string TestResults { get; set; }
 
-			public MedicalRecord(string Diagnosis,string Treatment,DateTime DateOfVisit,string TestResults)
+			public MedicalRecord(string Diagnosis,string Treatment,DateOnly DateOfVisit,string TestResults)
 			{
 				this.Diagnosis = Diagnosis;
 				this.Treatment = Treatment;
@@ -16,7 +16,7 @@
 				this.TestResults = TestResults;
 			}
 
-			public void Update(string Diagnosis,string Treatment,DateTime DateOfVisit,string TestResults)
+			public void Update(string Diagnosis,string Treatment,DateOnly DateOfVisit,string TestResults)
 			{
 				this.Diagnosis = Diagnosis;
 				this.Treatment = Treatment;
