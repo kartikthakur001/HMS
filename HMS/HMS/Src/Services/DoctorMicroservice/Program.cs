@@ -3,7 +3,7 @@ using FluentValidation.AspNetCore;
 using System.Reflection;
 using DoctorMicroservice.Entities;
 using DoctorMicroservice.Interfaces;
-using DoctorMicroservice.Validators;
+using DoctorMicroservice.Commands;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -23,7 +23,9 @@ builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(Docto
 builder.Services.AddScoped<IDoctorRepository, DoctorRepository>();
 builder.Services.AddFluentValidationAutoValidation();
 builder.Services.AddFluentValidationClientsideAdapters();
-builder.Services.AddValidatorsFromAssembly(typeof(DoctorValidator).Assembly);
+builder.Services.AddValidatorsFromAssembly(typeof(UpsertDoctorCommandValidator).Assembly);
+builder.Services.AddValidatorsFromAssembly(typeof(DeleteDoctorCommandValidator).Assembly);
+builder.Services.AddValidatorsFromAssembly(typeof(AddScheduleCommandValidator).Assembly);
 builder.Services.AddAutoMapper(typeof(MappingProfile));
 builder.Services.AddStackExchangeRedisCache(options =>
 {

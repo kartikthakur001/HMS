@@ -1,4 +1,6 @@
+using AuthenticationMicroservice.Commands;
 using AuthenticationMicroservice.Entities;
+using FluentValidation;
 
 var builder = WebApplication.CreateBuilder(args);
 using var context = new CosmosDbContext();
@@ -9,7 +11,8 @@ builder.Services.AddControllers();
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
-
+builder.Services.AddValidatorsFromAssembly(typeof(AddUserCommandValidator).Assembly);
+builder.Services.AddValidatorsFromAssembly(typeof(ValidateUserValidator).Assembly);
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.

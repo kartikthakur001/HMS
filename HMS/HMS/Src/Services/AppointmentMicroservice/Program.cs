@@ -7,6 +7,7 @@ using PatientClient;
 using Common.Caching;
 using DoctorClient;
 using Common.APIService;
+using AppointmentMicroservice.Commands;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -32,6 +33,8 @@ builder.Services.AddHttpClient();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddFluentValidationAutoValidation();
 builder.Services.AddFluentValidationClientsideAdapters();
+builder.Services.AddValidatorsFromAssembly(typeof(UpsertAppointmentCommandValidator).Assembly);
+builder.Services.AddValidatorsFromAssembly(typeof(DeleteAppointmentCommandValidator).Assembly);
 
 
 var app = builder.Build();

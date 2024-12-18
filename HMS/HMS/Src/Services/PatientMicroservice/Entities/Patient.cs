@@ -1,11 +1,12 @@
-﻿namespace PatientMicroservice.Entities
+﻿
+namespace PatientMicroservice.Entities
 {
 	public class Patient
 	{
 			public Guid PatientId { get; set; }
 			public string Name { get; set; }
-			public DateTime DateOfBirth { get; set; }
-			public string Gender { get; set; }
+			public DateOnly DateOfBirth { get; set; }
+			public Gender Gender { get; set; }
 			public string ContactNumber { get; set; }
 			public string Email { get; set; }
 			public string Address { get; set; }
@@ -16,7 +17,7 @@
 			public Prescription? prescription {get; set;}
 			public MedicalRecord? medicalRecord { get; set;}
 
-		public Patient(string Name, DateTime DateOfBirth, string Gender, string ContactNumber, string Email, string Address, string EmergencyContact, string MedicalHistory, string Allergies, BloodType BloodType)
+		public Patient(string Name, DateOnly DateOfBirth, Gender Gender, string ContactNumber, string Email, string Address, string EmergencyContact, string MedicalHistory, string Allergies, BloodType BloodType)
 		{
 			this.Name = Name;
 			this.DateOfBirth = DateOfBirth;
@@ -30,7 +31,7 @@
 			this.BloodType = BloodType;
 		}
 
-		public void Update(string Name, DateTime DateOfBirth, string Gender, string ContactNumber, string Email, string Address, string EmergencyContact, string MedicalHistory, string Allergies, BloodType BloodType)
+		public void Update(string Name, DateOnly DateOfBirth, Gender Gender, string ContactNumber, string Email, string Address, string EmergencyContact, string MedicalHistory, string Allergies, BloodType BloodType)
 		{
 			this.Name = Name;
 			this.DateOfBirth = DateOfBirth;

@@ -3,15 +3,13 @@ using FluentValidation.AspNetCore;
 using System.Reflection;
 using PatientMicroservice.Entities;
 using PatientMicroservice.Interfaces;
-using PatientMicroservice.Validators;
 using Common.Caching;
 using DoctorClient;
 using Common.APIService;
+using PatientMicroservice.Commands;
 
 
 var builder = WebApplication.CreateBuilder(args);
-
-// Add services to the container.
 
 builder.Services.AddControllers();
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
@@ -22,14 +20,20 @@ await context.Database.EnsureCreatedAsync();
 builder.Services.AddDbContext<CosmosDbContext>();
 builder.Services.AddScoped<CosmosDbContext>();
 builder.Services.AddMemoryCache();
-builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(Assembly.GetExecutingAssembly()));
-builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(PatientRepository).Assembly));
+builder.Services.AddMediatR(cfg =>
+{
+    cfg.RegisterServicesFromAssembly(Assembly.GetExecutingAssembly());
+    cfg.RegisterServicesFromAssembly(typeof(PatientRepository).Assembly);
+});
 builder.Services.AddScoped<IPatientRepository, PatientRepository>();
 builder.Services.AddScoped<IDoctorServiceClient, DoctorServiceClient>();
 builder.Services.AddScoped<IApiService, ApiService>();
 builder.Services.AddFluentValidationAutoValidation();
 builder.Services.AddFluentValidationClientsideAdapters();
-builder.Services.AddValidatorsFromAssembly(typeof(PatientValidator).Assembly);
+builder.Services.AddValidatorsFromAssembly(typeof(UpsertPatientCommandValidator).Assembly);
+builder.Services.AddValidatorsFromAssembly(typeof(AddMedicalRecordCommandValidator).Assembly);
+builder.Services.AddValidatorsFromAssembly(typeof(AddPrescriptionCommandValidator).Assembly);
+builder.Services.AddValidatorsFromAssembly(typeof(DeletePatientCommandValidator).Assembly);
 builder.Services.AddAutoMapper(typeof(MappingProfile));
 builder.Services.AddScoped<ICacheService, CacheService>();
 builder.Services.AddStackExchangeRedisCache(options =>
@@ -49,17 +53,9 @@ if (app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 app.UseAuthentication();
 app.UseAuthorization();
-//app.UseMiddleware<CacheMiddleware>();
 app.UseRouting();
 app.MapControllers();
 
 app.Run();
-
-
-
-
-//builder.Services.AddSingleton<ICacheService, CacheService>();
-//builder.Services.AddMemoryCache();
-//builder.Services.AddLazyCache();
 
 

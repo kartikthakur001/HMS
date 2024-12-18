@@ -4,7 +4,7 @@
 	{
 		public required string DoctorId { get; set; }
 		public IList<MedicineDetail>? MedicineDetails { get; set; }
-		public DateTime DateIssued { get; set; }
+		public DateOnly DateIssued { get; set; }
 	}
 		
 }

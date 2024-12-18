@@ -16,6 +16,8 @@ namespace PatientMicroservice.Entities
 			//This will map the data from GetPatientQuery to Patient Entity
 			CreateMap<GetPatientQuery, Patient>().ReverseMap();
 
+			CreateMap<MedicineDetail, MedicineDetailDto>().ReverseMap();
+
 		}
 	}
 }

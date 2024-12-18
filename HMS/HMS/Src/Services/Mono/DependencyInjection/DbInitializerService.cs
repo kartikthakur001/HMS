@@ -2,9 +2,6 @@
 {
 	public class DbInitializerService:IHostedService
 	{
-		/// <summary>
-		/// code should be formatted and also readable.
-		/// </summary>
 			private readonly IServiceProvider _serviceProvider;
 
 			public DbInitializerService(IServiceProvider serviceProvider)

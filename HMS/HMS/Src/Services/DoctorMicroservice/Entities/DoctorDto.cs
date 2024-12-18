@@ -13,6 +13,6 @@ namespace DoctorMicroservice.Entities
 		public string LicenseNumber { get; init; }= string.Empty;
 		public string ContactInfo { get; init; }= string.Empty;
 		public string HospitalAffiliation { get; init; }= string.Empty;
-		public Schedule? Schedule { get; init; }
+		public ScheduleDto? Schedule { get; init; }
 	}
 }

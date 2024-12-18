@@ -1,55 +1,111 @@
-using Xunit;
-using Moq;
-using Microsoft.AspNetCore.Mvc;
+using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using MediatR;
-using PatientMicroservice.Controllers;
+using Microsoft.AspNetCore.Mvc;
+using Moq;
 using PatientMicroservice.Commands;
+using PatientMicroservice.Controllers;
+using PatientMicroservice.Entities;
+using Xunit;
 
 namespace PatientMicroserviceTests.Controller
 {
-   public class PatientControllerTests
-{
-    private readonly Mock<IMediator> _mediatorMock;
-    private readonly PatientController _controller;
-
-    public PatientControllerTests()
+    public class PatientControllerTests
     {
-        _mediatorMock = new Mock<IMediator>();
-        _controller = new PatientController(_mediatorMock.Object);
-    }
+         private readonly Mock<IMediator> _mediatorMock;
+        private readonly PatientController _controller;
 
-    [Fact]
-    public async Task RegisterPatientAsync_ReturnsOkResult_WhenCommandIsValid()
-    {
-        // Arrange
-        var command = new UpsertPatientCommand { };
-        var expectedResponse = new { /* Expected response properties */ };
+        public PatientControllerTests()
+        {
+            _mediatorMock = new Mock<IMediator>();
+            _controller = new PatientController(_mediatorMock.Object);
+        }
 
-            _mediatorMock.Setup(m => m.Send(command, default));
+        [Fact]
+        public async Task RegisterPatientAsync_ReturnsOkResult_WhenCommandIsValid()
+        {
+            // Arrange
+            var command = new UpsertPatientCommand
+            {
+                Name = "TestPatient",
+                DateOfBirth = DateOnly.MinValue,
+                Gender = Gender.male,
+                ContactNumber = "7856932545",
+                Email = "test@test.com",
+                Address = "Mohali",
+                EmergencyContact = "7896325415",
+                MedicalHistory = "",
+                Allergies = "",
+                BloodType = PatientMicroservice.Entities.BloodType.A_Positive
+            };
+            var expectedResponse = new PatientDto
+            {
+                Name = "TestPatient",  
+                DateOfBirth = DateOnly.MinValue,
+                Gender = "male",
+                ContactNumber = "7856932545",
+                Email = "test@test.com",
+                Address = "Mohali",
+                EmergencyContact = "7896325415",
+                MedicalHistory = "",
+                Allergies = "",
+                BloodType = "A_Positive"
+            };
 
-        // Act
-        var result = await _controller.RegisterPatientAsync(command);
+            _mediatorMock.Setup(m => m.Send(command, default)).ReturnsAsync(expectedResponse);
 
-        // Assert
-        var okResult = Assert.IsType<OkObjectResult>(result);
-        Assert.Equal(expectedResponse, okResult.Value);
-    }
+            // Act
+            var result = await _controller.RegisterPatientAsync(command);
 
-    [Fact]
-    public async Task RegisterPatientAsync_ReturnsBadRequest_WhenCommandIsNull()
-    {
-        // Arrange
-        UpsertPatientCommand command = null;
+            // Assert
+            var okResult = Assert.IsType<OkObjectResult>(result);
+            Assert.Equal(expectedResponse, okResult.Value);
+        }
 
-        // Act
-        var result = await _controller.RegisterPatientAsync(command);
+        [Fact]
+        public async Task UpdatePatientRegistrationAsync_ReturnsOkResult_WhenUpdateIsSuccessful()
+        {
+            // Arrange
+            var patientId = Guid.NewGuid();
+            var command = new UpsertPatientCommand
+            {
+                Name = "TestPatient",
+                DateOfBirth = DateOnly.MinValue,
+                Gender = Gender.male,
+                ContactNumber = "7856932545",
+                Email = "test@test.com",
+                Address = "Mohali",
+                EmergencyContact = "7896325415",
+                MedicalHistory = "",
+                Allergies = "",
+                BloodType = PatientMicroservice.Entities.BloodType.A_Positive
+            };
+            var expectedResponse = new PatientDto
+            {
+                PatientId = patientId,
+                Name = "TestPatient",
+                DateOfBirth = DateOnly.MinValue,
+                Gender = "male",
+                ContactNumber = "7856932545",
+                Email = "test@test.com",
+                Address = "Mohali",
+                EmergencyContact = "7896325415",
+                MedicalHistory = "",
+                Allergies = "",
+                BloodType = "A_Positive"
+            };
 
-        // Assert
-        Assert.IsType<BadRequestResult>(result);
+            _mediatorMock.Setup(m => m.Send(It.IsAny<UpsertPatientCommand>(), default)).ReturnsAsync(expectedResponse);
+
+            // Act
+            var result = await _controller.UpdatePatientRegistrationAsync(patientId, command);
+
+            // Assert
+            var okResult = Assert.IsType<OkObjectResult>(result);
+            Assert.Equal(expectedResponse, okResult.Value);
+            _mediatorMock.Verify(m => m.Send(It.Is<UpsertPatientCommand>(c => c.PatientID == patientId), default), Times.Once);
+        }
     }
 }
-}
-
-
-

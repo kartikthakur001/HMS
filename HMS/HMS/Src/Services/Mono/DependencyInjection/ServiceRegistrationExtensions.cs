@@ -1,13 +1,19 @@
-﻿using AppointmentMicroservice.Interfaces;
+﻿using AppointmentMicroservice.Commands;
+using AppointmentMicroservice.Interfaces;
+using AuthenticationMicroservice.Commands;
 using AuthenticationMicroservice.Interfaces;
 using Common.APIService;
 using Common.Caching;
 using DoctorClient;
-using DoctorMicroservice.Entities;
+using DoctorMicroservice.Commands;
 using DoctorMicroservice.Interfaces;
+using FluentValidation;
+using FluentValidation.AspNetCore;
 using PatientClient;
+using PatientMicroservice.Commands;
 using PatientMicroservice.Interfaces;
 using PatientMicroservice.Queries;
+
 
 namespace Mono.DependencyInjection
 {
@@ -24,6 +30,12 @@ namespace Mono.DependencyInjection
 			services.AddScoped<AppointmentMicroservice.Entities.CosmosDbContext>();
 			services.AddSingleton<IHostedService, DbInitializerService>();
 			services.AddControllers().AddApplicationPart(typeof(AppointmentMicroservice.Controllers.AppointmentController).Assembly);
+			services.AddFluentValidationAutoValidation();
+            services.AddFluentValidationClientsideAdapters();
+			services.AddValidatorsFromAssembly(typeof(UpsertAppointmentCommandValidator).Assembly);
+            services.AddValidatorsFromAssembly(typeof(DeleteAppointmentCommandValidator).Assembly);
+
+
 			return services;
 		}
 
@@ -35,7 +47,11 @@ namespace Mono.DependencyInjection
 			services.AddSingleton<IHostedService, DbInitializerService>();
 			services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(AuthService).Assembly));
 			services.AddControllers().AddApplicationPart(typeof(AuthenticationMicroservice.Controllers.AuthController).Assembly);
-
+			services.AddFluentValidationAutoValidation();
+            services.AddFluentValidationClientsideAdapters();
+			services.AddValidatorsFromAssembly(typeof(AddUserCommandValidator).Assembly);
+			services.AddValidatorsFromAssembly(typeof(ValidateUserValidator).Assembly);
+			
 			return services;
 		}
 
@@ -48,6 +64,11 @@ namespace Mono.DependencyInjection
 			services.AddScoped<DoctorMicroservice.Entities.CosmosDbContext>();
 			services.AddSingleton<IHostedService, DbInitializerService>();
 			services.AddControllers().AddApplicationPart(typeof(DoctorMicroservice.Controllers.DoctorController).Assembly);
+			services.AddFluentValidationAutoValidation();
+            services.AddFluentValidationClientsideAdapters();
+			services.AddValidatorsFromAssembly(typeof(UpsertDoctorCommandValidator).Assembly);
+            services.AddValidatorsFromAssembly(typeof(DeleteDoctorCommandValidator).Assembly);
+            services.AddValidatorsFromAssembly(typeof(AddScheduleCommandValidator).Assembly);
 
 			return services;
 		}
@@ -63,6 +84,12 @@ namespace Mono.DependencyInjection
 			services.AddScoped<PatientMicroservice.Entities.CosmosDbContext>();
 			services.AddSingleton<IHostedService, DbInitializerService>();
 			services.AddControllers().AddApplicationPart(typeof(PatientMicroservice.Controllers.PatientController).Assembly);
+			services.AddFluentValidationAutoValidation();
+            services.AddFluentValidationClientsideAdapters();
+			services.AddValidatorsFromAssembly(typeof(UpsertPatientCommandValidator).Assembly);
+			services.AddValidatorsFromAssembly(typeof(AddMedicalRecordCommandValidator).Assembly);
+            services.AddValidatorsFromAssembly(typeof(AddPrescriptionCommandValidator).Assembly);
+            services.AddValidatorsFromAssembly(typeof(DeletePatientCommandValidator).Assembly);
 			services.AddTransient<GetAllPatientsQueryHandler>();
 
 			return services;

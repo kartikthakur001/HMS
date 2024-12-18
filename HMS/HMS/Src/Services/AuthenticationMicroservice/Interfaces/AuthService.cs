@@ -10,10 +10,6 @@ namespace AuthenticationMicroservice.Interfaces
 {
 	public class AuthService : IAuth
 	{
-		/// <summary>
-		/// Not to use suppress to much
-		/// configuration should be read from mange user secrets
-		/// </summary>
 		private readonly CosmosDbContext _context;
 		private readonly IConfiguration _configuration;
 
@@ -34,7 +30,6 @@ namespace AuthenticationMicroservice.Interfaces
 		{
 			if (loginRequest.Email != null && loginRequest.password != null)
 			{
-				// Use asynchronous method FirstOrDefaultAsync
 				var user = await _context.Users
 					.FirstOrDefaultAsync(s => s.Email == loginRequest.Email && s.Password == loginRequest.password);
 
@@ -65,12 +60,12 @@ namespace AuthenticationMicroservice.Interfaces
 				}
 				else
 				{
-					throw new Exception("User is not valid");
+					throw new ArgumentException("User is not valid");
 				}
 			}
 			else
 			{
-				throw new Exception("Credentials are not valid");
+				throw new ArgumentException("Credentials are not valid");
 			}
 		}
 	}

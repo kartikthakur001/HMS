@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("PatientMicroserviceTests")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+d43cfb37c06929387a507f21733e9a28454a44b4")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+6c9a55d3524753104fcbefec33cbea28ca37461d")]
 [assembly: System.Reflection.AssemblyProductAttribute("PatientMicroserviceTests")]
 [assembly: System.Reflection.AssemblyTitleAttribute("PatientMicroserviceTests")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

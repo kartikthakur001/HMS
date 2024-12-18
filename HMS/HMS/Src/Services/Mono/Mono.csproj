@@ -10,16 +10,16 @@
      <PackageReference Include="Swashbuckle.AspNetCore" Version="7.2.0" /> 
      <PackageReference Include="MediatR" Version="12.4.1" />
      <PackageReference Include="Microsoft.EntityFrameworkCore.Cosmos" Version="9.0.0" />
-     <ProjectReference Include="..\AuthenticationMicroservice\AuthenticationMicroservice.csproj" />
-     <ProjectReference Include="..\DoctorMicroservice\DoctorMicroservice.csproj" />
-     <ProjectReference Include="..\PatientMicroservice\PatientMicroservice.csproj" />
-     <ProjectReference Include="..\AppointmentMicroservice\AppointmentMicroservice.csproj" />
      <PackageReference Include="Microsoft.Extensions.Caching.StackExchangeRedis" Version="9.0.0" />
      <PackageReference Include="StackExchange.Redis" Version="2.8.22" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\..\Common\Common.csproj" />
+    <ProjectReference Include="..\AuthenticationMicroservice\AuthenticationMicroservice.csproj" />
+    <ProjectReference Include="..\DoctorMicroservice\DoctorMicroservice.csproj" />
+    <ProjectReference Include="..\PatientMicroservice\PatientMicroservice.csproj" />
+    <ProjectReference Include="..\AppointmentMicroservice\AppointmentMicroservice.csproj" />
   </ItemGroup>
 
 </Project>

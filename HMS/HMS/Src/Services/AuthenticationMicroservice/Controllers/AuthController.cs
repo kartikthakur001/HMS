@@ -10,13 +10,10 @@ namespace AuthenticationMicroservice.Controllers
 	[Route("[controller]")]
 	public class AuthController : ControllerBase
 	{
-		private readonly IAuth _auth;
-
 		private readonly IMediator _mediator;
 
-        public AuthController(IAuth auth,IMediator mediator)
+        public AuthController(IMediator mediator)
         {
-			_auth = auth;
 			_mediator = mediator;
 		}
 
