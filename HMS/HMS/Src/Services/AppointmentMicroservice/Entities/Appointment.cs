@@ -7,10 +7,10 @@ namespace AppointmentMicroservice.Entities
 	{
 		public Guid AppointmentID { get; set; }
 		public Guid  PatientID { get; set; }
-		public string  PatientName { get; set; }
+		public string?  PatientName { get; set; }
 		public Guid  DoctorID { get; set; }
-		public string  DoctorName { get; set; }
-		public string ReasonforVisit { get; set; }
+		public string?  DoctorName { get; set; }
+		public string? ReasonforVisit { get; set; }
 		public DateTime AppointmentDateTime { get; set; }
 		public Status Status { get; set; }
 		public Appointment()

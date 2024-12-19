@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.Extensions.Caching.Distributed;
 using System.Text.Json;
 
@@ -24,7 +25,7 @@ namespace Common.Caching
         public async Task<T> GetCacheDataAsync<T>(string key)
         {
             var jsonData = await _cache.GetStringAsync(key);
-            return jsonData == null ? default : JsonSerializer.Deserialize<T>(jsonData);
+            return jsonData == null ? throw new ArgumentNullException("key","cache does not exist"): JsonSerializer.Deserialize<T>(jsonData);
         }
 
         public bool RemoveData(string key)

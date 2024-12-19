@@ -1,7 +1,6 @@
 ﻿using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
-using AuthenticationMicroservice.Commands;
 using AuthenticationMicroservice.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
@@ -37,9 +36,9 @@ namespace AuthenticationMicroservice.Interfaces
 				{
 #pragma warning disable CS8604 // Possible null reference argument.
 					var claims = new List<Claim> {
-				new Claim(JwtRegisteredClaimNames.Sub, _configuration["Jwt:Subject"]),
-				new Claim("Id", user.Id.ToString()),
-				new Claim("UserName", user.Name)
+				new(JwtRegisteredClaimNames.Sub, _configuration["Jwt:Subject"]),
+				new("Id", user.Id.ToString()),
+				new("UserName", user.Name)
 			};
 #pragma warning restore CS8604 // Possible null reference argument.
 

@@ -13,26 +13,10 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
-
-builder.Services.AddAuthService();
-builder.Services.AddPatientService();
-builder.Services.AddAppointmentService();
-builder.Services.AddDoctorService();
-builder.Services.AddScoped<IPatientServiceClient, PatientServiceClient>();
-builder.Services.AddScoped<IDoctorServiceClient, DoctorServiceClient>();
-builder.Services.AddScoped<IApiService, ApiService>();
-builder.Services.AddHttpContextAccessor();
-var apiServiceSettings = builder
-    .Configuration.GetSection("ApiServiceSettings")
-    .Get<ApiServiceSettings>();
-
-builder.Services.AddApiService(apiServiceSettings);
-
 builder.Services.AddSwaggerGen(c =>
 {
     // Define the Swagger document
-    c.SwaggerDoc("v1", new OpenApiInfo { Title = "JWTToken_Auth_API", Version = "v1" });
+    c.SwaggerDoc("v1", new OpenApiInfo { Title = "Hospital Management System", Version = "v1" });
 
     // Configure JWT Bearer authentication
     var securityScheme = new OpenApiSecurityScheme
@@ -43,14 +27,14 @@ builder.Services.AddSwaggerGen(c =>
         BearerFormat = "JWT",
         In = ParameterLocation.Header,
         Description =
-            "JWT Authorization header using the Bearer scheme. \r\n\r\n"
+            "JWT Authorization header using the Bearer schema. \r\n\r\n"
             + "Enter 'Bearer' [space] and then your token in the text input below.\r\n\r\n"
-            + "Example: \"Bearer 1qwertyuiop\"",
+            + "Example: \"Bearer 1Pasteyourtoken\"",
     };
 
     c.AddSecurityDefinition("Bearer", securityScheme);
 
-    // Add security requirement for the defined scheme
+    // Add security requirement for the defined schema
     c.AddSecurityRequirement(
         new OpenApiSecurityRequirement
         {
@@ -69,13 +53,11 @@ builder.Services.AddSwaggerGen(c =>
     );
 });
 
-builder
-    .Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
-    .AddJwtBearer(options =>
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+.AddJwtBearer(options =>
     {
         options.RequireHttpsMetadata = false;
         options.SaveToken = true;
-#pragma warning disable CS8604 // Possible null reference argument.
         options.TokenValidationParameters = new TokenValidationParameters()
         {
             ValidateIssuer = true,
@@ -88,7 +70,6 @@ builder
                 Encoding.UTF8.GetBytes(builder.Configuration["Jwt:Key"])
             ),
         };
-#pragma warning restore CS8604 // Possible null reference argument.
     });
 
 builder.Services.AddAuthorization(options =>
@@ -103,6 +84,20 @@ builder.Services.AddStackExchangeRedisCache(options =>
     options.Configuration = builder.Configuration["RedisCacheOptions:Configuration"]; // Connection string for Redis
     options.InstanceName = builder.Configuration["RedisCacheOptions:InstanceName"]; // Optional instance name
 });
+
+builder.Services.AddAuthService();
+builder.Services.AddPatientService();
+builder.Services.AddAppointmentService();
+builder.Services.AddDoctorService();
+builder.Services.AddScoped<IPatientServiceClient, PatientServiceClient>();
+builder.Services.AddScoped<IDoctorServiceClient, DoctorServiceClient>();
+builder.Services.AddScoped<IApiService, ApiService>();
+builder.Services.AddHttpContextAccessor();
+var apiServiceSettings = builder
+    .Configuration.GetSection("ApiServiceSettings")
+    .Get<ApiServiceSettings>();
+
+builder.Services.AddApiService(apiServiceSettings);
 
 var app = builder.Build();
 

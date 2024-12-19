@@ -10,13 +10,11 @@ namespace DoctorMicroservice.Interfaces
 	public class DoctorRepository : IDoctorRepository
 	{
 		private readonly CosmosDbContext _dbContext;
-		private readonly IMediator _mediator;
 		private readonly ICacheService _cacheService;
 
 		public DoctorRepository(CosmosDbContext dbContext, IMediator mediator, ICacheService cacheService)
 		{
 			_dbContext = dbContext;
-			_mediator = mediator;
 			_cacheService = cacheService;
 		}
 		public async Task<bool> AddEntitiesAsync(Doctor doctor, CancellationToken cancellationToken = default)
@@ -49,10 +47,10 @@ namespace DoctorMicroservice.Interfaces
 		public async Task<List<Doctor>> GetAllAsync()
 		{
 			var cacheKey = $"doctors";
-			var cachedDataString = await _cacheService.GetCacheDataAsync<string>(cacheKey);
-			if (!string.IsNullOrEmpty(cachedDataString))
+			var cachedDataString = await _cacheService.GetCacheDataAsync<List<Doctor>>(cacheKey);
+			if (cachedDataString!=null)
 			{
-				return JsonSerializer.Deserialize<List<Doctor>>(cachedDataString);
+				return cachedDataString;
 			}
 			var data = await _dbContext.Doctors.ToListAsync();
 			var serializedData = JsonSerializer.Serialize(data);
@@ -63,10 +61,10 @@ namespace DoctorMicroservice.Interfaces
 		public async Task<Doctor?> GetByDoctorIdAsync(Guid id)
 		{
 			var cacheKey = $"doctor:{id}";
-			var cachedDataString = await _cacheService.GetCacheDataAsync<string>(cacheKey);
-			if (!string.IsNullOrEmpty(cachedDataString))
+			var cachedDataString = await _cacheService.GetCacheDataAsync<Doctor>(cacheKey);
+			if (cachedDataString!=null)
 			{
-				return JsonSerializer.Deserialize<Doctor>(cachedDataString);
+				return cachedDataString;
 			}
 			var data = await _dbContext.Doctors.Where(x => x.DoctorID == id).FirstOrDefaultAsync();
 			var serializedData = JsonSerializer.Serialize(data);
