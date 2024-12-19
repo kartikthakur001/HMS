@@ -22,10 +22,10 @@ namespace PatientMicroservice.Interfaces
 		public async Task<Patient?> GetByPatientIdAsync(Guid id)
 		{
 			var cacheKey = $"patient:{id}";
-			var cachedDataString = await _cacheService.GetCacheDataAsync<string>(cacheKey);
-			if (!string.IsNullOrEmpty(cachedDataString))
+			var cachedDataString = await _cacheService.GetCacheDataAsync<Patient>(cacheKey);
+			if (cachedDataString!=null)
 			{
-				return JsonSerializer.Deserialize<Patient>(cachedDataString);
+				return cachedDataString;
 			}
 			var data = await _dbContext.Patients.Where(x => x.PatientId == id).FirstOrDefaultAsync();
 			var serializedData = JsonSerializer.Serialize(data);
@@ -36,10 +36,10 @@ namespace PatientMicroservice.Interfaces
 		public async Task<List<Patient>> GetAllAsync()
 		{
 			var cacheKey = $"patients";
-			var cachedDataString = await _cacheService.GetCacheDataAsync<string>(cacheKey);
-			if (!string.IsNullOrEmpty(cachedDataString))
+			var cachedDataString = await _cacheService.GetCacheDataAsync<List<Patient>>(cacheKey);
+			if (cachedDataString!=null)
 			{
-				return JsonSerializer.Deserialize<List<Patient>>(cachedDataString);
+				return cachedDataString;
 			}
 			var data = await _dbContext.Patients.ToListAsync();
 			var serializedData = JsonSerializer.Serialize(data);

@@ -1,24 +1,21 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using System.Collections.Generic;
-using System.Reflection.Emit;
 
 namespace PatientMicroservice.Entities
 {
-	public class CosmosDbContext:DbContext
+	public class CosmosDbContext : DbContext
 	{
-		
-		public  DbSet<Patient> Patients { get; set; }
 
-		protected override void OnModelCreating(ModelBuilder builder)
+		public DbSet<Patient>? Patients { get; set; }
+
+		protected override void OnModelCreating(ModelBuilder modelBuilder)
 		{
-			builder.Entity<Patient>(entity =>
+			modelBuilder.Entity<Patient>(entity =>
 			{
 				entity.ToContainer("Patients");
 				entity.Ignore("DomainEvents");
 				entity.Property<DateTime>("CreatedAt");
 				entity.HasKey(p => p.PatientId); // Primary key configuration
-				entity.OwnsOne(p => p.prescription)
-            .OwnsMany(k => k.MedicineDetails).HasKey(md => new { md.medicine, md.DosageInstructions });
+				entity.OwnsOne(p => p.prescription).OwnsMany(k => k.MedicineDetails).HasKey(md => new { md.medicine, md.DosageInstructions });
 				entity.Property(p => p.PatientId).ValueGeneratedOnAdd();
 			});
 		}

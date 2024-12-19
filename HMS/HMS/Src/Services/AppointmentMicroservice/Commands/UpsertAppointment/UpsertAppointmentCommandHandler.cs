@@ -11,22 +11,19 @@ namespace AppointmentMicroservice.Commands
 	{
 		private readonly IMapper _mapper;
 		private readonly IAppointmentRepository _AppointmentRepository;
-		private readonly IMediator _mediator;
 		private readonly IPatientServiceClient _patientServiceClient;
-
 		private readonly IDoctorServiceClient _doctorServiceClient;
 
 
-		public UpsertAppointmentCommandHandler(IMapper mapper, IAppointmentRepository AppointmentRepository, IPatientServiceClient patientServiceClient, IDoctorServiceClient doctorServiceClient, IMediator mediator)
+		public UpsertAppointmentCommandHandler(IMapper mapper, IAppointmentRepository AppointmentRepository, IPatientServiceClient patientServiceClient, IDoctorServiceClient doctorServiceClient)
 		{
 			_mapper = mapper;
 			_AppointmentRepository = AppointmentRepository;
-			_mediator = mediator;
 			_patientServiceClient = patientServiceClient;
 			_doctorServiceClient = doctorServiceClient;
 		}
 
-		public async Task<AppointmentDto?> Handle(UpsertAppointmentCommand request, CancellationToken cancellationToken)
+		public async Task<AppointmentDto> Handle(UpsertAppointmentCommand request, CancellationToken cancellationToken)
 		{
 			try
 			{

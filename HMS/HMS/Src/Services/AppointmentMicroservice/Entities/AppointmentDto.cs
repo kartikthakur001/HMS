@@ -7,7 +7,7 @@ namespace AppointmentMicroservice.Entities
 {
 	public class AppointmentDto
 	{
-		public Guid AppointmentID { get; set; }
+		public Guid AppointmentID { get; init; }
 		public Guid  PatientID { get; init; }
 		public string  PatientName { get; init; } = string.Empty;
 		public Guid  DoctorID { get; init; }

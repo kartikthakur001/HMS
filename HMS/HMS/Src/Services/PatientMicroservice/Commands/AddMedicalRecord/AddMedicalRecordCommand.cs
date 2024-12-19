@@ -6,10 +6,10 @@ namespace PatientMicroservice.Commands
 {
 	public class AddMedicalRecordCommand : IRequest<MedicalRecord?>
 	{
-		public string PatientID  { get; set; }
-		public string Diagnosis { get; set; }
-		public string Treatment { get; set; }
+		public string PatientID { get; set; } = string.Empty;
+		public  string Diagnosis { get; set; } = string.Empty;
+		public string Treatment { get; set; } = string.Empty;
 		public DateOnly DateOfVisit { get; set; }
-		public string TestResults { get; set; }
+		public string TestResults { get; set; } = string.Empty;
 	}
 }

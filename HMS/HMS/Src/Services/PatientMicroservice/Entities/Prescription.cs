@@ -2,7 +2,7 @@
 {
 	public class Prescription
 	{
-		public string DoctorId { get; set; }
+		public string? DoctorId { get; set; }
 		public IList<MedicineDetail>? MedicineDetails { get; set; }
 		public DateOnly DateIssued { get; set; }
         public Prescription()
