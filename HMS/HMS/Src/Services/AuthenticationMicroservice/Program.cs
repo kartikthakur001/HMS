@@ -11,7 +11,7 @@ builder.Services.AddControllers();
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
-builder.Services.AddValidatorsFromAssembly(typeof(AddUserCommandValidator).Assembly);
+builder.Services.AddValidatorsFromAssembly(typeof(RegistorUserCommandValidator).Assembly);
 builder.Services.AddValidatorsFromAssembly(typeof(ValidateUserValidator).Assembly);
 var app = builder.Build();
 
@@ -28,4 +28,4 @@ app.UseAuthorization();
 
 app.MapControllers();
 
-app.Run();
+await app.RunAsync();

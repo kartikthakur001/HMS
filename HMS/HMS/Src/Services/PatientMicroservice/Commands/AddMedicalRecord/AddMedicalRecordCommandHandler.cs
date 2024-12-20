@@ -1,23 +1,20 @@
 ﻿using AutoMapper;
 using MediatR;
 using PatientMicroservice.Entities;
-using PatientMicroservice.Interfaces;
-using PatientMicroservice.Commands;
+using PatientMicroservice.Repository;
+
 
 namespace PatientMicroservice.Commands
 {
 	public class AddMedicalRecordCommandHandler : IRequestHandler<AddMedicalRecordCommand, MedicalRecord>
 	{
-		private readonly IMapper _mapper;
 		private readonly IPatientRepository _PatientRepository;
-
 		public AddMedicalRecordCommandHandler(IMapper mapper, IPatientRepository ScheduleRepository)
 		{
-			_mapper = mapper;
 			_PatientRepository = ScheduleRepository;
 		}
 
-		public async Task<MedicalRecord?> Handle(AddMedicalRecordCommand request, CancellationToken cancellationToken)
+		public async Task<MedicalRecord> Handle(AddMedicalRecordCommand request, CancellationToken cancellationToken)
 		{
 			var patient = await _PatientRepository.GetByPatientIdAsync(Guid.Parse(request.PatientID));
 
@@ -28,7 +25,7 @@ namespace PatientMicroservice.Commands
 					var medicalRecord = new MedicalRecord(request.Diagnosis, request.Treatment, request.DateOfVisit, request.TestResults);
 					patient.AddMedicalRecord(medicalRecord);
 					await _PatientRepository.UpdateEntitiesAsync(patient);
-					return patient.medicalRecord;
+					return patient.medicalRecord ?? throw new ArgumentNullException(nameof(request), "MedicalRecord not added");
 				}
 
 				else
@@ -38,7 +35,8 @@ namespace PatientMicroservice.Commands
 					return patient.medicalRecord;
 				}
 			}
-			return null;
+
+			throw new ArgumentException("Medical Record not added", nameof(request));
 		}
 	}
 }

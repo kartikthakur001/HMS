@@ -11,7 +11,7 @@ namespace AuthenticationMicroservice.Commands
                    .MaximumLength(100)
                    .EmailAddress();
 
-            RuleFor(v => v.password)
+            RuleFor(v => v.Password)
                 .NotEmpty()
                 .MaximumLength(25);
         }

@@ -30,7 +30,7 @@
 		/// <summary>
 		/// Psychiatry is a medical specialty focused on the diagnosis, treatment, and prevention of mental, emotional, and behavioral disorders.
 		/// </summary>
-		Psychiatry = 6 ,
+		Psychiatry = 6,
 		/// <summary>
 		/// Obstetrics and gynecology (often abbreviated as OB/GYN) is a medical specialty that encompasses two key areas: obstetrics, which focuses on pregnancy, childbirth,
 		///  and the postpartum period, and gynecology, which deals with the health of the female reproductive system.

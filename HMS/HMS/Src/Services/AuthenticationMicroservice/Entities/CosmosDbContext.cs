@@ -2,7 +2,7 @@
 
 namespace AuthenticationMicroservice.Entities
 {
-	public class CosmosDbContext:DbContext
+	public class CosmosDbContext : DbContext
 	{
 		public DbSet<User> Users { get; set; }
 

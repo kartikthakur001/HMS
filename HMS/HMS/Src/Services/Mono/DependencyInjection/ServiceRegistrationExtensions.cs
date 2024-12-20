@@ -1,17 +1,17 @@
 ﻿using AppointmentMicroservice.Commands;
-using AppointmentMicroservice.Interfaces;
+using AppointmentMicroservice.Repository;
 using AuthenticationMicroservice.Commands;
-using AuthenticationMicroservice.Interfaces;
+using AuthenticationMicroservice.Repository;
 using Common.APIService;
 using Common.Caching;
 using DoctorClient;
 using DoctorMicroservice.Commands;
-using DoctorMicroservice.Interfaces;
+using DoctorMicroservice.Repository;
 using FluentValidation;
 using FluentValidation.AspNetCore;
 using PatientClient;
 using PatientMicroservice.Commands;
-using PatientMicroservice.Interfaces;
+using PatientMicroservice.Repository;
 using PatientMicroservice.Queries;
 
 
@@ -25,15 +25,15 @@ namespace Mono.DependencyInjection
 			services.AddAutoMapper(typeof(AppointmentMicroservice.Entities.MappingProfile));
 			services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(AppointmentRepository).Assembly));
 			services.AddScoped<IAppointmentRepository, AppointmentRepository>();
-            services.AddScoped<IPatientServiceClient, PatientServiceClient>();
+			services.AddScoped<IPatientServiceClient, PatientServiceClient>();
 			services.AddScoped<IDoctorServiceClient, DoctorServiceClient>();
 			services.AddScoped<AppointmentMicroservice.Entities.CosmosDbContext>();
 			services.AddSingleton<IHostedService, DbInitializerService>();
 			services.AddControllers().AddApplicationPart(typeof(AppointmentMicroservice.Controllers.AppointmentController).Assembly);
 			services.AddFluentValidationAutoValidation();
-            services.AddFluentValidationClientsideAdapters();
+			services.AddFluentValidationClientsideAdapters();
 			services.AddValidatorsFromAssembly(typeof(UpsertAppointmentCommandValidator).Assembly);
-            services.AddValidatorsFromAssembly(typeof(DeleteAppointmentCommandValidator).Assembly);
+			services.AddValidatorsFromAssembly(typeof(DeleteAppointmentCommandValidator).Assembly);
 
 
 			return services;
@@ -48,10 +48,10 @@ namespace Mono.DependencyInjection
 			services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(AuthService).Assembly));
 			services.AddControllers().AddApplicationPart(typeof(AuthenticationMicroservice.Controllers.AuthController).Assembly);
 			services.AddFluentValidationAutoValidation();
-            services.AddFluentValidationClientsideAdapters();
-			services.AddValidatorsFromAssembly(typeof(AddUserCommandValidator).Assembly);
+			services.AddFluentValidationClientsideAdapters();
+			services.AddValidatorsFromAssembly(typeof(RegistorUserCommandValidator).Assembly);
 			services.AddValidatorsFromAssembly(typeof(ValidateUserValidator).Assembly);
-			
+
 			return services;
 		}
 
@@ -65,10 +65,10 @@ namespace Mono.DependencyInjection
 			services.AddSingleton<IHostedService, DbInitializerService>();
 			services.AddControllers().AddApplicationPart(typeof(DoctorMicroservice.Controllers.DoctorController).Assembly);
 			services.AddFluentValidationAutoValidation();
-            services.AddFluentValidationClientsideAdapters();
+			services.AddFluentValidationClientsideAdapters();
 			services.AddValidatorsFromAssembly(typeof(UpsertDoctorCommandValidator).Assembly);
-            services.AddValidatorsFromAssembly(typeof(DeleteDoctorCommandValidator).Assembly);
-            services.AddValidatorsFromAssembly(typeof(AddScheduleCommandValidator).Assembly);
+			services.AddValidatorsFromAssembly(typeof(DeleteDoctorCommandValidator).Assembly);
+			services.AddValidatorsFromAssembly(typeof(AddScheduleCommandValidator).Assembly);
 
 			return services;
 		}
@@ -85,24 +85,24 @@ namespace Mono.DependencyInjection
 			services.AddSingleton<IHostedService, DbInitializerService>();
 			services.AddControllers().AddApplicationPart(typeof(PatientMicroservice.Controllers.PatientController).Assembly);
 			services.AddFluentValidationAutoValidation();
-            services.AddFluentValidationClientsideAdapters();
+			services.AddFluentValidationClientsideAdapters();
 			services.AddValidatorsFromAssembly(typeof(UpsertPatientCommandValidator).Assembly);
 			services.AddValidatorsFromAssembly(typeof(AddMedicalRecordCommandValidator).Assembly);
-            services.AddValidatorsFromAssembly(typeof(AddPrescriptionCommandValidator).Assembly);
-            services.AddValidatorsFromAssembly(typeof(DeletePatientCommandValidator).Assembly);
+			services.AddValidatorsFromAssembly(typeof(AddPrescriptionCommandValidator).Assembly);
+			services.AddValidatorsFromAssembly(typeof(DeletePatientCommandValidator).Assembly);
 			services.AddTransient<GetAllPatientsQueryHandler>();
 
 			return services;
 		}
-			public  static IServiceCollection AddApiService(this IServiceCollection services, ApiServiceSettings settings)
-           {
-            foreach (var key in settings.Apis.Keys)
-            {
-                services.AddHttpClient(key, client => client.BaseAddress = settings.GetBaseUri(key));
-            }
-            return services.AddTransient<IApiService, ApiService>();
-        }
-    
+		public static IServiceCollection AddApiService(this IServiceCollection services, ApiServiceSettings settings)
+		{
+			foreach (var key in settings.Apis.Keys)
+			{
+				services.AddHttpClient(key, client => client.BaseAddress = settings.GetBaseUri(key));
+			}
+			return services.AddTransient<IApiService, ApiService>();
+		}
+
 	}
 }
 

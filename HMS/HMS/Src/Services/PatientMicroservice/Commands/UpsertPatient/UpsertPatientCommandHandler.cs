@@ -1,15 +1,15 @@
 ﻿using AutoMapper;
 using MediatR;
 using PatientMicroservice.Entities;
-using PatientMicroservice.Interfaces;
+using PatientMicroservice.Repository;
 
 namespace PatientMicroservice.Commands
 {
-	public class UpsertPatientCommandHandler:IRequestHandler<UpsertPatientCommand, PatientDto>
+	public class UpsertPatientCommandHandler : IRequestHandler<UpsertPatientCommand, PatientDto>
 	{
 		private readonly IMapper _mapper;
 		private readonly IPatientRepository _patientRepository;
-		
+
 		public UpsertPatientCommandHandler(IMapper mapper, IPatientRepository patientRepository)
 		{
 			_mapper = mapper;

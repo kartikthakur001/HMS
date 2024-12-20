@@ -1,7 +1,7 @@
 ﻿using AutoMapper;
 using MediatR;
 using AppointmentMicroservice.Entities;
-using AppointmentMicroservice.Interfaces;
+using AppointmentMicroservice.Repository;
 using PatientClient;
 using DoctorClient;
 
@@ -60,8 +60,7 @@ namespace AppointmentMicroservice.Commands
 			}
 			catch (Exception ex)
 			{
-				Console.WriteLine($"JSON Error: {ex.Message}");
-				return null;
+				throw new ArgumentNullException(ex.Message);
 			}
 		}
 	}

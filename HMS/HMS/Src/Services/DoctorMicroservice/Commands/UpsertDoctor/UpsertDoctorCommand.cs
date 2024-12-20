@@ -6,15 +6,15 @@ using System.Globalization;
 
 namespace DoctorMicroservice.Commands
 {
-	public class UpsertDoctorCommand :BaseCommand, IRequest<DoctorDto>
-	{
-		public  string Name { get; init; }
-		public string Specialization { get; init; } 
-		public  string LicenseNumber { get; init; }
-		public  string ContactInfo { get; init; }
-		public  string HospitalAffiliation { get; init; }
+    public class UpsertDoctorCommand : BaseCommand, IRequest<DoctorDto>
+    {
+        public string Name { get; init; }
+        public string Specialization { get; init; }
+        public string LicenseNumber { get; init; }
+        public string ContactInfo { get; init; }
+        public string HospitalAffiliation { get; init; }
 
-		[JsonIgnore]
+        [JsonIgnore]
         public Specialization Specialization1
         {
             get
@@ -23,14 +23,14 @@ namespace DoctorMicroservice.Commands
             }
         }
 
-        public UpsertDoctorCommand(string name, string specialization, string licenseNumber, string contactInfo,string hospitalAffiliation)
+        public UpsertDoctorCommand(string name, string specialization, string licenseNumber, string contactInfo, string hospitalAffiliation)
         {
             this.Name = name;
             this.Specialization = specialization;
             this.LicenseNumber = licenseNumber;
             this.ContactInfo = contactInfo;
-			this.HospitalAffiliation = hospitalAffiliation;
+            this.HospitalAffiliation = hospitalAffiliation;
         }
-	}
-	
+    }
+
 }

@@ -1,5 +1,5 @@
 ﻿using MediatR;
-using AppointmentMicroservice.Interfaces;
+using AppointmentMicroservice.Repository;
 
 namespace AppointmentMicroservice.Commands
 {

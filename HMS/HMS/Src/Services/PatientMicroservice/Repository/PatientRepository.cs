@@ -1,64 +1,61 @@
-﻿using MediatR;
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using PatientMicroservice.Entities;
 using Common.Caching;
 using System.Text.Json;
 
-namespace PatientMicroservice.Interfaces
+namespace PatientMicroservice.Repository
 {
 	public class PatientRepository : IPatientRepository
 	{
 		private readonly CosmosDbContext _dbContext;
-		private readonly IMediator _mediator;
 		private readonly ICacheService _cacheService;
 
-		public PatientRepository(CosmosDbContext dbContext, IMediator mediator, ICacheService cacheService)
+		public PatientRepository(CosmosDbContext dbContext, ICacheService cacheService)
 		{
 			_dbContext = dbContext;
-			_mediator = mediator;
 			_cacheService = cacheService;
 		}
 
 		public async Task<Patient?> GetByPatientIdAsync(Guid id)
 		{
 			var cacheKey = $"patient:{id}";
-			var cachedDataString = await _cacheService.GetCacheDataAsync<Patient>(cacheKey);
-			if (cachedDataString!=null)
+			var cachedDataString = await _cacheService.GetCacheDataAsync<string>(cacheKey);
+			if (!string.IsNullOrEmpty(cachedDataString))
 			{
-				return cachedDataString;
+				return JsonSerializer.Deserialize<Patient>(cachedDataString);
 			}
-			var data = await _dbContext.Patients.Where(x => x.PatientId == id).FirstOrDefaultAsync();
-			var serializedData = JsonSerializer.Serialize(data);
+			var patient = await _dbContext.Patients.FindAsync(id);
+			var serializedData = JsonSerializer.Serialize(patient);
 			await _cacheService.SetCacheDataAsync<String>(cacheKey, serializedData);
-			return data;
+			return patient;
 		}
 
-		public async Task<List<Patient>> GetAllAsync()
+		public async Task<List<Patient>?> GetAllAsync()
 		{
 			var cacheKey = $"patients";
-			var cachedDataString = await _cacheService.GetCacheDataAsync<List<Patient>>(cacheKey);
-			if (cachedDataString!=null)
+			var cachedDataString = await _cacheService.GetCacheDataAsync<string>(cacheKey);
+			if (!string.IsNullOrEmpty(cachedDataString))
 			{
-				return cachedDataString;
+				return JsonSerializer.Deserialize<List<Patient>>(cachedDataString);
 			}
-			var data = await _dbContext.Patients.ToListAsync();
-			var serializedData = JsonSerializer.Serialize(data);
+			var patients = await _dbContext.Patients.ToListAsync();
+			var serializedData = JsonSerializer.Serialize(patients);
 			await _cacheService.SetCacheDataAsync<String>(cacheKey, serializedData);
-			return data;
+			return patients;
 		}
 
 		public async Task DeleteAsync(Guid id)
 		{
-			var ans = await _dbContext.Patients.Where(s => s.PatientId == id).FirstOrDefaultAsync();
-			if (ans is not null)
+			var patient = await _dbContext.Patients.FindAsync(id);
+			if (patient is not null)
 			{
-				_dbContext.Patients.Remove(ans);
+				_dbContext.Patients.Remove(patient);
 				ClearCache(id);
 				await _dbContext.SaveChangesAsync();
 			}
 			else
 			{
-				throw new Exception("PatientID not Found");
+				throw new ArgumentNullException(nameof(id), "PatientID not Found");
 			}
 		}
 
