@@ -1,9 +1,9 @@
 ﻿using MediatR;
-using PatientMicroservice.Interfaces;
+using PatientMicroservice.Repository;
 
 namespace PatientMicroservice.Commands
 {
-	public class DeletePatientCommandHandler:IRequestHandler<DeletePatientCommand>
+	public class DeletePatientCommandHandler : IRequestHandler<DeletePatientCommand>
 	{
 		private readonly IPatientRepository _repository;
 
@@ -16,12 +16,12 @@ namespace PatientMicroservice.Commands
 		{
 			var ans = await _repository.GetByPatientIdAsync(request.PatientId);
 
-			if(ans is null)
+			if (ans is null)
 			{
-				throw new ArgumentNullException(nameof(request),$"Patient:{request.PatientId} could not be found");
+				throw new ArgumentNullException(nameof(request), $"Patient:{request.PatientId} could not be found");
 			}
 
-			 await _repository.DeleteAsync(request.PatientId);
+			await _repository.DeleteAsync(request.PatientId);
 		}
 	}
 }

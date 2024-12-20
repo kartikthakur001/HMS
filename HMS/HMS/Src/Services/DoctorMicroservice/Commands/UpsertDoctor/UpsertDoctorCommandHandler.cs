@@ -1,15 +1,15 @@
 ﻿using AutoMapper;
 using MediatR;
 using DoctorMicroservice.Entities;
-using DoctorMicroservice.Interfaces;
+using DoctorMicroservice.Repository;
 
 namespace DoctorMicroservice.Commands
 {
-	public class UpsertDoctorCommandHandler:IRequestHandler<UpsertDoctorCommand, DoctorDto>
+	public class UpsertDoctorCommandHandler : IRequestHandler<UpsertDoctorCommand, DoctorDto>
 	{
 		private readonly IMapper _mapper;
 		private readonly IDoctorRepository _doctorRepository;
-		
+
 		public UpsertDoctorCommandHandler(IMapper mapper, IDoctorRepository doctorRepository)
 		{
 			_mapper = mapper;
@@ -22,7 +22,7 @@ namespace DoctorMicroservice.Commands
 
 			if (existingDoctor is not null)
 			{
-				existingDoctor.Update(request.Name,request.Specialization1,request.LicenseNumber,request.ContactInfo,request.HospitalAffiliation);
+				existingDoctor.Update(request.Name, request.Specialization1, request.LicenseNumber, request.ContactInfo, request.HospitalAffiliation);
 
 				await _doctorRepository.UpdateEntitiesAsync(existingDoctor);
 
@@ -31,7 +31,7 @@ namespace DoctorMicroservice.Commands
 
 			else
 			{
-				var doctor = new Doctor(request.Name,request.Specialization1,request.LicenseNumber,request.ContactInfo,request.HospitalAffiliation);
+				var doctor = new Doctor(request.Name, request.Specialization1, request.LicenseNumber, request.ContactInfo, request.HospitalAffiliation);
 
 				await _doctorRepository.AddEntitiesAsync(doctor);
 

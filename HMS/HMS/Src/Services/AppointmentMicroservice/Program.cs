@@ -2,7 +2,7 @@ using FluentValidation;
 using FluentValidation.AspNetCore;
 using System.Reflection;
 using AppointmentMicroservice.Entities;
-using AppointmentMicroservice.Interfaces;
+using AppointmentMicroservice.Repository;
 using PatientClient;
 using Common.Caching;
 using DoctorClient;
@@ -49,17 +49,10 @@ if (app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 app.UseAuthentication();
 app.UseAuthorization();
-//app.UseMiddleware<CacheMiddleware>();
 app.UseRouting();
 app.MapControllers();
 
-app.Run();
+await app.RunAsync();
 
-
-
-
-//builder.Services.AddSingleton<ICacheService, CacheService>();
-//builder.Services.AddMemoryCache();
-//builder.Services.AddLazyCache();
 
 

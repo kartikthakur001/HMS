@@ -1,7 +1,7 @@
 ﻿using AutoMapper;
 using MediatR;
 using PatientMicroservice.Entities;
-using PatientMicroservice.Interfaces;
+using PatientMicroservice.Repository;
 
 namespace PatientMicroservice.Queries
 {

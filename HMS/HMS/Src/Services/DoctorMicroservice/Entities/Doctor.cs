@@ -1,16 +1,14 @@
-﻿using System.Text.Json.Serialization;
-
-namespace DoctorMicroservice.Entities
+﻿namespace DoctorMicroservice.Entities
 {
 	public class Doctor
 	{
-		public Guid DoctorID { get; set; }
-		public string Name { get;  set; }
-		public Specialization Specialization { get;  set; }
-		public string LicenseNumber { get;  set; }
-		public string ContactInfo { get;  set; }
-		public string HospitalAffiliation { get;  set; }
-		public Schedule? Schedule { get;  set; }
+		public Guid DoctorID { get; private set; }
+		public string? Name { get; private set; }
+		public Specialization Specialization { get; private set; }
+		public string? LicenseNumber { get; private set; }
+		public string? ContactInfo { get; private set; }
+		public string? HospitalAffiliation { get; private set; }
+		public Schedule? Schedule { get; private set; }
 
 		public Doctor() { }
 
@@ -33,14 +31,14 @@ namespace DoctorMicroservice.Entities
 			ContactInfo = contactInfo;
 			HospitalAffiliation = hospitalAffiliation;
 		}
-		public void SetId(Guid id)
-        {
-            DoctorID = id;
-        }
+		public void setId(Guid id)
+		{
+			DoctorID = id;
+		}
 
 		public void AddSchedule(Schedule schedule)
 		{
 			Schedule = schedule;
 		}
-    }
+	}
 }

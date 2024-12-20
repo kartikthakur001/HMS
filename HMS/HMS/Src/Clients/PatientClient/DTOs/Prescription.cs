@@ -6,5 +6,4 @@
 		public IList<MedicineDetail>? MedicineDetails { get; set; }
 		public DateOnly DateIssued { get; set; }
 	}
-		
 }

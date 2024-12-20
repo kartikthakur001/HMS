@@ -1,12 +1,11 @@
-﻿using AutoMapper;
-using MediatR;
+﻿using MediatR;
 using PatientMicroservice.Entities;
-using PatientMicroservice.Interfaces;
+using PatientMicroservice.Repository;
 using DoctorClient;
 
 namespace PatientMicroservice.Commands
 {
-	public class AddPrescriptionCommandHandler : IRequestHandler<AddPrescriptionCommand, Prescription?>
+	public class AddPrescriptionCommandHandler : IRequestHandler<AddPrescriptionCommand, Prescription>
 	{
 		private readonly IPatientRepository _PatientRepository;
 		private readonly IDoctorServiceClient _doctorClient;
@@ -17,7 +16,7 @@ namespace PatientMicroservice.Commands
 			_doctorClient = doctorClient;
 		}
 
-		public async Task<Prescription?> Handle(AddPrescriptionCommand request, CancellationToken cancellationToken)
+		public async Task<Prescription> Handle(AddPrescriptionCommand request, CancellationToken cancellationToken)
 		{
 			try
 			{
@@ -31,7 +30,7 @@ namespace PatientMicroservice.Commands
 						var prescription = new Prescription(request.DoctorId, request.MedicineDetails, request.DateIssued);
 						patient.AddPrescription(prescription);
 						await _PatientRepository.UpdateEntitiesAsync(patient);
-						return patient.prescription;
+						return patient.prescription ?? throw new ArgumentNullException(nameof(request), "Prescriptions not added");
 					}
 					else
 					{
@@ -43,7 +42,7 @@ namespace PatientMicroservice.Commands
 
 				else
 				{
-                	return null;
+					throw new ArgumentNullException(nameof(request), "Prescriptions not added");
 				}
 			}
 			catch (Exception ex)

@@ -14,7 +14,7 @@ namespace PatientMicroserviceTests.Controller
 {
     public class PatientControllerTests
     {
-         private readonly Mock<IMediator> _mediatorMock;
+        private readonly Mock<IMediator> _mediatorMock;
         private readonly PatientController _controller;
 
         public PatientControllerTests()
@@ -42,7 +42,7 @@ namespace PatientMicroserviceTests.Controller
             };
             var expectedResponse = new PatientDto
             {
-                Name = "TestPatient",  
+                Name = "TestPatient",
                 DateOfBirth = DateOnly.MinValue,
                 Gender = "male",
                 ContactNumber = "7856932545",

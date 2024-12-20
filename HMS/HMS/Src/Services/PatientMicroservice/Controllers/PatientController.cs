@@ -12,13 +12,12 @@ namespace PatientMicroservice.Controllers
 	[Route("Patients")]
 	public class PatientController : ControllerBase
 	{
-
 		private readonly IMediator _mediator;
-
 		public PatientController(IMediator mediator)
 		{
 			_mediator = mediator;
 		}
+		
 		/// <summary>
 		/// Creates a new patient
 		/// </summary>
@@ -47,7 +46,7 @@ namespace PatientMicroservice.Controllers
 		[HttpGet("{id}/GetPatientDataByIdAsync")]
 		public async Task<PatientDto?> GetPatientDataByIdAsync(Guid id)
 		{
-			var patient = await _mediator.Send(new GetPatientQuery {PatientId = id });
+			var patient = await _mediator.Send(new GetPatientQuery { PatientId = id });
 			return patient == null ? null : patient;
 
 		}
@@ -58,7 +57,7 @@ namespace PatientMicroservice.Controllers
 		/// <param name="id">patient id</param>
 		/// <param name="command">Patient Details.</param>
 		[HttpPut("UpdatePatientRegistrationAsync")]
-		public async Task<IActionResult> UpdatePatientRegistrationAsync(Guid id,UpsertPatientCommand command)
+		public async Task<IActionResult> UpdatePatientRegistrationAsync(Guid id, UpsertPatientCommand command)
 		{
 			command.SetId(id);
 			var result = await _mediator.Send(command);

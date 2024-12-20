@@ -1,13 +1,13 @@
 ﻿using PatientMicroservice.Entities;
 
-namespace PatientMicroservice.Interfaces
+namespace PatientMicroservice.Repository
 {
 	public interface IPatientRepository
 	{
 
 		Task<Patient?> GetByPatientIdAsync(Guid id);
 
-		Task<List<Patient>> GetAllAsync();
+		Task<List<Patient>?> GetAllAsync();
 
 		Task DeleteAsync(Guid id);
 

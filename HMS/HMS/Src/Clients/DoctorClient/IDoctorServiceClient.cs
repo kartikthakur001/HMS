@@ -4,7 +4,6 @@ namespace DoctorClient
 {
     public interface IDoctorServiceClient
     {
-
-       public Task<DoctorDto?> GetDoctorByIdAsync(Guid id,CancellationToken cancellationToken);
+        public Task<DoctorDto?> GetDoctorByIdAsync(Guid id, CancellationToken cancellationToken);
     }
 }

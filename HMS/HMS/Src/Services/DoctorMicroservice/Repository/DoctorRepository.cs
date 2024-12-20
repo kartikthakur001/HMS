@@ -5,7 +5,7 @@ using MediatR;
 using Microsoft.EntityFrameworkCore;
 
 
-namespace DoctorMicroservice.Interfaces
+namespace DoctorMicroservice.Repository
 {
 	public class DoctorRepository : IDoctorRepository
 	{
@@ -31,7 +31,7 @@ namespace DoctorMicroservice.Interfaces
 
 		public async Task DeleteAsync(Guid id)
 		{
-			var ans = await _dbContext.Doctors.Where(s => s.DoctorID == id).FirstOrDefaultAsync();
+			var ans = await _dbContext.Doctors.FindAsync(id);
             ClearCache(id);
 			if (ans is not null)
 			{
@@ -44,13 +44,13 @@ namespace DoctorMicroservice.Interfaces
 			}
 		}
 
-		public async Task<List<Doctor>> GetAllAsync()
+		public async Task<List<Doctor>?> GetAllAsync()
 		{
 			var cacheKey = $"doctors";
-			var cachedDataString = await _cacheService.GetCacheDataAsync<List<Doctor>>(cacheKey);
-			if (cachedDataString!=null)
+			var cachedDataString = await _cacheService.GetCacheDataAsync<string>(cacheKey);
+			if (!string.IsNullOrEmpty(cachedDataString))
 			{
-				return cachedDataString;
+				return JsonSerializer.Deserialize<List<Doctor>>(cachedDataString);
 			}
 			var data = await _dbContext.Doctors.ToListAsync();
 			var serializedData = JsonSerializer.Serialize(data);
@@ -61,12 +61,12 @@ namespace DoctorMicroservice.Interfaces
 		public async Task<Doctor?> GetByDoctorIdAsync(Guid id)
 		{
 			var cacheKey = $"doctor:{id}";
-			var cachedDataString = await _cacheService.GetCacheDataAsync<Doctor>(cacheKey);
-			if (cachedDataString!=null)
+			var cachedDataString = await _cacheService.GetCacheDataAsync<string>(cacheKey);
+			if (!string.IsNullOrEmpty(cachedDataString))
 			{
-				return cachedDataString;
+				return JsonSerializer.Deserialize<Doctor>(cachedDataString);
 			}
-			var data = await _dbContext.Doctors.Where(x => x.DoctorID == id).FirstOrDefaultAsync();
+			var data = await _dbContext.Doctors.FindAsync(id);
 			var serializedData = JsonSerializer.Serialize(data);
 			await _cacheService.SetCacheDataAsync<String>(cacheKey, serializedData);
 			return data;

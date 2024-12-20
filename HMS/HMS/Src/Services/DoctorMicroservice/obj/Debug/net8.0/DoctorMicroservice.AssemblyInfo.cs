@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("DoctorMicroservice")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+e255e7914cb47c42b82949b4888ece0228bfffff")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+77194afcf1427fe3355ff8910183d8926311cb5f")]
 [assembly: System.Reflection.AssemblyProductAttribute("DoctorMicroservice")]
 [assembly: System.Reflection.AssemblyTitleAttribute("DoctorMicroservice")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

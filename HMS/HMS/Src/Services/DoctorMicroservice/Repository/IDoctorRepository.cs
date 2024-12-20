@@ -1,12 +1,12 @@
 ﻿using DoctorMicroservice.Entities;
 
-namespace DoctorMicroservice.Interfaces
+namespace DoctorMicroservice.Repository
 {
 	public interface IDoctorRepository
 	{
 		Task<Doctor?> GetByDoctorIdAsync(Guid id);
 
-		Task<List<Doctor>> GetAllAsync();
+		Task<List<Doctor>?> GetAllAsync();
 
 		Task DeleteAsync(Guid id);
 

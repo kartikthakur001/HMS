@@ -5,7 +5,7 @@ using AuthenticationMicroservice.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 
-namespace AuthenticationMicroservice.Interfaces
+namespace AuthenticationMicroservice.Repository
 {
 	public class AuthService : IAuth
 	{
@@ -18,11 +18,16 @@ namespace AuthenticationMicroservice.Interfaces
 			_context = context;
 			_configuration = configuration;
 		}
-		public async Task<User> AddUser(User user)
+		public async Task<User> RegistorUser(User user)
 		{
 			var addedUser = _context.Users.Add(user);
 			await _context.SaveChangesAsync();
 			return addedUser.Entity;
+		}
+		public async Task<User?> GetUserById(Guid Id)
+		{
+			var user = await _context.Users.FindAsync(Id);
+			return user;
 		}
 
 		public async Task<string> Login(LoginRequest loginRequest)
@@ -65,6 +70,22 @@ namespace AuthenticationMicroservice.Interfaces
 			else
 			{
 				throw new ArgumentException("Credentials are not valid");
+			}
+		}
+
+
+
+		public async Task RemoveUser(Guid Id)
+		{
+			var user = await _context.Users.FindAsync(Id);
+			if (user is not null)
+			{
+				_context.Users.Remove(user);
+				await _context.SaveChangesAsync();
+			}
+			else
+			{
+				throw new ArgumentNullException(nameof(Id), "PatientID not Found");
 			}
 		}
 	}

@@ -1,7 +1,7 @@
 ﻿using AutoMapper;
 using MediatR;
 using DoctorMicroservice.Entities;
-using DoctorMicroservice.Interfaces;
+using DoctorMicroservice.Repository;
 using DoctorMicroservice.Commands;
 
 namespace ScheduleMicroservice.Commands

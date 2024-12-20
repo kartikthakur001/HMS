@@ -1,12 +1,12 @@
 ﻿using AppointmentMicroservice.Entities;
 
-namespace AppointmentMicroservice.Interfaces
+namespace AppointmentMicroservice.Repository
 {
 	public interface IAppointmentRepository
 	{
 		Task<Appointment?> GetByAppointmentIdAsync(Guid id);
 
-		Task<List<Appointment>> GetAllAppointmentsAsync();
+		Task<List<Appointment>?> GetAllAppointmentsAsync();
 
 		Task DeleteAsync(Guid id);
 

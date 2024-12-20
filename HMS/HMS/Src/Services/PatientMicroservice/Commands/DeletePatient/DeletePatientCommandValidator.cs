@@ -8,6 +8,6 @@ namespace PatientMicroservice.Commands
         {
             RuleFor(x => x.PatientId).NotEmpty();
         }
-        
+
     }
 }

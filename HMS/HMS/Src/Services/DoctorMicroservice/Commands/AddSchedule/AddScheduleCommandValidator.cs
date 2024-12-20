@@ -8,6 +8,6 @@ namespace DoctorMicroservice.Commands
         {
             RuleFor(s => s).NotEmpty();
         }
-        
+
     }
 }

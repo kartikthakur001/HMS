@@ -2,7 +2,7 @@ using FluentValidation;
 using FluentValidation.AspNetCore;
 using System.Reflection;
 using DoctorMicroservice.Entities;
-using DoctorMicroservice.Interfaces;
+using DoctorMicroservice.Repository;
 using DoctorMicroservice.Commands;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -10,7 +10,6 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 
 builder.Services.AddControllers();
-// Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 using var context = new CosmosDbContext();
@@ -38,8 +37,8 @@ var app = builder.Build();
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
-	app.UseSwagger();
-	app.UseSwaggerUI();
+    app.UseSwagger();
+    app.UseSwaggerUI();
 }
 
 app.UseHttpsRedirection();
@@ -48,6 +47,6 @@ app.UseAuthorization();
 app.UseRouting();
 app.MapControllers();
 
-app.Run();
+await app.RunAsync();
 
 

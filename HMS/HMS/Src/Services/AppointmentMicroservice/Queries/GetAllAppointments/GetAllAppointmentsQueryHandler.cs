@@ -1,7 +1,7 @@
 ﻿using AutoMapper;
 using MediatR;
 using AppointmentMicroservice.Entities;
-using AppointmentMicroservice.Interfaces;
+using AppointmentMicroservice.Repository;
 
 namespace AppointmentMicroservice.Queries
 {

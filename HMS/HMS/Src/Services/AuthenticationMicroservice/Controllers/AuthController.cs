@@ -1,34 +1,41 @@
 using MediatR;
 using AuthenticationMicroservice.Entities;
-using AuthenticationMicroservice.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 using AuthenticationMicroservice.Commands;
+using AuthenticationMicroservice.Commands.RemoverUser;
 
 namespace AuthenticationMicroservice.Controllers
 {
-    [ApiController]
+	[ApiController]
 	[Route("[controller]")]
 	public class AuthController : ControllerBase
 	{
 		private readonly IMediator _mediator;
 
-        public AuthController(IMediator mediator)
-        {
+		public AuthController(IMediator mediator)
+		{
 			_mediator = mediator;
 		}
 
-			[HttpPost("ValidateUser")]
-			public Task<string> ValidateUser([FromBody] ValidateUserCommand cmd)
-			{
-				var token = _mediator.Send(cmd);
-				return token;
-			}
+		[HttpPost("ValidateUserAsync")]
+		public async Task<string> ValidateUserAsync([FromBody] ValidateUserCommand cmd)
+		{
+			var token = await _mediator.Send(cmd);
+			return token;
+		}
 
-			[HttpPost("addUser")]
-			public Task<User> AddUser([FromBody] AddUserCommand user)
-			{
-				var addeduser = _mediator.Send(user);
-				return addeduser;
-			}
+		[HttpPost("RegistorUserAsync")]
+		public async Task<User> RegistorUserAsync([FromBody] RegistorUserCommand user)
+		{
+			var addeduser = await _mediator.Send(user);
+			return addeduser;
+		}
+
+		[HttpDelete("{id}/RemoveUserAsync")]
+		public async Task<IActionResult> RemoveUserAsync(Guid id)
+		{
+			await _mediator.Send(new RemoveUserCommand{UserId = id});
+			return Ok("Deleted");
+		}
 	}
 }

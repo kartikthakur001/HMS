@@ -1,9 +1,9 @@
 ﻿using MediatR;
-using DoctorMicroservice.Interfaces;
+using DoctorMicroservice.Repository;
 
 namespace DoctorMicroservice.Commands
 {
-	public class DeleteDoctorCommandHandler:IRequestHandler<DeleteDoctorCommand>
+	public class DeleteDoctorCommandHandler : IRequestHandler<DeleteDoctorCommand>
 	{
 		private readonly IDoctorRepository DoctorRepository;
 
@@ -16,12 +16,12 @@ namespace DoctorMicroservice.Commands
 		{
 			var ans = await DoctorRepository.GetByDoctorIdAsync(request.DoctorId);
 
-			if(ans is null)
+			if (ans is null)
 			{
-				throw new ArgumentNullException(nameof(request),$"Doctor:{request.DoctorId} could not be found");
+				throw new ArgumentNullException(nameof(request), $"Doctor:{request.DoctorId} could not be found");
 			}
 
-			 await DoctorRepository.DeleteAsync(request.DoctorId);
+			await DoctorRepository.DeleteAsync(request.DoctorId);
 		}
 	}
 }

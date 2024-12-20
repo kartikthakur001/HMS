@@ -1,6 +1,6 @@
 using MediatR;
 using AuthenticationMicroservice.Entities;
-using AuthenticationMicroservice.Interfaces;
+using AuthenticationMicroservice.Repository;
 
 
 namespace AuthenticationMicroservice.Commands
@@ -16,7 +16,7 @@ namespace AuthenticationMicroservice.Commands
 
 		public Task<string> Handle(ValidateUserCommand request,CancellationToken cancellationToken)
 		{
-			var loginRequest  = new LoginRequest(request.Email,request.password);
+			var loginRequest  = new LoginRequest(request.Email,request.Password);
 			var token =  _Auth.Login(loginRequest);
 			return token;	
 		}

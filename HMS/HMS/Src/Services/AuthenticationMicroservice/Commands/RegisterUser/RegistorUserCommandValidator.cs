@@ -2,9 +2,9 @@ using FluentValidation;
 
 namespace AuthenticationMicroservice.Commands
 {
-    public class AddUserCommandValidator : AbstractValidator<AddUserCommand>
+    public class RegistorUserCommandValidator : AbstractValidator<RegistorUserCommand>
     {
-         public AddUserCommandValidator()
+        public RegistorUserCommandValidator()
         {
             RuleFor(v => v.Email)
                    .NotEmpty().WithMessage("Email can not be empty")

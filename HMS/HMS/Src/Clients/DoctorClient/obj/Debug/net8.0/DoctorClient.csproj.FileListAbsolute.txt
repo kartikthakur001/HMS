@@ -46,11 +46,11 @@ C:\HMS\HMS\HMS\Src\Clients\DoctorClient\obj\Debug\net8.0\refint\DoctorClient.dll
 C:\HMS\HMS\HMS\Src\Clients\DoctorClient\obj\Debug\net8.0\DoctorClient.pdb
 C:\HMS\HMS\HMS\Src\Clients\DoctorClient\obj\Debug\net8.0\DoctorClient.genruntimeconfig.cache
 C:\HMS\HMS\HMS\Src\Clients\DoctorClient\obj\Debug\net8.0\ref\DoctorClient.dll
-C:\Kartik\HMS\HMS\HMS\Src\Clients\DoctorClient\bin\Debug\net8.0\appsettings.Development.json
-C:\Kartik\HMS\HMS\HMS\Src\Clients\DoctorClient\bin\Debug\net8.0\appsettings.json
 C:\Kartik\HMS\HMS\HMS\Src\Clients\DoctorClient\bin\Debug\net8.0\Common.deps.json
 C:\Kartik\HMS\HMS\HMS\Src\Clients\DoctorClient\bin\Debug\net8.0\Common.runtimeconfig.json
 C:\Kartik\HMS\HMS\HMS\Src\Clients\DoctorClient\bin\Debug\net8.0\Common.exe
+C:\Kartik\HMS\HMS\HMS\Src\Clients\DoctorClient\bin\Debug\net8.0\appsettings.Development.json
+C:\Kartik\HMS\HMS\HMS\Src\Clients\DoctorClient\bin\Debug\net8.0\appsettings.json
 C:\Kartik\HMS\HMS\HMS\Src\Clients\DoctorClient\bin\Debug\net8.0\DoctorClient.exe
 C:\Kartik\HMS\HMS\HMS\Src\Clients\DoctorClient\bin\Debug\net8.0\DoctorClient.deps.json
 C:\Kartik\HMS\HMS\HMS\Src\Clients\DoctorClient\bin\Debug\net8.0\DoctorClient.runtimeconfig.json
