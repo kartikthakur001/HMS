@@ -2829,26 +2829,24 @@
     ]
   },
   "packageFolders": {
-    "C:\\Users\\Ditspc10\\.nuget\\packages\\": {}
+    "C:\\Users\\Administrator\\.nuget\\packages\\": {}
   },
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Services\\AuthenticationMicroservice\\AuthenticationMicroservice.csproj",
+      "projectUniqueName": "A:\\HMS\\HMS\\HMS\\Src\\Services\\AuthenticationMicroservice\\AuthenticationMicroservice.csproj",
       "projectName": "AuthenticationMicroservice",
-      "projectPath": "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Services\\AuthenticationMicroservice\\AuthenticationMicroservice.csproj",
-      "packagesPath": "C:\\Users\\Ditspc10\\.nuget\\packages\\",
-      "outputPath": "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Services\\AuthenticationMicroservice\\obj\\",
+      "projectPath": "A:\\HMS\\HMS\\HMS\\Src\\Services\\AuthenticationMicroservice\\AuthenticationMicroservice.csproj",
+      "packagesPath": "C:\\Users\\Administrator\\.nuget\\packages\\",
+      "outputPath": "A:\\HMS\\HMS\\HMS\\Src\\Services\\AuthenticationMicroservice\\obj\\",
       "projectStyle": "PackageReference",
       "configFilePaths": [
-        "C:\\Users\\Ditspc10\\AppData\\Roaming\\NuGet\\NuGet.Config",
-        "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
+        "C:\\Users\\Administrator\\AppData\\Roaming\\NuGet\\NuGet.Config"
       ],
       "originalTargetFrameworks": [
         "net8.0"
       ],
       "sources": {
-        "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
         "https://api.nuget.org/v3/index.json": {}
       },
       "frameworks": {
@@ -2928,7 +2926,7 @@
             "privateAssets": "all"
           }
         },
-        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\8.0.202/PortableRuntimeIdentifierGraph.json"
+        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\8.0.203/PortableRuntimeIdentifierGraph.json"
       }
     }
   }

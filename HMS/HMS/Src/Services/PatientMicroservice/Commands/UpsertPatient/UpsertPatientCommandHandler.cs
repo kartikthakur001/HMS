@@ -1,5 +1,7 @@
 ﻿using AutoMapper;
 using MediatR;
+using Microsoft.AspNetCore.Http.HttpResults;
+using Microsoft.AspNetCore.Mvc;
 using PatientMicroservice.Entities;
 using PatientMicroservice.Repository;
 
@@ -29,7 +31,7 @@ namespace PatientMicroservice.Commands
 				return _mapper.Map<PatientDto>(existingPatient);
 			}
 
-			else
+			else if(request.PatientID == Guid.Empty)
 			{
 				var patients = new Patient(request.Name, request.DateOfBirth, request.Gender, request.ContactNumber, request.Email, request.Address, request.EmergencyContact, request.MedicalHistory, request.Allergies, request.BloodType);
 
@@ -37,6 +39,11 @@ namespace PatientMicroservice.Commands
 
 				return _mapper.Map<PatientDto>(patients);
 			}
+			else
+			{
+				throw new KeyNotFoundException("Patient's Record not found.");
+			}
+
 		}
 	}
 }

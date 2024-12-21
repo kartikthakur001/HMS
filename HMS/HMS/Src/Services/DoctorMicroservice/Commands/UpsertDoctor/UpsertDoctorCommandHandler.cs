@@ -22,20 +22,24 @@ namespace DoctorMicroservice.Commands
 
 			if (existingDoctor is not null)
 			{
-				existingDoctor.Update(request.Name, request.Specialization1, request.LicenseNumber, request.ContactInfo, request.HospitalAffiliation);
+				existingDoctor.Update(request.Name, request.Specialization, request.LicenseNumber, request.ContactInfo, request.HospitalAffiliation);
 
 				await _doctorRepository.UpdateEntitiesAsync(existingDoctor);
 
 				return _mapper.Map<DoctorDto>(existingDoctor);
 			}
 
-			else
+			else if (request.DoctorID == Guid.Empty)
 			{
-				var doctor = new Doctor(request.Name, request.Specialization1, request.LicenseNumber, request.ContactInfo, request.HospitalAffiliation);
+				var doctor = new Doctor(request.Name, request.Specialization, request.LicenseNumber, request.ContactInfo, request.HospitalAffiliation);
 
 				await _doctorRepository.AddEntitiesAsync(doctor);
 
 				return _mapper.Map<DoctorDto>(doctor);
+			}
+			else
+			{
+				throw new KeyNotFoundException("Doctor Record does not exist");
 			}
 		}
 	}

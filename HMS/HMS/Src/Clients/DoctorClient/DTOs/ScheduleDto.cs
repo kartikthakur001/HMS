@@ -2,7 +2,7 @@ namespace DoctorClient.DTOs
 {
     public class ScheduleDto
     {
-        public int DayOfWeek { get; init; }
+        public string DayOfWeek { get; init; } = string.Empty;
         public TimeOnly StartTime { get; init; }
         public TimeOnly EndTime { get; init; }
         public bool IsAvailable { get; init; }

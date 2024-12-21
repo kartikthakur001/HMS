@@ -1,5 +1,6 @@
 ﻿using MediatR;
 using AppointmentMicroservice.Entities;
+using Common.Enums;
 
 namespace AppointmentMicroservice.Commands
 {

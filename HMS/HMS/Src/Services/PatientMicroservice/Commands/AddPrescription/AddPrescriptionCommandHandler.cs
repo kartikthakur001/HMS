@@ -2,21 +2,24 @@
 using PatientMicroservice.Entities;
 using PatientMicroservice.Repository;
 using DoctorClient;
+using AutoMapper;
 
 namespace PatientMicroservice.Commands
 {
-	public class AddPrescriptionCommandHandler : IRequestHandler<AddPrescriptionCommand, Prescription>
+	public class AddPrescriptionCommandHandler : IRequestHandler<AddPrescriptionCommand, PrescriptionDto>
 	{
 		private readonly IPatientRepository _PatientRepository;
 		private readonly IDoctorServiceClient _doctorClient;
+		private readonly IMapper _mapper;
 
-		public AddPrescriptionCommandHandler(IPatientRepository PatientRepository, IDoctorServiceClient doctorClient)
+		public AddPrescriptionCommandHandler(IPatientRepository PatientRepository, IDoctorServiceClient doctorClient,IMapper mapper)
 		{
 			_PatientRepository = PatientRepository;
 			_doctorClient = doctorClient;
+			_mapper =  mapper;
 		}
 
-		public async Task<Prescription> Handle(AddPrescriptionCommand request, CancellationToken cancellationToken)
+		public async Task<PrescriptionDto> Handle(AddPrescriptionCommand request, CancellationToken cancellationToken)
 		{
 			try
 			{
@@ -30,13 +33,13 @@ namespace PatientMicroservice.Commands
 						var prescription = new Prescription(request.DoctorId, request.MedicineDetails, request.DateIssued);
 						patient.AddPrescription(prescription);
 						await _PatientRepository.UpdateEntitiesAsync(patient);
-						return patient.prescription ?? throw new ArgumentNullException(nameof(request), "Prescriptions not added");
+						return _mapper.Map<PrescriptionDto>(patient.prescription) ?? throw new ArgumentNullException(nameof(request), "Prescriptions not added");
 					}
 					else
 					{
 						patient.prescription.Update(request.MedicineDetails, request.DateIssued);
 						await _PatientRepository.UpdateEntitiesAsync(patient);
-						return patient.prescription;
+						return _mapper.Map<PrescriptionDto>(patient.prescription);
 					}
 				}
 

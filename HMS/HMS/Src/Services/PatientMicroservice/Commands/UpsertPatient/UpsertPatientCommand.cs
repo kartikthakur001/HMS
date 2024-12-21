@@ -1,4 +1,5 @@
-﻿using MediatR;
+﻿using Common.Enums;
+using MediatR;
 using PatientMicroservice.Entities;
 
 namespace PatientMicroservice.Commands

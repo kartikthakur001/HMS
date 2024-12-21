@@ -19,7 +19,6 @@ using var context = new CosmosDbContext();
 await context.Database.EnsureCreatedAsync();
 builder.Services.AddDbContext<CosmosDbContext>();
 builder.Services.AddScoped<CosmosDbContext>();
-builder.Services.AddMemoryCache();
 builder.Services.AddMediatR(cfg =>
 {
     cfg.RegisterServicesFromAssembly(Assembly.GetExecutingAssembly());

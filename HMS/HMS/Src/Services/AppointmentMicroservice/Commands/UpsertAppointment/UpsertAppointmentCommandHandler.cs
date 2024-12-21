@@ -4,6 +4,7 @@ using AppointmentMicroservice.Entities;
 using AppointmentMicroservice.Repository;
 using PatientClient;
 using DoctorClient;
+using Common.Enums;
 
 namespace AppointmentMicroservice.Commands
 {
@@ -13,7 +14,6 @@ namespace AppointmentMicroservice.Commands
 		private readonly IAppointmentRepository _AppointmentRepository;
 		private readonly IPatientServiceClient _patientServiceClient;
 		private readonly IDoctorServiceClient _doctorServiceClient;
-
 
 		public UpsertAppointmentCommandHandler(IMapper mapper, IAppointmentRepository AppointmentRepository, IPatientServiceClient patientServiceClient, IDoctorServiceClient doctorServiceClient)
 		{
@@ -43,13 +43,18 @@ namespace AppointmentMicroservice.Commands
 						return _mapper.Map<AppointmentDto>(existingAppointment);
 					}
 
-					else
+					else if (request.AppointmentID == Guid.Empty)
 					{
 						var Appointments = new Appointment(request.PatientID, p.Result.Name, request.DoctorID, d.Result.Name, request.ReasonforVisit, request.AppointmentDateTime, request.Status);
 
 						await _AppointmentRepository.AddEntitiesAsync(Appointments);
 
 						return _mapper.Map<AppointmentDto>(Appointments);
+					}
+
+					else
+					{
+						throw new KeyNotFoundException("Appointment's Record does not exist");
 					}
 				}
 				var t = new Appointment
