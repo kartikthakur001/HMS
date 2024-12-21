@@ -3,7 +3,7 @@ using PatientMicroservice.Entities;
 
 namespace PatientMicroservice.Commands
 {
-	public class AddPrescriptionCommand : IRequest<Prescription>
+	public class AddPrescriptionCommand : IRequest<PrescriptionDto>
 	{
 		public required string PatientID { get; set; }
 		public required string DoctorId { get; set; }

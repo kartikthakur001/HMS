@@ -1,7 +1,4 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
+using Common.Enums;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using Moq;
@@ -38,7 +35,7 @@ namespace PatientMicroserviceTests.Controller
                 EmergencyContact = "7896325415",
                 MedicalHistory = "",
                 Allergies = "",
-                BloodType = PatientMicroservice.Entities.BloodType.A_Positive
+                BloodType = BloodType.A_Positive
             };
             var expectedResponse = new PatientDto
             {
@@ -80,7 +77,7 @@ namespace PatientMicroserviceTests.Controller
                 EmergencyContact = "7896325415",
                 MedicalHistory = "",
                 Allergies = "",
-                BloodType = PatientMicroservice.Entities.BloodType.A_Positive
+                BloodType = BloodType.A_Positive
             };
             var expectedResponse = new PatientDto
             {

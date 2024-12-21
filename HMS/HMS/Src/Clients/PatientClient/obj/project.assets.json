@@ -1060,34 +1060,32 @@
     ]
   },
   "packageFolders": {
-    "C:\\Users\\Ditspc10\\.nuget\\packages\\": {}
+    "C:\\Users\\Administrator\\.nuget\\packages\\": {}
   },
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Clients\\PatientClient\\PatientClient.csproj",
+      "projectUniqueName": "A:\\HMS\\HMS\\HMS\\Src\\Clients\\PatientClient\\PatientClient.csproj",
       "projectName": "PatientClient",
-      "projectPath": "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Clients\\PatientClient\\PatientClient.csproj",
-      "packagesPath": "C:\\Users\\Ditspc10\\.nuget\\packages\\",
-      "outputPath": "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Clients\\PatientClient\\obj\\",
+      "projectPath": "A:\\HMS\\HMS\\HMS\\Src\\Clients\\PatientClient\\PatientClient.csproj",
+      "packagesPath": "C:\\Users\\Administrator\\.nuget\\packages\\",
+      "outputPath": "A:\\HMS\\HMS\\HMS\\Src\\Clients\\PatientClient\\obj\\",
       "projectStyle": "PackageReference",
       "configFilePaths": [
-        "C:\\Users\\Ditspc10\\AppData\\Roaming\\NuGet\\NuGet.Config",
-        "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
+        "C:\\Users\\Administrator\\AppData\\Roaming\\NuGet\\NuGet.Config"
       ],
       "originalTargetFrameworks": [
         "net8.0"
       ],
       "sources": {
-        "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
         "https://api.nuget.org/v3/index.json": {}
       },
       "frameworks": {
         "net8.0": {
           "targetAlias": "net8.0",
           "projectReferences": {
-            "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Common\\Common.csproj": {
-              "projectPath": "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Common\\Common.csproj"
+            "A:\\HMS\\HMS\\HMS\\Src\\Common\\Common.csproj": {
+              "projectPath": "A:\\HMS\\HMS\\HMS\\Src\\Common\\Common.csproj"
             }
           }
         }
@@ -1139,7 +1137,7 @@
             "privateAssets": "all"
           }
         },
-        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\8.0.202/PortableRuntimeIdentifierGraph.json"
+        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\8.0.203/PortableRuntimeIdentifierGraph.json"
       }
     }
   }

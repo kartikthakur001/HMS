@@ -1,5 +1,4 @@
-﻿using System.Numerics;
-using System.Text.Json.Serialization;
+﻿using Common.Enums;
 
 namespace AppointmentMicroservice.Entities
 {

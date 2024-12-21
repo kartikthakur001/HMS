@@ -100,7 +100,7 @@ namespace Mono.DependencyInjection
 			{
 				services.AddHttpClient(key, client => client.BaseAddress = settings.GetBaseUri(key));
 			}
-			return services.AddTransient<IApiService, ApiService>();
+			return services.AddScoped<IApiService, ApiService>();
 		}
 
 	}

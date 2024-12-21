@@ -19,7 +19,7 @@ namespace PatientMicroservice.Controllers
 		}
 		
 		/// <summary>
-		/// Creates a new patient
+		/// Register a new patient
 		/// </summary>
 		/// <param name="command">PatientDetails.</param>
 		[HttpPost("RegisterPatientAsync")]
@@ -52,7 +52,7 @@ namespace PatientMicroservice.Controllers
 		}
 
 		/// <summary>
-		/// update an existing patient.
+		/// update an existing patient Record.
 		/// </summary>
 		/// <param name="id">patient id</param>
 		/// <param name="command">Patient Details.</param>

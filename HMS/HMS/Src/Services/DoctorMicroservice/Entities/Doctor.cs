@@ -1,4 +1,6 @@
-﻿namespace DoctorMicroservice.Entities
+﻿using Common.Enums;
+
+namespace DoctorMicroservice.Entities
 {
 	public class Doctor
 	{

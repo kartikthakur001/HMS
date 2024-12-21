@@ -4,6 +4,7 @@ using System.Reflection;
 using DoctorMicroservice.Entities;
 using DoctorMicroservice.Repository;
 using DoctorMicroservice.Commands;
+using Common.Caching;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -16,9 +17,7 @@ using var context = new CosmosDbContext();
 await context.Database.EnsureCreatedAsync();
 builder.Services.AddDbContext<CosmosDbContext>();
 builder.Services.AddScoped<CosmosDbContext>();
-builder.Services.AddMemoryCache();
 builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(Assembly.GetExecutingAssembly()));
-builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(DoctorRepository).Assembly));
 builder.Services.AddScoped<IDoctorRepository, DoctorRepository>();
 builder.Services.AddFluentValidationAutoValidation();
 builder.Services.AddFluentValidationClientsideAdapters();
@@ -26,6 +25,7 @@ builder.Services.AddValidatorsFromAssembly(typeof(UpsertDoctorCommandValidator).
 builder.Services.AddValidatorsFromAssembly(typeof(DeleteDoctorCommandValidator).Assembly);
 builder.Services.AddValidatorsFromAssembly(typeof(AddScheduleCommandValidator).Assembly);
 builder.Services.AddAutoMapper(typeof(MappingProfile));
+builder.Services.AddScoped<ICacheService, CacheService>();
 builder.Services.AddStackExchangeRedisCache(options =>
 {
     options.Configuration = builder.Configuration["RedisCacheOptions:Configuration"];

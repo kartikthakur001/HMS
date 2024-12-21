@@ -22,6 +22,5 @@
 			this.EndTime = EndTime;
 			this.IsAvailable = IsAvailable;
 		}
-
 	}
 }
