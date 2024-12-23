@@ -18,6 +18,7 @@ namespace AppointmentMicroservice.Controllers
 		{
 			_mediator = mediator;
 		}
+
 		/// <summary>
 		/// Creates a new appointment
 		/// </summary>
@@ -28,6 +29,7 @@ namespace AppointmentMicroservice.Controllers
 			var result = await _mediator.Send(command);
 			return result == null ? NotFound() : Ok(result);
 		}
+		
 		/// <summary>
 		/// Get All Appointments
 		/// </summary>

@@ -1,13 +1,13 @@
 {
   "Version": 1,
-  "Hash": "KVZ432D0TGgIv3b0jRqxHKqHp62yHCSiTrhGQXWtLm4=",
+  "Hash": "11UxYjU/PHQkEUVu++Ux5s/Q3JpsSxFL4TUE1BC6fs4=",
   "Source": "AppointmentMicroservice",
   "BasePath": "_content/AppointmentMicroservice",
   "Mode": "Default",
   "ManifestType": "Build",
   "ReferencedProjectsConfiguration": [
     {
-      "Identity": "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Clients\\DoctorClient\\DoctorClient.csproj",
+      "Identity": "C:\\kartik\\HMS\\HMS\\HMS\\Src\\Clients\\DoctorClient\\DoctorClient.csproj",
       "Version": 2,
       "Source": "DoctorClient",
       "GetPublishAssetsTargets": "ComputeReferencedStaticWebAssetsPublishManifest;GetCurrentProjectPublishStaticWebAssetItems",
@@ -18,7 +18,7 @@
       "AdditionalBuildPropertiesToRemove": "WebPublishProfileFile;TargetFramework"
     },
     {
-      "Identity": "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Clients\\PatientClient\\PatientClient.csproj",
+      "Identity": "C:\\kartik\\HMS\\HMS\\HMS\\Src\\Clients\\PatientClient\\PatientClient.csproj",
       "Version": 2,
       "Source": "PatientClient",
       "GetPublishAssetsTargets": "ComputeReferencedStaticWebAssetsPublishManifest;GetCurrentProjectPublishStaticWebAssetItems",
@@ -29,7 +29,7 @@
       "AdditionalBuildPropertiesToRemove": "WebPublishProfileFile;TargetFramework"
     },
     {
-      "Identity": "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Common\\Common.csproj",
+      "Identity": "C:\\kartik\\HMS\\HMS\\HMS\\Src\\Common\\Common.csproj",
       "Version": 2,
       "Source": "Common",
       "GetPublishAssetsTargets": "ComputeReferencedStaticWebAssetsPublishManifest;GetCurrentProjectPublishStaticWebAssetItems",
@@ -41,5 +41,6 @@
     }
   ],
   "DiscoveryPatterns": [],
-  "Assets": []
+  "Assets": [],
+  "Endpoints": []
 }

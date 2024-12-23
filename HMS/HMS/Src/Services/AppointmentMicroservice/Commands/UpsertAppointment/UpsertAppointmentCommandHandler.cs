@@ -4,7 +4,6 @@ using AppointmentMicroservice.Entities;
 using AppointmentMicroservice.Repository;
 using PatientClient;
 using DoctorClient;
-using Common.Enums;
 
 namespace AppointmentMicroservice.Commands
 {

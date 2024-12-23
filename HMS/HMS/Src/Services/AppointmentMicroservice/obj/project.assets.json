@@ -2937,19 +2937,24 @@
     ]
   },
   "packageFolders": {
-    "C:\\Users\\Ditspc10\\.nuget\\packages\\": {}
+    "C:\\Users\\Ditsd\\.nuget\\packages\\": {},
+    "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages": {}
   },
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Services\\AppointmentMicroservice\\AppointmentMicroservice.csproj",
+      "projectUniqueName": "C:\\kartik\\HMS\\HMS\\HMS\\Src\\Services\\AppointmentMicroservice\\AppointmentMicroservice.csproj",
       "projectName": "AppointmentMicroservice",
-      "projectPath": "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Services\\AppointmentMicroservice\\AppointmentMicroservice.csproj",
-      "packagesPath": "C:\\Users\\Ditspc10\\.nuget\\packages\\",
-      "outputPath": "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Services\\AppointmentMicroservice\\obj\\",
+      "projectPath": "C:\\kartik\\HMS\\HMS\\HMS\\Src\\Services\\AppointmentMicroservice\\AppointmentMicroservice.csproj",
+      "packagesPath": "C:\\Users\\Ditsd\\.nuget\\packages\\",
+      "outputPath": "C:\\kartik\\HMS\\HMS\\HMS\\Src\\Services\\AppointmentMicroservice\\obj\\",
       "projectStyle": "PackageReference",
+      "fallbackFolders": [
+        "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
+      ],
       "configFilePaths": [
-        "C:\\Users\\Ditspc10\\AppData\\Roaming\\NuGet\\NuGet.Config",
+        "C:\\Users\\Ditsd\\AppData\\Roaming\\NuGet\\NuGet.Config",
+        "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
         "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
       ],
       "originalTargetFrameworks": [
@@ -2963,14 +2968,14 @@
         "net8.0": {
           "targetAlias": "net8.0",
           "projectReferences": {
-            "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Clients\\DoctorClient\\DoctorClient.csproj": {
-              "projectPath": "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Clients\\DoctorClient\\DoctorClient.csproj"
+            "C:\\kartik\\HMS\\HMS\\HMS\\Src\\Clients\\DoctorClient\\DoctorClient.csproj": {
+              "projectPath": "C:\\kartik\\HMS\\HMS\\HMS\\Src\\Clients\\DoctorClient\\DoctorClient.csproj"
             },
-            "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Clients\\PatientClient\\PatientClient.csproj": {
-              "projectPath": "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Clients\\PatientClient\\PatientClient.csproj"
+            "C:\\kartik\\HMS\\HMS\\HMS\\Src\\Clients\\PatientClient\\PatientClient.csproj": {
+              "projectPath": "C:\\kartik\\HMS\\HMS\\HMS\\Src\\Clients\\PatientClient\\PatientClient.csproj"
             },
-            "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Common\\Common.csproj": {
-              "projectPath": "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Common\\Common.csproj"
+            "C:\\kartik\\HMS\\HMS\\HMS\\Src\\Common\\Common.csproj": {
+              "projectPath": "C:\\kartik\\HMS\\HMS\\HMS\\Src\\Common\\Common.csproj"
             }
           }
         }
@@ -2984,7 +2989,8 @@
         "enableAudit": "true",
         "auditLevel": "low",
         "auditMode": "direct"
-      }
+      },
+      "SdkAnalysisLevel": "9.0.100"
     },
     "frameworks": {
       "net8.0": {
@@ -3046,7 +3052,7 @@
             "privateAssets": "all"
           }
         },
-        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\8.0.202/PortableRuntimeIdentifierGraph.json"
+        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.101/PortableRuntimeIdentifierGraph.json"
       }
     }
   }

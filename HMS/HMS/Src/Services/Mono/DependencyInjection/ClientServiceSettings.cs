@@ -1,8 +1,8 @@
 namespace Mono.DependencyInjection
 {
-    public class ApiServiceSettings
+    public class ClientServiceSettings
     {
-        public Dictionary<string, ApiSettings> Apis { get; set; } = [];
+        public Dictionary<string, ClientSettings> Apis { get; set; } = [];
 
         public int DefaultRetryCount { get; set; }
 
@@ -41,7 +41,7 @@ namespace Mono.DependencyInjection
         }
     }
 
-    public class ApiSettings
+    public class ClientSettings
     {
         public string BaseUrl { get; set; } = "";
 

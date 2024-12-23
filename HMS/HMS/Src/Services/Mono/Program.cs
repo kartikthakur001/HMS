@@ -91,10 +91,10 @@ builder.Services.AddScoped<IDoctorServiceClient, DoctorServiceClient>();
 builder.Services.AddScoped<IClientService, ClientService>();
 builder.Services.AddHttpContextAccessor();
 var apiServiceSettings = builder
-    .Configuration.GetSection("ApiServiceSettings")
-    .Get<ApiServiceSettings>();
+    .Configuration.GetSection("ClientServiceSettings")
+    .Get<ClientServiceSettings>();
 
-builder.Services.AddApiService(apiServiceSettings);
+builder.Services.AddClientService(apiServiceSettings);
 
 var app = builder.Build();
 

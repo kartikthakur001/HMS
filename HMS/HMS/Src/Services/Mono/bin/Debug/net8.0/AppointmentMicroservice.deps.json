@@ -677,7 +677,10 @@
           "Swashbuckle.AspNetCore": "7.2.0"
         },
         "runtime": {
-          "Common.dll": {}
+          "Common.dll": {
+            "assemblyVersion": "1.0.0",
+            "fileVersion": "1.0.0.0"
+          }
         }
       },
       "DoctorClient/1.0.0": {
@@ -687,7 +690,10 @@
           "Swashbuckle.AspNetCore": "7.2.0"
         },
         "runtime": {
-          "DoctorClient.dll": {}
+          "DoctorClient.dll": {
+            "assemblyVersion": "1.0.0",
+            "fileVersion": "1.0.0.0"
+          }
         }
       },
       "PatientClient/1.0.0": {
@@ -698,7 +704,10 @@
           "Swashbuckle.AspNetCore": "7.2.0"
         },
         "runtime": {
-          "PatientClient.dll": {}
+          "PatientClient.dll": {
+            "assemblyVersion": "1.0.0",
+            "fileVersion": "1.0.0.0"
+          }
         }
       }
     }

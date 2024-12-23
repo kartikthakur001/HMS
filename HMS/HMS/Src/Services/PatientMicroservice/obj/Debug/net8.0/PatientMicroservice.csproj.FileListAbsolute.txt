@@ -503,3 +503,9 @@ A:\HMS\HMS\HMS\Src\Services\PatientMicroservice\obj\Debug\net8.0\refint\PatientM
 A:\HMS\HMS\HMS\Src\Services\PatientMicroservice\obj\Debug\net8.0\PatientMicroservice.pdb
 A:\HMS\HMS\HMS\Src\Services\PatientMicroservice\obj\Debug\net8.0\PatientMicroservice.genruntimeconfig.cache
 A:\HMS\HMS\HMS\Src\Services\PatientMicroservice\obj\Debug\net8.0\ref\PatientMicroservice.dll
+C:\kartik\HMS\HMS\HMS\Src\Services\PatientMicroservice\bin\Debug\net8.0\Common.staticwebassets.endpoints.json
+C:\kartik\HMS\HMS\HMS\Src\Services\PatientMicroservice\bin\Debug\net8.0\PatientClient.staticwebassets.endpoints.json
+C:\kartik\HMS\HMS\HMS\Src\Services\PatientMicroservice\bin\Debug\net8.0\DoctorClient.staticwebassets.endpoints.json
+C:\kartik\HMS\HMS\HMS\Src\Services\PatientMicroservice\bin\Debug\net8.0\PatientMicroservice.staticwebassets.endpoints.json
+C:\kartik\HMS\HMS\HMS\Src\Services\PatientMicroservice\obj\Debug\net8.0\staticwebassets.build.endpoints.json
+C:\kartik\HMS\HMS\HMS\Src\Services\PatientMicroservice\obj\Debug\net8.0\staticwebassets\msbuild.PatientMicroservice.Microsoft.AspNetCore.StaticWebAssetEndpoints.props
