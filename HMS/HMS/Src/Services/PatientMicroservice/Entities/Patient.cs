@@ -4,7 +4,7 @@ namespace PatientMicroservice.Entities
 {
 	public class Patient
 	{
-		public Guid PatientId { get;  set; }
+		public Guid PatientId { get; set; }
 		public string? Name { get; private set; }
 		public DateOnly DateOfBirth { get; private set; }
 		public Gender Gender { get; private set; }
@@ -15,11 +15,11 @@ namespace PatientMicroservice.Entities
 		public string? MedicalHistory { get; private set; }
 		public string? Allergies { get; private set; }
 		public BloodType BloodType { get; private set; }
-		public Prescription? Prescription { get;  set;}
-		public MedicalRecord? MedicalRecord { get;  set;}
+		public Prescription? Prescription { get; set; }
+		public MedicalRecord? MedicalRecord { get; set; }
 
-        private Patient()
-		{	
+		private Patient()
+		{
 		}
 		public Patient(string Name, DateOnly DateOfBirth, Gender Gender, string ContactNumber, string Email, string Address, string EmergencyContact, string MedicalHistory, string Allergies, BloodType BloodType)
 		{

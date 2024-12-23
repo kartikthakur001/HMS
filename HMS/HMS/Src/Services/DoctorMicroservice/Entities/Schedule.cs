@@ -1,4 +1,6 @@
-﻿namespace DoctorMicroservice.Entities
+﻿using Microsoft.Net.Http.Headers;
+
+namespace DoctorMicroservice.Entities
 {
 	public record class Schedule
 	{

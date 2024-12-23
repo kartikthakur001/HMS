@@ -11,8 +11,8 @@ using FluentValidation.AspNetCore;
 using PatientClient;
 using PatientMicroservice.Commands;
 using PatientMicroservice.Repository;
-using PatientMicroservice.Queries;
 using Common.ClientService;
+using System.Reflection;
 
 
 namespace Mono.DependencyInjection
@@ -27,6 +27,7 @@ namespace Mono.DependencyInjection
 			services.AddScoped<IAppointmentRepository, AppointmentRepository>();
 			services.AddScoped<IPatientServiceClient, PatientServiceClient>();
 			services.AddScoped<IDoctorServiceClient, DoctorServiceClient>();
+			services.AddScoped<IClientService, ClientService>();
 			services.AddScoped<AppointmentMicroservice.Entities.CosmosDbContext>();
 			services.AddSingleton<IHostedService, DbInitializerService>();
 			services.AddControllers().AddApplicationPart(typeof(AppointmentMicroservice.Controllers.AppointmentController).Assembly);
@@ -34,8 +35,7 @@ namespace Mono.DependencyInjection
 			services.AddFluentValidationClientsideAdapters();
 			services.AddValidatorsFromAssembly(typeof(UpsertAppointmentCommandValidator).Assembly);
 			services.AddValidatorsFromAssembly(typeof(DeleteAppointmentCommandValidator).Assembly);
-
-
+			
 			return services;
 		}
 
@@ -77,10 +77,11 @@ namespace Mono.DependencyInjection
 		{
 			services.AddAutoMapper(typeof(PatientMicroservice.Entities.MappingProfile));
 			services.AddHttpClient();
-			services.AddScoped<ICacheService, CacheService>();
 			services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(PatientRepository).Assembly));
+			services.AddScoped<ICacheService, CacheService>();
 			services.AddScoped<IPatientRepository, PatientRepository>();
 			services.AddScoped<IDoctorServiceClient, DoctorServiceClient>();
+            services.AddScoped<IClientService, ClientService>();
 			services.AddScoped<PatientMicroservice.Entities.CosmosDbContext>();
 			services.AddSingleton<IHostedService, DbInitializerService>();
 			services.AddControllers().AddApplicationPart(typeof(PatientMicroservice.Controllers.PatientController).Assembly);
@@ -90,8 +91,7 @@ namespace Mono.DependencyInjection
 			services.AddValidatorsFromAssembly(typeof(AddMedicalRecordCommandValidator).Assembly);
 			services.AddValidatorsFromAssembly(typeof(AddPrescriptionCommandValidator).Assembly);
 			services.AddValidatorsFromAssembly(typeof(DeletePatientCommandValidator).Assembly);
-			services.AddTransient<GetAllPatientsQueryHandler>();
-
+	
 			return services;
 		}
 		public static IServiceCollection AddApiService(this IServiceCollection services, ApiServiceSettings settings)
