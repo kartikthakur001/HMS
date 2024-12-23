@@ -2,10 +2,14 @@
 {
 	public record class Schedule
 	{
-		public DayOfWeek DayOfWeek { get; set; }
-		public TimeOnly StartTime { get; set; }
-		public TimeOnly EndTime { get; set; }
-		public bool IsAvailable { get; set; }
+		public DayOfWeek DayOfWeek { get; private set; }
+		public TimeOnly StartTime { get; private set; }
+		public TimeOnly EndTime { get; private set; }
+		public bool IsAvailable { get; private set; }
+
+		private Schedule()
+		{
+		}
 
 		public Schedule(DayOfWeek DayOfWeek, TimeOnly StartTime, TimeOnly EndTime, bool IsAvailable)
 		{

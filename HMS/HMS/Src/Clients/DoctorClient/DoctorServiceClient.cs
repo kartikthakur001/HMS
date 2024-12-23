@@ -1,13 +1,13 @@
 using DoctorClient.DTOs;
-using Common.APIService;
+using Common.ClientService;
 
 namespace DoctorClient
 {
     public class DoctorServiceClient : IDoctorServiceClient
     {
-        private readonly IApiService _apiservice;
+        private readonly IClientService _apiservice;
 
-        public DoctorServiceClient(IApiService apiservice)
+        public DoctorServiceClient(IClientService apiservice)
         {
             _apiservice = apiservice;
         }

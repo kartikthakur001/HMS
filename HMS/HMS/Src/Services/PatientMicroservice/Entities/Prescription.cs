@@ -2,11 +2,12 @@
 {
 	public class Prescription
 	{
-		public string? DoctorId { get; set; }
-		public IList<MedicineDetail>? MedicineDetails { get; set; }
-		public DateOnly DateIssued { get; set; }
-        public Prescription()
-		{	
+		public string? DoctorId { get; private set; }
+		public  IList<MedicineDetail>? MedicineDetails { get;  set; }
+		public DateOnly DateIssued { get;  private set; }
+
+		private Prescription()
+		{
 		}
 		public Prescription(string DoctorId,IList<MedicineDetail> MedicineDetails,DateOnly DateIssued)
 		{

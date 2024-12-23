@@ -5,7 +5,7 @@ namespace PatientMicroservice.Entities
 {
         public class MedicineDetailDto
         {
-                public string medicine { get; set; } = string.Empty;
-                public string DosageInstructions { get; set; } = string.Empty;
+                public string Medicine { get; init; } = string.Empty;
+                public string DosageInstructions { get; init; } = string.Empty;
         }
 }

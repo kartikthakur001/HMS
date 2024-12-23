@@ -1,5 +1,5 @@
 using System.Text;
-using Common.APIService;
+using Common.ClientService;
 using DoctorClient;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
@@ -88,7 +88,7 @@ builder.Services.AddAppointmentService();
 builder.Services.AddDoctorService();
 builder.Services.AddScoped<IPatientServiceClient, PatientServiceClient>();
 builder.Services.AddScoped<IDoctorServiceClient, DoctorServiceClient>();
-builder.Services.AddScoped<IApiService, ApiService>();
+builder.Services.AddScoped<IClientService, ClientService>();
 builder.Services.AddHttpContextAccessor();
 var apiServiceSettings = builder
     .Configuration.GetSection("ApiServiceSettings")

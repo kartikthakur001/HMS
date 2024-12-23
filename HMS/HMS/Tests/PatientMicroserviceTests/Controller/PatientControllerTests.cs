@@ -5,7 +5,6 @@ using Moq;
 using PatientMicroservice.Commands;
 using PatientMicroservice.Controllers;
 using PatientMicroservice.Entities;
-using Xunit;
 
 namespace PatientMicroserviceTests.Controller
 {

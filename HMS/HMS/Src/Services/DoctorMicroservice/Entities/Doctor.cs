@@ -4,15 +4,15 @@ namespace DoctorMicroservice.Entities
 {
 	public class Doctor
 	{
-		public Guid DoctorID { get; private set; }
+		public Guid DoctorID { get;  set; }
 		public string? Name { get; private set; }
 		public Specialization Specialization { get; private set; }
 		public string? LicenseNumber { get; private set; }
 		public string? ContactInfo { get; private set; }
 		public string? HospitalAffiliation { get; private set; }
-		public Schedule? Schedule { get; private set; }
+		public Schedule? Schedule { get;  set; }
 
-		public Doctor() { }
+		private Doctor() { }
 
 		public Doctor(string Name, Specialization Specialization, string LicenseNumber, string ContactInfo, string HospitalAffiliation)
 		{
@@ -33,7 +33,7 @@ namespace DoctorMicroservice.Entities
 			ContactInfo = contactInfo;
 			HospitalAffiliation = hospitalAffiliation;
 		}
-		public void setId(Guid id)
+		public void SetId(Guid id)
 		{
 			DoctorID = id;
 		}
