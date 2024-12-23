@@ -2,10 +2,10 @@
 {
 	public class MedicalRecord
 	{
-		public string Diagnosis { get; private set; }
-		public string Treatment { get; private set; }
+		public string? Diagnosis { get; private set; }
+		public string? Treatment { get; private set; }
 		public DateOnly DateOfVisit { get; private set; }
-		public string TestResults { get; private set; }
+		public string? TestResults { get; private set; } 
 
 		private MedicalRecord()
 		{

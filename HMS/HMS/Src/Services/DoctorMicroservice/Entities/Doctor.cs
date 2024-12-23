@@ -10,7 +10,7 @@ namespace DoctorMicroservice.Entities
 		public string? LicenseNumber { get; private set; }
 		public string? ContactInfo { get; private set; }
 		public string? HospitalAffiliation { get; private set; }
-		public Schedule? Schedule { get;  set; }
+		public List<Schedule>? Schedules { get;  set; }
 
 		private Doctor() { }
 
@@ -40,7 +40,7 @@ namespace DoctorMicroservice.Entities
 
 		public void AddSchedule(Schedule schedule)
 		{
-			Schedule = schedule;
+			Schedules.Add(schedule);
 		}
 	}
 }

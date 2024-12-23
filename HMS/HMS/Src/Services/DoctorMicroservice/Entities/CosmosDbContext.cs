@@ -13,6 +13,7 @@ namespace DoctorMicroservice.Entities
 				entity.ToContainer("Doctors");
 				entity.Property<DateTime>("CreatedAt");
 				entity.HasKey(p => p.DoctorID); // Primary key configuration
+				entity.OwnsMany(p => p.Schedules).HasKey(md => new { md.StartTime, md.EndTime });
 				entity.Property(p => p.DoctorID).ValueGeneratedOnAdd();
 			});
 		}
