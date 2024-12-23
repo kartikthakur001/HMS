@@ -18,12 +18,12 @@ namespace Common.Caching
                 .SetAbsoluteExpiration(TimeSpan.FromHours(1)); // Set expiration time
 
             var jsonData = JsonSerializer.Serialize(value);
-            await _cache.SetStringAsync(key, jsonData, options);
+            await _cache.SetStringAsync(key, jsonData, options).ConfigureAwait(false);
         }
 
         public async Task<T?> GetCacheDataAsync<T>(string key)
         {
-            var jsonData = await _cache.GetStringAsync(key);
+            var jsonData = await _cache.GetStringAsync(key).ConfigureAwait(false);
             if (string.IsNullOrEmpty(jsonData))
             {
                 return default;
@@ -31,9 +31,12 @@ namespace Common.Caching
             return JsonSerializer.Deserialize<T>(jsonData);
         }
 
-        public bool RemoveData(string key)
+        public bool ClearCache(string service, Guid Id)
         {
-            _cache.Remove(key);
+            var cacheKey1 = $"{service}:{Id}";
+            var cacheKey2 = $"{service}s";
+            _cache.Remove(cacheKey1);
+            _cache.Remove(cacheKey2);
             return true;
         }
     }

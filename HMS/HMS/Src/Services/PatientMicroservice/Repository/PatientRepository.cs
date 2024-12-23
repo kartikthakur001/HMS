@@ -50,7 +50,7 @@ namespace PatientMicroservice.Repository
 			if (patient is not null)
 			{
 				_dbContext.Patients.Remove(patient);
-				ClearCache(id);
+				_cacheService.ClearCache("patient", id);
 				await _dbContext.SaveChangesAsync();
 			}
 			else
@@ -63,7 +63,7 @@ namespace PatientMicroservice.Repository
 		{
 			_dbContext.Patients.Update(patient);
 			await _dbContext.SaveChangesAsync(cancellationToken);
-			ClearCache(patient.PatientId);
+			_cacheService.ClearCache("patient", patient.PatientId);
 			return true;
 		}
 
@@ -75,17 +75,9 @@ namespace PatientMicroservice.Repository
 
 			await _dbContext.SaveChangesAsync(cancellationToken);
 
-			ClearCache(patient.PatientId);
+			_cacheService.ClearCache("patient", patient.PatientId);
 
 			return true;
-		}
-
-		private void ClearCache(Guid Id)
-		{
-			var cacheKey1 = $"patient:{Id}";
-			var cacheKey2 = $"patients";
-			_cacheService.RemoveData(cacheKey1);
-			_cacheService.RemoveData(cacheKey2);
 		}
 	}
 }

@@ -17,9 +17,11 @@ namespace AppointmentMicroservice.Repository
 		public async Task<bool> AddEntitiesAsync(Appointment appointment, CancellationToken cancellationToken = default)
 		{
 			_dbContext.Entry(appointment).Property("CreatedAt").CurrentValue = DateTime.UtcNow;
+
             await _dbContext.Appointments.AddAsync(appointment);
 			await _dbContext.SaveChangesAsync(cancellationToken);
-			ClearCache(appointment.AppointmentID);
+
+			_cacheService.ClearCache("appointment", appointment.AppointmentID);
 			return true;
 		}
 
@@ -29,7 +31,7 @@ namespace AppointmentMicroservice.Repository
 			if (ans is not null)
 			{
 				_dbContext.Appointments.Remove(ans);
-				ClearCache(id);
+				_cacheService.ClearCache("appointment", id);
 				await _dbContext.SaveChangesAsync();
 			}
 			else
@@ -70,16 +72,8 @@ namespace AppointmentMicroservice.Repository
 		{
 			_dbContext.Appointments.Update(appointment);
 			await _dbContext.SaveChangesAsync(cancellationToken);
-			ClearCache(appointment.AppointmentID);
+			_cacheService.ClearCache("appointment", appointment.AppointmentID);
 			return true;
-		}
-
-		private void ClearCache(Guid Id)
-		{
-			var cacheKey1 = $"appointment:{Id}";
-			var cacheKey2 = $"appointments";
-			_cacheService.RemoveData(cacheKey1);
-			_cacheService.RemoveData(cacheKey2);
 		}
 	}
 }
