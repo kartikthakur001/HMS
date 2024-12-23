@@ -6,10 +6,13 @@ namespace AuthenticationMicroservice.Entities
 	{
 		public DbSet<User> Users { get; set; }
 
+		// Configure the options builder to use Cosmos DB
 		protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
 		{
+			// Check if the options builder is not configured
 			if (!optionsBuilder.IsConfigured)
 			{
+				// Configure the options builder to use Cosmos DB
 				optionsBuilder.UseCosmos(
 					"https://localhost:8081", // Cosmos DB endpoint
 					"C2y6yDjf5/R+ob0N8A7Cgv30VRDJIWEHLM+4QDU5DE2nQ9nDuVTqobD4b8mGGyPMbIZnqyMsEcaGQy67XIw/Jw==", // Cosmos DB key
@@ -17,17 +20,26 @@ namespace AuthenticationMicroservice.Entities
 				);
 			}
 
+			// Call the base class's OnConfiguring method
 			base.OnConfiguring(optionsBuilder);
 		}
 
+		// Configure the model builder to map entities to Cosmos DB containers
 		protected override void OnModelCreating(ModelBuilder modelBuilder)
 		{
+			// Configure the User entity
 			modelBuilder.Entity<User>(entity =>
 			{
-
+				// Map the entity to the "Users" container
 				entity.ToContainer("Users");
+
+				// Add a property for the creation date
 				entity.Property<DateTime>("CreatedAt");
-				entity.HasKey(p => p.Id); // Primary key configuration
+
+				// Configure the primary key
+				entity.HasKey(p => p.Id);
+
+				// Configure the Id property to be generated on add
 				entity.Property(p => p.Id).ValueGeneratedOnAdd();
 			});
 		}

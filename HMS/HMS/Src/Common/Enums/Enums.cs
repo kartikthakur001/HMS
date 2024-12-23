@@ -40,11 +40,34 @@
 
 	public enum Status
 	{
+		/// <summary>
+		/// The appointment is booked.
+		/// </summary>
 		Booked = 1,
+
+		/// <summary>
+		/// The appointment is waiting.
+		/// </summary>
 		Waiting = 2,
+
+		/// <summary>
+		/// The appointment is in consultation.
+		/// </summary>
 		InConsultation = 3,
+
+		/// <summary>
+		/// The appointment was a no-show.
+		/// </summary>
 		Noshow = 4,
+
+		/// <summary>
+		/// The appointment is gone.
+		/// </summary>
 		Gone = 5,
+
+		/// <summary>
+		/// The appointment is not booked.
+		/// </summary>
 		NotBooked = 6
 	}
 

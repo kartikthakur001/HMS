@@ -4,27 +4,35 @@ using Common.Caching;
 using System.Text.Json;
 namespace AppointmentMicroservice.Repository
 {
+	// Repository class for managing appointments
 	public class AppointmentRepository : IAppointmentRepository
 	{
+		// Instance of CosmosDbContext for database operations
 		private readonly CosmosDbContext _dbContext;
+
+		// Instance of ICacheService for caching operations
 		private readonly ICacheService _cacheService;
 
-		public AppointmentRepository(CosmosDbContext dbContext,ICacheService cacheService)
+		// Constructor to initialize the repository with dependencies
+		public AppointmentRepository(CosmosDbContext dbContext, ICacheService cacheService)
 		{
 			_dbContext = dbContext;
 			_cacheService = cacheService;
 		}
+
+		// Method to add an appointment to the database
 		public async Task<bool> AddEntitiesAsync(Appointment appointment, CancellationToken cancellationToken = default)
 		{
 			_dbContext.Entry(appointment).Property("CreatedAt").CurrentValue = DateTime.UtcNow;
 
-            await _dbContext.Appointments.AddAsync(appointment);
+			await _dbContext.Appointments.AddAsync(appointment);
 			await _dbContext.SaveChangesAsync(cancellationToken);
 
 			_cacheService.ClearCache("appointment", appointment.AppointmentID);
 			return true;
 		}
-
+		
+		// Method to remove an appointment from the database 
 		public async Task DeleteAsync(Guid id)
 		{
 			var ans = await _dbContext.Appointments.FindAsync(id);
@@ -36,10 +44,11 @@ namespace AppointmentMicroservice.Repository
 			}
 			else
 			{
-				throw new ArgumentNullException(nameof(id),"AppointmentID not Found");
+				throw new ArgumentNullException(nameof(id), "AppointmentID not Found");
 			}
 		}
 
+		// Method to get all appointments from the database
 		public async Task<List<Appointment>?> GetAllAppointmentsAsync()
 		{
 			var cacheKey = $"appointments";
@@ -54,6 +63,7 @@ namespace AppointmentMicroservice.Repository
 			return data;
 		}
 
+		// Method to get an appointment by its ID from the database
 		public async Task<Appointment?> GetByAppointmentIdAsync(Guid id)
 		{
 			var cacheKey = $"appointment:{id}";
@@ -68,6 +78,7 @@ namespace AppointmentMicroservice.Repository
 			return data;
 		}
 
+		// Method to update an appointment in the database
 		public async Task<bool> UpdateEntitiesAsync(Appointment appointment, CancellationToken cancellationToken = default)
 		{
 			_dbContext.Appointments.Update(appointment);

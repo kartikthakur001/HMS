@@ -65,7 +65,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             ValidateIssuerSigningKey = true,
             ValidAudience = builder.Configuration["Jwt:Audience"],
             ValidIssuer = builder.Configuration["Jwt:Issuer"],
-            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(builder.Configuration["Jwt:Key"]))
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(builder.Configuration["Jwt:Key"] ?? throw new InvalidOperationException("Jwt:Key is missing or invalid")))
         };
     });
 
@@ -94,7 +94,14 @@ var apiServiceSettings = builder
     .Configuration.GetSection("ClientServiceSettings")
     .Get<ClientServiceSettings>();
 
-builder.Services.AddClientService(apiServiceSettings);
+if (apiServiceSettings != null)
+{
+    builder.Services.AddClientService(apiServiceSettings);
+}
+else
+{
+    throw new InvalidOperationException("ClientServiceSettings section is missing or invalid.");
+}
 
 var app = builder.Build();
 

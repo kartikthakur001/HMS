@@ -1,14 +1,29 @@
 ﻿namespace AppointmentMicroservice.Entities
 {
-	public class AppointmentDto
-	{
-		public Guid AppointmentID { get; init; }
-		public Guid  PatientID { get; init; }
-		public string  PatientName { get; init; } = string.Empty;
-		public Guid  DoctorID { get; init; }
-		public string  DoctorName { get; init; } = string.Empty;
-		public string ReasonforVisit { get; init; } = string.Empty;
-		public DateTime AppointmentDateTime { get; init; }
-		public string Status { get; init; } = string.Empty;
-	}
+    public class AppointmentDto
+    {
+        // Unique identifier for the appointment
+        public Guid AppointmentID { get; init; }
+
+        // Unique identifier for the patient
+        public Guid PatientID { get; init; }
+
+        // Name of the patient
+        public string PatientName { get; init; } = string.Empty;
+
+        // Unique identifier for the doctor
+        public Guid DoctorID { get; init; }
+
+        // Name of the doctor
+        public string DoctorName { get; init; } = string.Empty;
+
+        // Reason for the visit
+        public string ReasonforVisit { get; init; } = string.Empty;
+
+        // Date and time of the appointment
+        public DateTime AppointmentDateTime { get; init; }
+
+        // Status of the appointment (e.g., Scheduled, Completed, Cancelled)
+        public string Status { get; init; } = string.Empty;
+    }
 }

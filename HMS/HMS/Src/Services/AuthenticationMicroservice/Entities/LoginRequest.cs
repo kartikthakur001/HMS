@@ -1,18 +1,19 @@
-﻿using FluentValidation;
-
-namespace AuthenticationMicroservice.Entities
+﻿namespace AuthenticationMicroservice.Entities
 {
-	public class LoginRequest
-	{
-		public string Email { get; set; }
-		public string password { get; set; }
+    // Represents a login request
+    public class LoginRequest
+    {
+        // Email of the user
+        public string Email { get; set; }
 
-		public LoginRequest(string Email, string password)
-		{
-			this.Email = Email;
-			this.password = password;
-		}
+        // Password of the user
+        public string Password { get; set; }
 
-	}
+        // Constructor to initialize the login request with email and password
+        public LoginRequest(string Email, string Password)
+        {
+            this.Email = Email;
+            this.Password = Password;
+        }
+    }
 }
-

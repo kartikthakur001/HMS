@@ -1,6 +1,6 @@
 using MediatR;
 
-namespace AuthenticationMicroservice.Commands.RemoverUser
+namespace AuthenticationMicroservice.Commands
 {
     public class RemoveUserCommand : IRequest
     {
