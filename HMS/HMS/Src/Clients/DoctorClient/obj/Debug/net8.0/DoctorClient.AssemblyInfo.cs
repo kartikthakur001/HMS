@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("DoctorClient")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+281a715dbd527dc3b4f39533548c15be6aeb2794")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+535f3e96276b2d1af3ac393325c3b9431a6cf351")]
 [assembly: System.Reflection.AssemblyProductAttribute("DoctorClient")]
 [assembly: System.Reflection.AssemblyTitleAttribute("DoctorClient")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

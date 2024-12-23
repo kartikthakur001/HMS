@@ -22,17 +22,17 @@ namespace DoctorMicroservice.Repository
 			_dbContext.Entry(doctor).Property("CreatedAt").CurrentValue = DateTime.UtcNow;
 
 			await _dbContext.Doctors.AddAsync(doctor);
-
 			await _dbContext.SaveChangesAsync(cancellationToken);
 
-			ClearCache(doctor.DoctorID);
+			_cacheService.ClearCache("doctor", doctor.DoctorID);
+
 			return true;
 		}
 
 		public async Task DeleteAsync(Guid id)
 		{
 			var ans = await _dbContext.Doctors.FindAsync(id);
-            ClearCache(id);
+			_cacheService.ClearCache("doctor", id);
 			if (ans is not null)
 			{
 				_dbContext.Doctors.Remove(ans);
@@ -40,7 +40,7 @@ namespace DoctorMicroservice.Repository
 			}
 			else
 			{
-				throw new ArgumentNullException(nameof(id),"DoctorId:{id} could not be found");
+				throw new ArgumentNullException(nameof(id), "DoctorId:{id} could not be found");
 			}
 		}
 
@@ -76,18 +76,9 @@ namespace DoctorMicroservice.Repository
 		{
 			_dbContext.Doctors.Update(doctor);
 			await _dbContext.SaveChangesAsync(cancellationToken);
-			ClearCache(doctor.DoctorID);
+			_cacheService.ClearCache("doctor", doctor.DoctorID);
 			return true;
 		}
-
-     private void ClearCache(Guid Id)
-	 {
-		var cacheKey1 = $"doctor:{Id}";
-        var cacheKey2 = $"doctors";
-		_cacheService.RemoveData(cacheKey1);
-		_cacheService.RemoveData(cacheKey2);
-	 }
-
 	}
 }
 
