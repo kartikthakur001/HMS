@@ -3,7 +3,7 @@ using AppointmentMicroservice.Repository;
 
 namespace AppointmentMicroservice.Commands
 {
-	public class DeleteAppointmentCommandHandler:IRequestHandler<DeleteAppointmentCommand>
+	public class DeleteAppointmentCommandHandler : IRequestHandler<DeleteAppointmentCommand>
 	{
 		private readonly IAppointmentRepository _repository;
 
@@ -14,14 +14,15 @@ namespace AppointmentMicroservice.Commands
 
 		public async Task Handle(DeleteAppointmentCommand request, CancellationToken cancellationToken)
 		{
+
 			var ans = await _repository.GetByAppointmentIdAsync(request.AppointmentId);
 
-			if(ans is null)
+			if (ans is null)
 			{
-				throw new ArgumentNullException(nameof(request),$"Appointment:{request.AppointmentId} could not be found");
+				throw new ArgumentNullException(nameof(request), $"Appointment:{request.AppointmentId} could not be found");
 			}
-
-			 await _repository.DeleteAsync(request.AppointmentId);
+			//Handles the deletion of an appointment.
+			await _repository.DeleteAsync(request.AppointmentId);
 		}
 	}
 }

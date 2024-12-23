@@ -1,14 +1,14 @@
 ﻿using AutoMapper;
-using AppointmentMicroservice.Commands;
-using AppointmentMicroservice.Queries;
 namespace AppointmentMicroservice.Entities
 {
-	public class MappingProfile : Profile
-	{
-		public MappingProfile()
-		{
-			//This will map the data from Appointment Entity to AppointmentDto Entity
-			CreateMap<Appointment, AppointmentDto>().ReverseMap();
-		}
-	}
+    // Mapping profile for AutoMapper
+    public class MappingProfile : Profile
+    {
+        // Constructor to define the mapping configuration
+        public MappingProfile()
+        {
+            // Create a map between Appointment and AppointmentDto and enable reverse mapping
+            CreateMap<Appointment, AppointmentDto>().ReverseMap();
+        }
+    }
 }
