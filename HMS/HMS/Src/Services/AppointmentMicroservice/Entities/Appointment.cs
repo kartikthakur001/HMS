@@ -12,9 +12,11 @@ namespace AppointmentMicroservice.Entities
 		public string? ReasonforVisit { get; private set; }
 		public DateTime AppointmentDateTime { get; private set; }
 		public Status Status { get; private set; }
+
 		private Appointment()
 		{
 		}
+		
 		public Appointment(Guid PatientID, string PatientName, Guid DoctorID, string DoctorName, string ReasonforVisit, DateTime AppointmentDateTime, Status Status)
 		{
 			this.PatientID = PatientID;

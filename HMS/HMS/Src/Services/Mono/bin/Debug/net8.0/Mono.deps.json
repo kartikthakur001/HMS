@@ -709,7 +709,10 @@
           "Swashbuckle.AspNetCore": "7.2.0"
         },
         "runtime": {
-          "AppointmentMicroservice.dll": {}
+          "AppointmentMicroservice.dll": {
+            "assemblyVersion": "1.0.0",
+            "fileVersion": "1.0.0.0"
+          }
         }
       },
       "AuthenticationMicroservice/1.0.0": {
@@ -725,7 +728,10 @@
           "Swashbuckle.AspNetCore": "7.2.0"
         },
         "runtime": {
-          "AuthenticationMicroservice.dll": {}
+          "AuthenticationMicroservice.dll": {
+            "assemblyVersion": "1.0.0",
+            "fileVersion": "1.0.0.0"
+          }
         }
       },
       "Common/1.0.0": {
@@ -736,7 +742,10 @@
           "Swashbuckle.AspNetCore": "7.2.0"
         },
         "runtime": {
-          "Common.dll": {}
+          "Common.dll": {
+            "assemblyVersion": "1.0.0",
+            "fileVersion": "1.0.0.0"
+          }
         }
       },
       "DoctorClient/1.0.0": {
@@ -746,7 +755,10 @@
           "Swashbuckle.AspNetCore": "7.2.0"
         },
         "runtime": {
-          "DoctorClient.dll": {}
+          "DoctorClient.dll": {
+            "assemblyVersion": "1.0.0",
+            "fileVersion": "1.0.0.0"
+          }
         }
       },
       "DoctorMicroservice/1.0.0": {
@@ -765,7 +777,10 @@
           "Swashbuckle.AspNetCore": "7.2.0"
         },
         "runtime": {
-          "DoctorMicroservice.dll": {}
+          "DoctorMicroservice.dll": {
+            "assemblyVersion": "1.0.0",
+            "fileVersion": "1.0.0.0"
+          }
         }
       },
       "PatientClient/1.0.0": {
@@ -776,7 +791,10 @@
           "Swashbuckle.AspNetCore": "7.2.0"
         },
         "runtime": {
-          "PatientClient.dll": {}
+          "PatientClient.dll": {
+            "assemblyVersion": "1.0.0",
+            "fileVersion": "1.0.0.0"
+          }
         }
       },
       "PatientMicroservice/1.0.0": {
@@ -796,7 +814,10 @@
           "Swashbuckle.AspNetCore": "7.2.0"
         },
         "runtime": {
-          "PatientMicroservice.dll": {}
+          "PatientMicroservice.dll": {
+            "assemblyVersion": "1.0.0",
+            "fileVersion": "1.0.0.0"
+          }
         }
       }
     }

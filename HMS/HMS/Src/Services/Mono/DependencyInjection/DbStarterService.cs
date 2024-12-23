@@ -1,10 +1,10 @@
 ﻿namespace Mono.DependencyInjection
 {
-	public class DbInitializerService : IHostedService
+	public class DbStarterService : IHostedService
 	{
 		private readonly IServiceProvider _serviceProvider;
 
-		public DbInitializerService(IServiceProvider serviceProvider)
+		public DbStarterService(IServiceProvider serviceProvider)
 		{
 			_serviceProvider = serviceProvider;
 		}

@@ -1,11 +1,12 @@
 {
   "Version": 1,
-  "Hash": "BKp+M1kcK7Yf9YfnxsKF5ETlQ/7T2D0yF1BAzidUlLA=",
+  "Hash": "bgdd3+egYUH5QLKyM0ivRu0Oen+IdcrJyrBbsNZDTno=",
   "Source": "AuthenticationMicroservice",
   "BasePath": "_content/AuthenticationMicroservice",
   "Mode": "Default",
   "ManifestType": "Build",
   "ReferencedProjectsConfiguration": [],
   "DiscoveryPatterns": [],
-  "Assets": []
+  "Assets": [],
+  "Endpoints": []
 }
