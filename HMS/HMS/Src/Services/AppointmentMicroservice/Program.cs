@@ -6,7 +6,7 @@ using AppointmentMicroservice.Repository;
 using PatientClient;
 using Common.Caching;
 using DoctorClient;
-using Common.APIService;
+using Common.ClientService;
 using AppointmentMicroservice.Commands;
 
 
@@ -28,7 +28,7 @@ builder.Services.AddScoped<IAppointmentRepository, AppointmentRepository>();
 builder.Services.AddScoped<ICacheService, CacheService>();
 builder.Services.AddScoped<IPatientServiceClient, PatientServiceClient>();
 builder.Services.AddScoped<IDoctorServiceClient, DoctorServiceClient>();
-builder.Services.AddScoped<IApiService, ApiService>();
+builder.Services.AddScoped<IClientService, ClientService>();
 builder.Services.AddHttpClient();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddFluentValidationAutoValidation();

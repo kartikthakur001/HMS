@@ -4,20 +4,23 @@ namespace PatientMicroservice.Entities
 {
 	public class Patient
 	{
-		public Guid PatientId { get; set; }
-		public string Name { get; set; }
-		public DateOnly DateOfBirth { get; set; }
-		public Gender Gender { get; set; }
-		public string ContactNumber { get; set; }
-		public string Email { get; set; }
-		public string Address { get; set; }
-		public string EmergencyContact { get; set; }
-		public string MedicalHistory { get; set; }
-		public string Allergies { get; set; }
-		public BloodType BloodType { get; set; }
-		public Prescription? prescription { get; set; }
-		public MedicalRecord? medicalRecord { get; set; }
+		public Guid PatientId { get;  set; }
+		public string? Name { get; private set; }
+		public DateOnly DateOfBirth { get; private set; }
+		public Gender Gender { get; private set; }
+		public string? ContactNumber { get; private set; }
+		public string? Email { get; private set; }
+		public string? Address { get; private set; }
+		public string? EmergencyContact { get; private set; }
+		public string? MedicalHistory { get; private set; }
+		public string? Allergies { get; private set; }
+		public BloodType BloodType { get; private set; }
+		public Prescription? Prescription { get;  set;}
+		public MedicalRecord? MedicalRecord { get;  set;}
 
+        private Patient()
+		{	
+		}
 		public Patient(string Name, DateOnly DateOfBirth, Gender Gender, string ContactNumber, string Email, string Address, string EmergencyContact, string MedicalHistory, string Allergies, BloodType BloodType)
 		{
 			this.Name = Name;
@@ -32,6 +35,7 @@ namespace PatientMicroservice.Entities
 			this.BloodType = BloodType;
 		}
 
+
 		public void Update(string Name, DateOnly DateOfBirth, Gender Gender, string ContactNumber, string Email, string Address, string EmergencyContact, string MedicalHistory, string Allergies, BloodType BloodType)
 		{
 			this.Name = Name;
@@ -45,15 +49,14 @@ namespace PatientMicroservice.Entities
 			this.Allergies = Allergies;
 			this.BloodType = BloodType;
 		}
-
-		public void AddMedicalRecord(MedicalRecord medicalRecord)
+		public void AddMedicalRecord(MedicalRecord MedicalRecord)
 		{
-			this.medicalRecord = medicalRecord;
+			this.MedicalRecord = MedicalRecord;
 		}
 
-		public void AddPrescription(Prescription prescription)
+		public void AddPrescription(Prescription Prescription)
 		{
-			this.prescription = prescription;
+			this.Prescription = Prescription;
 		}
 	}
 

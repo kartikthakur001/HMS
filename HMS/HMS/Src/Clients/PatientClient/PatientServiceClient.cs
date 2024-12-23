@@ -1,4 +1,4 @@
-using Common.APIService;
+using Common.ClientService;
 using PatientClient.DTOs;
 
 namespace PatientClient
@@ -6,9 +6,9 @@ namespace PatientClient
     public class PatientServiceClient : IPatientServiceClient
 
     {
-        private readonly IApiService _apiservice;
+        private readonly IClientService _apiservice;
 
-        public PatientServiceClient(IApiService apiservice)
+        public PatientServiceClient(IClientService apiservice)
         {
             _apiservice = apiservice;
         }

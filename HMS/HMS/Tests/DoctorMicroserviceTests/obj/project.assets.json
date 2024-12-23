@@ -3996,6 +3996,7 @@
   },
   "projectFileDependencyGroups": {
     "net8.0": [
+      "Common >= 1.0.0",
       "DoctorMicroservice >= 1.0.0",
       "Microsoft.NET.Test.Sdk >= 17.12.0",
       "Moq >= 4.20.72",
@@ -4005,32 +4006,37 @@
     ]
   },
   "packageFolders": {
-    "C:\\Users\\Administrator\\.nuget\\packages\\": {}
+    "C:\\Users\\Ditspc10\\.nuget\\packages\\": {}
   },
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "A:\\HMS\\HMS\\HMS\\Tests\\DoctorMicroserviceTests\\DoctorMicroserviceTests.csproj",
+      "projectUniqueName": "C:\\Kartik\\HMS\\HMS\\HMS\\Tests\\DoctorMicroserviceTests\\DoctorMicroserviceTests.csproj",
       "projectName": "DoctorMicroserviceTests",
-      "projectPath": "A:\\HMS\\HMS\\HMS\\Tests\\DoctorMicroserviceTests\\DoctorMicroserviceTests.csproj",
-      "packagesPath": "C:\\Users\\Administrator\\.nuget\\packages\\",
-      "outputPath": "A:\\HMS\\HMS\\HMS\\Tests\\DoctorMicroserviceTests\\obj\\",
+      "projectPath": "C:\\Kartik\\HMS\\HMS\\HMS\\Tests\\DoctorMicroserviceTests\\DoctorMicroserviceTests.csproj",
+      "packagesPath": "C:\\Users\\Ditspc10\\.nuget\\packages\\",
+      "outputPath": "C:\\Kartik\\HMS\\HMS\\HMS\\Tests\\DoctorMicroserviceTests\\obj\\",
       "projectStyle": "PackageReference",
       "configFilePaths": [
-        "C:\\Users\\Administrator\\AppData\\Roaming\\NuGet\\NuGet.Config"
+        "C:\\Users\\Ditspc10\\AppData\\Roaming\\NuGet\\NuGet.Config",
+        "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
       ],
       "originalTargetFrameworks": [
         "net8.0"
       ],
       "sources": {
+        "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
         "https://api.nuget.org/v3/index.json": {}
       },
       "frameworks": {
         "net8.0": {
           "targetAlias": "net8.0",
           "projectReferences": {
-            "A:\\HMS\\HMS\\HMS\\Src\\Services\\DoctorMicroservice\\DoctorMicroservice.csproj": {
-              "projectPath": "A:\\HMS\\HMS\\HMS\\Src\\Services\\DoctorMicroservice\\DoctorMicroservice.csproj"
+            "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Common\\Common.csproj": {
+              "projectPath": "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Common\\Common.csproj"
+            },
+            "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Services\\DoctorMicroservice\\DoctorMicroservice.csproj": {
+              "projectPath": "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Services\\DoctorMicroservice\\DoctorMicroservice.csproj"
             }
           }
         }
@@ -4087,7 +4093,7 @@
             "privateAssets": "all"
           }
         },
-        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\8.0.203/PortableRuntimeIdentifierGraph.json"
+        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\8.0.202/PortableRuntimeIdentifierGraph.json"
       }
     }
   }

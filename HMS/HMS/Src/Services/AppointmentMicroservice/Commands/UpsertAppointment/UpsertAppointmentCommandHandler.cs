@@ -57,11 +57,7 @@ namespace AppointmentMicroservice.Commands
 						throw new KeyNotFoundException("Appointment's Record does not exist");
 					}
 				}
-				var t = new Appointment
-				{
-					Status = Status.NotBooked
-				};
-				return _mapper.Map<AppointmentDto>(t);
+				throw new KeyNotFoundException("Doctor or Patient's Record does not exist");
 			}
 			catch (Exception ex)
 			{

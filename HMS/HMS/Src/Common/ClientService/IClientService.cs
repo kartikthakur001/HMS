@@ -1,6 +1,6 @@
-namespace Common.APIService
+namespace Common.ClientService
 {
-    public interface IApiService
+    public interface IClientService
     {
         Task<TResponse?> GetAsync<TResponse>(string serviceType, string url, CancellationToken cancellationToken = default);
 

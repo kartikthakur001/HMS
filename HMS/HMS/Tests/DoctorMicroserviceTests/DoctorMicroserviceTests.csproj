@@ -23,6 +23,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\Src\Services\DoctorMicroservice\DoctorMicroservice.csproj" />
+    <ProjectReference Include="..\..\Src\Common\Common.csproj" />
   </ItemGroup>
 
 </Project>

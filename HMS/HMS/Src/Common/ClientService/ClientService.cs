@@ -1,13 +1,13 @@
 using System.Net;
 
-namespace Common.APIService
+namespace Common.ClientService
 {
-    public record ApiService : IApiService
+    public record ClientService : IClientService
     {
         private readonly IHttpClientFactory _clientFactory;
         private readonly IHttpContextAccessor _context;
 
-        public ApiService(IHttpClientFactory clientFactory, IHttpContextAccessor context)
+        public ClientService(IHttpClientFactory clientFactory, IHttpContextAccessor context)
         {
             _clientFactory = clientFactory;
             _context = context;

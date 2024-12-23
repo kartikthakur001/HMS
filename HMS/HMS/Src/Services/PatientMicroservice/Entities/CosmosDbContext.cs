@@ -12,10 +12,9 @@ namespace PatientMicroservice.Entities
 			modelBuilder.Entity<Patient>(entity =>
 			{
 				entity.ToContainer("Patients");
-				entity.Ignore("DomainEvents");
 				entity.Property<DateTime>("CreatedAt");
 				entity.HasKey(p => p.PatientId); // Primary key configuration
-				entity.OwnsOne(p => p.prescription).OwnsMany(k => k.MedicineDetails).HasKey(md => new { md.medicine, md.DosageInstructions });
+				entity.OwnsOne(p => p.Prescription).OwnsMany(k => k.MedicineDetails).HasKey(md => new { md.Medicine, md.DosageInstructions });
 				entity.Property(p => p.PatientId).ValueGeneratedOnAdd();
 			});
 		}

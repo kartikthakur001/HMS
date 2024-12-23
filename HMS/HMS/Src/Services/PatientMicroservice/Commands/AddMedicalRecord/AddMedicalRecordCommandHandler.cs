@@ -20,19 +20,19 @@ namespace PatientMicroservice.Commands
 
 			if (patient is not null)
 			{
-				if (patient.medicalRecord is null)
+				if (patient.MedicalRecord is null)
 				{
 					var medicalRecord = new MedicalRecord(request.Diagnosis, request.Treatment, request.DateOfVisit, request.TestResults);
 					patient.AddMedicalRecord(medicalRecord);
 					await _PatientRepository.UpdateEntitiesAsync(patient);
-					return patient.medicalRecord ?? throw new ArgumentNullException(nameof(request), "MedicalRecord not added");
+					return patient.MedicalRecord ?? throw new ArgumentNullException(nameof(request), "MedicalRecord not added");
 				}
 
 				else
 				{
-					patient.medicalRecord.Update(request.Diagnosis, request.Treatment, request.DateOfVisit, request.TestResults);
+					patient.MedicalRecord.Update(request.Diagnosis, request.Treatment, request.DateOfVisit, request.TestResults);
 					await _PatientRepository.UpdateEntitiesAsync(patient);
-					return patient.medicalRecord;
+					return patient.MedicalRecord;
 				}
 			}
 

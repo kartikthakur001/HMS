@@ -5,7 +5,7 @@ using PatientMicroservice.Entities;
 using PatientMicroservice.Repository;
 using Common.Caching;
 using DoctorClient;
-using Common.APIService;
+using Common.ClientService;
 using PatientMicroservice.Commands;
 
 
@@ -26,7 +26,7 @@ builder.Services.AddMediatR(cfg =>
 });
 builder.Services.AddScoped<IPatientRepository, PatientRepository>();
 builder.Services.AddScoped<IDoctorServiceClient, DoctorServiceClient>();
-builder.Services.AddScoped<IApiService, ApiService>();
+builder.Services.AddScoped<IClientService, ClientService>();
 builder.Services.AddFluentValidationAutoValidation();
 builder.Services.AddFluentValidationClientsideAdapters();
 builder.Services.AddValidatorsFromAssembly(typeof(UpsertPatientCommandValidator).Assembly);

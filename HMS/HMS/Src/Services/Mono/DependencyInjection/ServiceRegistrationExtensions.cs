@@ -2,7 +2,6 @@
 using AppointmentMicroservice.Repository;
 using AuthenticationMicroservice.Commands;
 using AuthenticationMicroservice.Repository;
-using Common.APIService;
 using Common.Caching;
 using DoctorClient;
 using DoctorMicroservice.Commands;
@@ -13,6 +12,7 @@ using PatientClient;
 using PatientMicroservice.Commands;
 using PatientMicroservice.Repository;
 using PatientMicroservice.Queries;
+using Common.ClientService;
 
 
 namespace Mono.DependencyInjection
@@ -100,7 +100,7 @@ namespace Mono.DependencyInjection
 			{
 				services.AddHttpClient(key, client => client.BaseAddress = settings.GetBaseUri(key));
 			}
-			return services.AddScoped<IApiService, ApiService>();
+			return services.AddScoped<IClientService, ClientService>();
 		}
 
 	}

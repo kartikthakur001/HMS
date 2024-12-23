@@ -2,11 +2,14 @@
 {
 	public class MedicalRecord
 	{
-		public string Diagnosis { get; set; }
-		public string Treatment { get; set; }
-		public DateOnly DateOfVisit { get; set; }
-		public string TestResults { get; set; }
+		public string Diagnosis { get; private set; }
+		public string Treatment { get; private set; }
+		public DateOnly DateOfVisit { get; private set; }
+		public string TestResults { get; private set; }
 
+		private MedicalRecord()
+		{
+		}
 		public MedicalRecord(string Diagnosis, string Treatment, DateOnly DateOfVisit, string TestResults)
 		{
 			this.Diagnosis = Diagnosis;
@@ -22,8 +25,5 @@
 			this.DateOfVisit = DateOfVisit;
 			this.TestResults = TestResults;
 		}
-
-
-
 	}
 }

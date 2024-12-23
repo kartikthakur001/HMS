@@ -4,15 +4,14 @@ namespace PatientMicroservice.Entities
 {
         public class MedicineDetail
         {
-                public string? medicine { get; set; }
-                public DosageInstruction DosageInstructions { get; set; }
-                public MedicineDetail()
+                public string? Medicine { get; private set; }
+                public DosageInstruction DosageInstructions { get; private set; }
+                private MedicineDetail()
                 {
                 }
-
-                public MedicineDetail(string medicine, DosageInstruction DosageInstructions)
+                public MedicineDetail(string Medicine, DosageInstruction DosageInstructions)
                 {
-                        this.medicine = medicine;
+                        this.Medicine = Medicine;
                         this.DosageInstructions = DosageInstructions;
                 }
         }

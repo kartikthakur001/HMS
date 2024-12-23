@@ -28,18 +28,18 @@ namespace PatientMicroservice.Commands
 
 				if (patient != null && doctor != null)
 				{
-					if (patient.prescription is null)
+					if (patient.Prescription is null)
 					{
 						var prescription = new Prescription(request.DoctorId, request.MedicineDetails, request.DateIssued);
 						patient.AddPrescription(prescription);
 						await _PatientRepository.UpdateEntitiesAsync(patient);
-						return _mapper.Map<PrescriptionDto>(patient.prescription) ?? throw new ArgumentNullException(nameof(request), "Prescriptions not added");
+						return _mapper.Map<PrescriptionDto>(patient.Prescription) ?? throw new ArgumentNullException(nameof(request), "Prescriptions not added");
 					}
 					else
 					{
-						patient.prescription.Update(request.MedicineDetails, request.DateIssued);
+						patient.Prescription.Update(request.MedicineDetails, request.DateIssued);
 						await _PatientRepository.UpdateEntitiesAsync(patient);
-						return _mapper.Map<PrescriptionDto>(patient.prescription);
+						return _mapper.Map<PrescriptionDto>(patient.Prescription);
 					}
 				}
 

@@ -1,6 +1,6 @@
 using System.Net.Http.Headers;
 
-namespace Common.APIService
+namespace Common.ClientService
 {
     public static class Extension
     {

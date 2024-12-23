@@ -11,7 +11,6 @@ namespace DoctorMicroservice.Entities
 			modelBuilder.Entity<Doctor>(entity =>
 			{
 				entity.ToContainer("Doctors");
-				entity.Ignore("DomainEvents");
 				entity.Property<DateTime>("CreatedAt");
 				entity.HasKey(p => p.DoctorID); // Primary key configuration
 				entity.Property(p => p.DoctorID).ValueGeneratedOnAdd();
