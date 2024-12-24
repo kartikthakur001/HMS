@@ -1,5 +1,4 @@
 using FluentValidation;
-using Microsoft.Azure.Cosmos.Linq;
 
 namespace DoctorMicroservice.Commands
 {
@@ -8,10 +7,13 @@ namespace DoctorMicroservice.Commands
         public AddScheduleCommandValidator()
         {
             RuleFor(s => s.DoctorId).NotEmpty();
-            RuleFor(s => s.DayOfWeek).NotEmpty();
+            RuleFor(s => s.Date).NotEmpty().Must(BeInTheFuture).WithMessage("Date must be in the future");
             RuleFor(s => s.StartTime).NotEmpty();
             RuleFor(s => s.EndTime).NotEmpty();
         }
-
+        private bool BeInTheFuture(DateOnly date)
+        {
+            return date.ToDateTime(TimeOnly.MinValue) > DateTime.Now;
+        }
     }
 }

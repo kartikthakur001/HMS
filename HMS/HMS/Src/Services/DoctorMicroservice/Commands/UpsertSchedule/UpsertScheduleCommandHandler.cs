@@ -29,12 +29,12 @@ namespace DoctorMicroservice.Commands
 			}
 			var newStartTime = request.StartTime;
 			var newEndTime = request.EndTime;
-			var newDayOfWeek = request.DayOfWeek;
+			var newDate = request.Date;
 
 			Schedule schedule;
 			if (doctor.Schedules == null)
 			{
-				schedule = new Schedule(request.DayOfWeek, request.StartTime, request.EndTime, request.IsAvailable);
+				schedule = new Schedule(request.Date, request.StartTime, request.EndTime, request.IsAvailable);
 				// Add the new schedule to the doctor's schedules
 				doctor.Schedules ??= new List<Schedule>();
 				doctor.Schedules.Add(schedule);
@@ -46,15 +46,15 @@ namespace DoctorMicroservice.Commands
 				if (schedule == null)
 				{
 					// Check for overlapping schedules
-					CheckForOverlappingSchedules(doctor, newDayOfWeek, newStartTime, newEndTime);
-					schedule = new Schedule(newDayOfWeek, newStartTime, newEndTime, request.IsAvailable);
+					CheckForOverlappingSchedules(doctor, newDate, newStartTime, newEndTime);
+					schedule = new Schedule(newDate, newStartTime, newEndTime, request.IsAvailable);
 					doctor.Schedules.Add(schedule);
 				}
 				else
 				{
 					// Check for overlapping schedules
-					CheckForOverlappingSchedules(doctor, newDayOfWeek, newStartTime, newEndTime);
-					schedule.Update(newDayOfWeek, newStartTime, newEndTime, request.IsAvailable);
+					CheckForOverlappingSchedules(doctor, newDate, newStartTime, newEndTime);
+					schedule.Update(newDate, newStartTime, newEndTime, request.IsAvailable);
 				}
 
 			}
@@ -66,11 +66,11 @@ namespace DoctorMicroservice.Commands
 		}
 
 		// Method to check for overlapping schedules
-		private static void CheckForOverlappingSchedules(Doctor doctor, DayOfWeek newDayOfWeek, TimeOnly newStartTime, TimeOnly newEndTime)
+		private static void CheckForOverlappingSchedules(Doctor doctor, DateOnly newDate, TimeOnly newStartTime, TimeOnly newEndTime)
 		{
 			foreach (var existingSchedule in doctor.Schedules)
 			{
-				if (existingSchedule.DayOfWeek == newDayOfWeek &&
+				if (existingSchedule.Date == newDate &&
 					((newStartTime >= existingSchedule.StartTime && newStartTime < existingSchedule.EndTime) ||
 					(newEndTime > existingSchedule.StartTime && newEndTime <= existingSchedule.EndTime) ||
 					(newStartTime <= existingSchedule.StartTime && newEndTime >= existingSchedule.EndTime)))
