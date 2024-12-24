@@ -66,7 +66,8 @@ namespace Mono.DependencyInjection
 			services.AddFluentValidationClientsideAdapters();
 			services.AddValidatorsFromAssembly(typeof(UpsertDoctorCommandValidator).Assembly);
 			services.AddValidatorsFromAssembly(typeof(DeleteDoctorCommandValidator).Assembly);
-			services.AddValidatorsFromAssembly(typeof(AddScheduleCommandValidator).Assembly);
+			services.AddValidatorsFromAssembly(typeof(UpsertScheduleCommandValidator).Assembly);
+			services.AddValidatorsFromAssembly(typeof(DeleteScheduleCommandValidator).Assembly);
 
 			return services;
 		}

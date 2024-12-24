@@ -77,7 +77,7 @@ namespace DoctorMicroservice.Controllers
             return Ok("Deleted");
         }
 
-        [HttpPut("AddSchedulesAsync")]
+        [HttpPost("AddSchedulesAsync")]
         public async Task<IActionResult> AddSchedulesAsync([FromBody] UpsertScheduleCommand command)
         {
             var result = await _mediator.Send(command);
@@ -85,17 +85,17 @@ namespace DoctorMicroservice.Controllers
         }
 
         [HttpPut("UpdateSchedulesAsync")]
-        public async Task<IActionResult> UpdateSchedulesAsync(Guid id, UpsertScheduleCommand command)
+        public async Task<IActionResult> UpdateSchedulesAsync(Guid ScheduleId, UpsertScheduleCommand command)
         {
-            command.SetScheduleId(id);
+            command.SetScheduleId(ScheduleId);
             var result = await _mediator.Send(command);
             return result == null ? NotFound() : Ok(result);
         }
 
         [HttpDelete("DeleteScheduleAsync")]
-        public async Task<IActionResult> DeleteScheduleAsync(Guid ScheduleId,Guid DoctorId)
+        public async Task<IActionResult> DeleteScheduleAsync(Guid ScheduleId, Guid DoctorId)
         {
-            await _mediator.Send(new DeleteScheduleCommand { ScheduleId = ScheduleId , DoctorId = DoctorId});
+            await _mediator.Send(new DeleteScheduleCommand { ScheduleId = ScheduleId, DoctorId = DoctorId });
             return Ok("Deleted");
         }
     }

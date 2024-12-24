@@ -1,7 +1,7 @@
 using DoctorMicroservice.Repository;
 using MediatR;
 
-namespace DoctorMicroservice.Commands.DeleteSchedule
+namespace DoctorMicroservice.Commands
 {
     public class DeleteScheduleCommandHandler: IRequestHandler<DeleteScheduleCommand>
     {

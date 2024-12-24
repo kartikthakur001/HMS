@@ -2,9 +2,9 @@ using FluentValidation;
 
 namespace DoctorMicroservice.Commands
 {
-    public class AddScheduleCommandValidator : AbstractValidator<UpsertScheduleCommand>
+    public class UpsertScheduleCommandValidator : AbstractValidator<UpsertScheduleCommand>
     {
-        public AddScheduleCommandValidator()
+        public UpsertScheduleCommandValidator()
         {
             RuleFor(s => s.DoctorId).NotEmpty();
             RuleFor(s => s.Date).NotEmpty().Must(BeInTheFuture).WithMessage("Date must be in the future");
