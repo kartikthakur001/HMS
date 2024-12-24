@@ -10,11 +10,17 @@ namespace DoctorMicroservice.Commands
 		[JsonIgnore]
 		public Guid DoctorID { get; protected set; }
 
+		public Guid ScheduleID { get; protected set; }
+
 		protected BaseCommand() { }
 
-		public void SetId(Guid DoctorId)
+		public void SetDoctorId(Guid DoctorId)
 		{
 			DoctorID = DoctorId;
+		}
+		public void SetScheduleId(Guid ScheduleId)
+		{
+			ScheduleID = ScheduleId;
 		}
 	}
 }

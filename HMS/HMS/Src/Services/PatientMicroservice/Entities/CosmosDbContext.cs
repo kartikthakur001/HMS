@@ -26,7 +26,7 @@ namespace PatientMicroservice.Entities
 				optionsBuilder.UseCosmos(
 					"https://localhost:8081", // Cosmos DB endpoint
 					"C2y6yDjf5/R+ob0N8A7Cgv30VRDJIWEHLM+4QDU5DE2nQ9nDuVTqobD4b8mGGyPMbIZnqyMsEcaGQy67XIw/Jw==", // Cosmos DB key
-					"PatientsData" // Cosmos DB database name
+					"HMS" // Cosmos DB database name
 				);
 			}
 			base.OnConfiguring(optionsBuilder);

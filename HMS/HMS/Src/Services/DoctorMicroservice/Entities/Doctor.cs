@@ -40,7 +40,7 @@ namespace DoctorMicroservice.Entities
 
 		public void AddSchedule(Schedule schedule)
 		{
-			Schedules.Add(schedule);
+			Schedules?.Add(schedule);
 		}
 	}
 }

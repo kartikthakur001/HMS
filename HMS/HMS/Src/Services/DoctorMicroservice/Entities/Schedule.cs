@@ -4,6 +4,7 @@ namespace DoctorMicroservice.Entities
 {
 	public record class Schedule
 	{
+		public Guid ScheduleID { get; set; }
 		public DayOfWeek DayOfWeek { get; private set; }
 		public TimeOnly StartTime { get; private set; }
 		public TimeOnly EndTime { get; private set; }

@@ -61,7 +61,7 @@ namespace DoctorMicroservice.Controllers
         [HttpPut("UpdateDoctorAsync")]
         public async Task<IActionResult> UpdateDoctorAsync(Guid id, UpsertDoctorCommand command)
         {
-            command.SetId(id);
+            command.SetDoctorId(id);
             var result = await _mediator.Send(command);
             return result == null ? NotFound() : Ok(result);
         }

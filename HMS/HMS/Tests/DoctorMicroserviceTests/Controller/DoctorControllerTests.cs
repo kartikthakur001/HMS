@@ -1,6 +1,6 @@
-using DoctorClient.DTOs;
 using DoctorMicroservice.Commands;
 using DoctorMicroservice.Controllers;
+using DoctorMicroservice.Entities;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using Moq;
@@ -40,7 +40,7 @@ namespace DoctorMicroserviceTests.Controller
                 HospitalAffiliation = "Test Hospital"
             };
 
-            _mediatorMock.Setup(m => m.Send(It.IsAny<UpsertDoctorCommand>(), default));
+            _mediatorMock.Setup(m => m.Send(It.IsAny<UpsertDoctorCommand>(), default)).ReturnsAsync(expectedResponse);
             // Act
             var result = await _controller.CreateDoctorRecordAsync(command);
 
@@ -72,7 +72,7 @@ namespace DoctorMicroserviceTests.Controller
                 HospitalAffiliation = "Test Hospital"
             };
 
-            _mediatorMock.Setup(m => m.Send(It.IsAny<UpsertDoctorCommand>(), default));
+            _mediatorMock.Setup(m => m.Send(It.IsAny<UpsertDoctorCommand>(), default)).ReturnsAsync(expectedResponse);
 
             // Act
             var result = await _controller.UpdateDoctorAsync(doctorId, command);
