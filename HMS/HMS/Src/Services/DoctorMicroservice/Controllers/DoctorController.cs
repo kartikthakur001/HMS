@@ -91,5 +91,12 @@ namespace DoctorMicroservice.Controllers
             var result = await _mediator.Send(command);
             return result == null ? NotFound() : Ok(result);
         }
+
+        [HttpDelete("DeleteScheduleAsync")]
+        public async Task<IActionResult> DeleteScheduleAsync(Guid ScheduleId,Guid DoctorId)
+        {
+            await _mediator.Send(new DeleteScheduleCommand { ScheduleId = ScheduleId , DoctorId = DoctorId});
+            return Ok("Deleted");
+        }
     }
 }

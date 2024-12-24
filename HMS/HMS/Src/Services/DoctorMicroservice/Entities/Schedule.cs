@@ -5,7 +5,7 @@ namespace DoctorMicroservice.Entities
 	public record class Schedule
 	{
 		public Guid ScheduleID { get; set; }
-		public DayOfWeek DayOfWeek { get; private set; }
+		public DateOnly Date { get; private set; }
 		public TimeOnly StartTime { get; private set; }
 		public TimeOnly EndTime { get; private set; }
 		public bool IsAvailable { get; private set; }
@@ -14,17 +14,17 @@ namespace DoctorMicroservice.Entities
 		{
 		}
 
-		public Schedule(DayOfWeek DayOfWeek, TimeOnly StartTime, TimeOnly EndTime, bool IsAvailable)
+		public Schedule(DateOnly Date, TimeOnly StartTime, TimeOnly EndTime, bool IsAvailable)
 		{
-			this.DayOfWeek = DayOfWeek;
+			this.Date = Date;
 			this.StartTime = StartTime;
 			this.EndTime = EndTime;
 			this.IsAvailable = IsAvailable;
 		}
 
-		public void Update(DayOfWeek DayOfWeek, TimeOnly StartTime, TimeOnly EndTime, bool IsAvailable)
+		public void Update(DateOnly Date, TimeOnly StartTime, TimeOnly EndTime, bool IsAvailable)
 		{
-			this.DayOfWeek = DayOfWeek;
+			this.Date = Date;
 			this.StartTime = StartTime;
 			this.EndTime = EndTime;
 			this.IsAvailable = IsAvailable;
