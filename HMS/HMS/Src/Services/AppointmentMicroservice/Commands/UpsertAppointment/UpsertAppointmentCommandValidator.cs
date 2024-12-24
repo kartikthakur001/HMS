@@ -7,8 +7,11 @@ namespace AppointmentMicroservice.Commands
 	{
 		public UpsertAppointmentCommandValidator()
 		{
-			RuleFor(p => p.AppointmentDateTime).NotEmpty().GreaterThanOrEqualTo(DateTime.Now).WithMessage("AppointmentDateTime is required");
-			RuleFor(p=>p.Status).IsInEnum().NotEmpty().WithMessage("Status can not be empty");
+			RuleFor(p => p.PatientID).NotEmpty().WithMessage("PatientId is required");
+			RuleFor(p => p.DoctorID).NotEmpty().WithMessage("DoctorId is required");
+			RuleFor(p => p.ReasonforVisit).NotEmpty().WithMessage("ReasonforVisit is required");
+			RuleFor(P=>P.AppointmentDateTime).NotEmpty().WithMessage("AppointmentDateTime is required");
+			RuleFor(p => p.Status).NotEmpty().WithMessage("Status is required");
 		}
 	}
 }

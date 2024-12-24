@@ -3,9 +3,9 @@ using DoctorMicroservice.Entities;
 
 namespace DoctorMicroservice.Commands
 {
-	public class AddScheduleCommand :BaseCommand, IRequest<ScheduleDto>
+	public class UpsertScheduleCommand :BaseCommand, IRequest<ScheduleDto>
 	{
-		public string DoctorId { get; set; } = string.Empty;
+		public Guid DoctorId { get; set; } = Guid.Empty;
 		public DayOfWeek DayOfWeek { get; set; }
 		public TimeOnly StartTime { get; set; }
 		public TimeOnly EndTime { get; set; }
