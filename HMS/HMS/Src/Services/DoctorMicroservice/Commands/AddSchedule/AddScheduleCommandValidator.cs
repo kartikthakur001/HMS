@@ -7,6 +7,7 @@ namespace DoctorMicroservice.Commands
         public AddScheduleCommandValidator()
         {
             RuleFor(s => s).NotEmpty();
+            RuleFor(s => s.DoctorId).NotEmpty();
         }
 
     }

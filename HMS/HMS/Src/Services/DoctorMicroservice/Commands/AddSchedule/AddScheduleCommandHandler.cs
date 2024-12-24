@@ -2,38 +2,60 @@
 using MediatR;
 using DoctorMicroservice.Entities;
 using DoctorMicroservice.Repository;
-using DoctorMicroservice.Commands;
 
-namespace ScheduleMicroservice.Commands
+namespace DoctorMicroservice.Commands
 {
+	// Handler for the AddScheduleCommand
 	public class AddScheduleCommandHandler : IRequestHandler<AddScheduleCommand, ScheduleDto?>
 	{
 		private readonly IMapper _mapper;
 		private readonly IDoctorRepository _DoctorRepository;
-		public AddScheduleCommandHandler(IMapper mapper, IDoctorRepository ScheduleRepository)
+
+		// Constructor to initialize the handler with the doctor repository
+		public AddScheduleCommandHandler(IMapper mapper, IDoctorRepository DoctorRepository)
 		{
 			_mapper = mapper;
-			_DoctorRepository = ScheduleRepository;
+			_DoctorRepository = DoctorRepository;
 		}
 
+		// Method to handle the AddScheduleCommand
 		public async Task<ScheduleDto?> Handle(AddScheduleCommand request, CancellationToken cancellationToken)
 		{
-			var doctor = await _DoctorRepository.GetByDoctorIdAsync(Guid.Parse(request.DoctorID));
-			var schedule = doctor?.Schedules?.FirstOrDefault(x => x.StartTime == request.StartTime || x.EndTime == request.EndTime ||(x.StartTime == request.StartTime && x.EndTime == request.EndTime));
-			if (schedule==null)
+			request.SetScheduleId(Guid.NewGuid());
+			// Retrieve the doctor by ID
+			var doctor = await _DoctorRepository.GetByDoctorIdAsync(Guid.Parse(request.DoctorId));
+			if (doctor == null || doctor.Schedules == null)
 			{
-				var schedule1 = new Schedule(request.DayOfWeek, request.StartTime, request.EndTime, request.IsAvailable);
-				doctor.AddSchedule(schedule1);
-				await _DoctorRepository.UpdateEntitiesAsync(doctor);
-				return _mapper.Map<ScheduleDto>(schedule1);
+				return null;
+			}
 
-			}
-			else
+			// Check for overlapping schedules
+			var newStartTime = request.StartTime;
+			var newEndTime = request.EndTime;
+			var newDayOfWeek = request.DayOfWeek;
+			foreach (var existingSchedule in doctor.Schedules)
 			{
-				schedule.Update(request.DayOfWeek, request.StartTime, request.EndTime, request.IsAvailable);
-				await _DoctorRepository.UpdateEntitiesAsync(doctor);
-				return _mapper.Map<ScheduleDto>(schedule);
+				if (existingSchedule.DayOfWeek == newDayOfWeek &&
+                    ((newStartTime >= existingSchedule.StartTime && newStartTime < existingSchedule.EndTime) ||
+                    (newEndTime > existingSchedule.StartTime && newEndTime <= existingSchedule.EndTime) ||
+                    (newStartTime <= existingSchedule.StartTime && newEndTime >= existingSchedule.EndTime)))
+				{
+					// If there is an overlap, return null or throw an exception
+					throw new InvalidOperationException("The new schedule overlaps with an existing schedule.");
+				}
 			}
+
+			// Create the new schedule
+			var schedule = new Schedule(request.DayOfWeek, request.StartTime, request.EndTime, request.IsAvailable);
+
+			// Add the new schedule to the doctor's schedules
+			doctor.Schedules.Add(schedule);
+
+			// Save changes to the repository
+			await _DoctorRepository.UpdateEntitiesAsync(doctor);
+
+			// Return the added schedule
+			return _mapper.Map<ScheduleDto>(schedule);
 		}
 	}
 }
