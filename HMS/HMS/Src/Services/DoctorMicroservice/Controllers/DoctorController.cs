@@ -77,9 +77,17 @@ namespace DoctorMicroservice.Controllers
             return Ok("Deleted");
         }
 
-        [HttpPut("AddSchedules")]
-        public async Task<IActionResult> AddSchedules([FromBody] AddScheduleCommand command)
+        [HttpPut("AddSchedulesAsync")]
+        public async Task<IActionResult> AddSchedulesAsync([FromBody] UpsertScheduleCommand command)
         {
+            var result = await _mediator.Send(command);
+            return result == null ? NotFound() : Ok(result);
+        }
+
+        [HttpPut("UpdateSchedulesAsync")]
+        public async Task<IActionResult> UpdateSchedulesAsync(Guid id, UpsertScheduleCommand command)
+        {
+            command.SetScheduleId(id);
             var result = await _mediator.Send(command);
             return result == null ? NotFound() : Ok(result);
         }
