@@ -33,7 +33,7 @@ namespace PatientMicroservice.Commands
 						var prescription = new Prescription(request.DoctorId, request.MedicineDetails, request.DateIssued);
 						patient.AddPrescription(prescription);
 						await _PatientRepository.UpdateEntitiesAsync(patient);
-						return _mapper.Map<PrescriptionDto>(patient.Prescription) ?? throw new ArgumentNullException(nameof(request), "Prescriptions not added");
+						return _mapper.Map<PrescriptionDto>(patient.Prescription) ?? throw new ArgumentNullException(nameof(request), "Prescription not added");
 					}
 					else
 					{

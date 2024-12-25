@@ -16,9 +16,8 @@
         public string Password { get; set; }
 
         // Constructor to initialize the user with Id, Name, Email, and Password
-        public User(Guid Id, string Name, string Email, string Password)
+        public User(string Name, string Email, string Password)
         {
-            this.Id = Id;
             this.Name = Name;
             this.Email = Email;
             this.Password = Password;
