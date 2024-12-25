@@ -2,6 +2,7 @@
 using MediatR;
 using DoctorMicroservice.Entities;
 using DoctorMicroservice.Repository;
+using Common.Validations;
 
 namespace DoctorMicroservice.Commands
 {
@@ -75,7 +76,7 @@ namespace DoctorMicroservice.Commands
 					(newEndTime > existingSchedule.StartTime && newEndTime <= existingSchedule.EndTime) ||
 					(newStartTime <= existingSchedule.StartTime && newEndTime >= existingSchedule.EndTime)))
 				{
-					throw new InvalidOperationException("The new schedule overlaps with an existing schedule.");
+					throw ValidationCodes.ValidationException("OverlappingSchedule", ValidationCodes.OverlappingSchedule);
 				}
 			}
 		}

@@ -2,7 +2,7 @@
 {
 	public class PrescriptionDto
 	{
-		public string DoctorId { get; set; } = string.Empty;
+		public Guid DoctorId { get; set; } 
 		public IList<MedicineDetailDto>? MedicineDetails { get; set; }
 		public DateOnly DateIssued { get; set; }
 	}

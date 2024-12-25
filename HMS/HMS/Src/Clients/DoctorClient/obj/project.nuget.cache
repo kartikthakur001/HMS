@@ -1,9 +1,12 @@
 {
   "version": 2,
-  "dgSpecHash": "OyvFZt6eFntn/L0uLUmEHmkAPv7RHCrgBCzW5zxtjHvmBVXiTBQIOVJDtBAdPCfRpZapOtAAh3mFyj/kD2yTCg==",
+  "dgSpecHash": "8Tvo4dh4Lm+nC/XAcIsUEWIymIPTuxVOc2xpk3fQ0OqjptfdovptS/jtICp1sEp8Jvdv377kGH4N/VIiDylk2A==",
   "success": true,
   "projectFilePath": "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Clients\\DoctorClient\\DoctorClient.csproj",
   "expectedPackageFiles": [
+    "C:\\Users\\Ditspc10\\.nuget\\packages\\fluentvalidation\\11.11.0\\fluentvalidation.11.11.0.nupkg.sha512",
+    "C:\\Users\\Ditspc10\\.nuget\\packages\\fluentvalidation.aspnetcore\\11.3.0\\fluentvalidation.aspnetcore.11.3.0.nupkg.sha512",
+    "C:\\Users\\Ditspc10\\.nuget\\packages\\fluentvalidation.dependencyinjectionextensions\\11.5.1\\fluentvalidation.dependencyinjectionextensions.11.5.1.nupkg.sha512",
     "C:\\Users\\Ditspc10\\.nuget\\packages\\microsoft.aspnetcore.openapi\\8.0.11\\microsoft.aspnetcore.openapi.8.0.11.nupkg.sha512",
     "C:\\Users\\Ditspc10\\.nuget\\packages\\microsoft.extensions.apidescription.server\\6.0.5\\microsoft.extensions.apidescription.server.6.0.5.nupkg.sha512",
     "C:\\Users\\Ditspc10\\.nuget\\packages\\microsoft.extensions.caching.abstractions\\9.0.0\\microsoft.extensions.caching.abstractions.9.0.0.nupkg.sha512",

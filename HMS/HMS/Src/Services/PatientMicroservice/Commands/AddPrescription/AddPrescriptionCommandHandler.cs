@@ -3,6 +3,7 @@ using PatientMicroservice.Entities;
 using PatientMicroservice.Repository;
 using DoctorClient;
 using AutoMapper;
+using Common.Validations;
 
 namespace PatientMicroservice.Commands
 {
@@ -23,14 +24,17 @@ namespace PatientMicroservice.Commands
 		{
 			try
 			{
-				var patient = await _PatientRepository.GetByPatientIdAsync(Guid.Parse(request.PatientID));
-				var doctor = await _doctorClient.GetDoctorByIdAsync(Guid.Parse(request.DoctorId), cancellationToken);
-
-				if (patient != null && doctor != null)
+				var doctor = await _doctorClient.GetDoctorByIdAsync(request.DoctorId, cancellationToken);
+				if (doctor is null)
+				{
+					throw ValidationCodes.ValidationException("Doctor", ValidationCodes.Doctor);
+				}
+				var patient = await _PatientRepository.GetByPatientIdAsync(request.PatientID);
+				if (patient != null)
 				{
 					if (patient.Prescription is null)
 					{
-						var prescription = new Prescription(request.DoctorId, request.MedicineDetails, request.DateIssued);
+						var prescription = new Prescription(doctor.DoctorID, request.MedicineDetails, request.DateIssued);
 						patient.AddPrescription(prescription);
 						await _PatientRepository.UpdateEntitiesAsync(patient);
 						return _mapper.Map<PrescriptionDto>(patient.Prescription) ?? throw new ArgumentNullException(nameof(request), "Prescription not added");
@@ -45,12 +49,12 @@ namespace PatientMicroservice.Commands
 
 				else
 				{
-					throw new ArgumentNullException(nameof(request), "Prescriptions not added");
+					throw ValidationCodes.ValidationException("Patient", ValidationCodes.Patient);
 				}
 			}
 			catch (Exception ex)
 			{
-				throw new ArgumentException(ex.Message);
+				throw new InvalidOperationException("An error occurred while handling the AddPrescriptionCommand", ex);
 			}
 		}
 	}

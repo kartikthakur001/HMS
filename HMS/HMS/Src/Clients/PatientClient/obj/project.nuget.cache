@@ -1,9 +1,12 @@
 {
   "version": 2,
-  "dgSpecHash": "wC37wdReW4wSSlXJ92zSGs1hTiz+h0pLUyNkrEwNRmcCxja6Ygfhs1OVSh2OX8hv7GRMXWpF66sgbStd35Z7+g==",
+  "dgSpecHash": "8RM+TE436YOACcxbCkNIq3e6kH302aoiEOEBoyUuKCJUIptCjjSgySBScbAnD+YP4o8URPOw9Z7qi0xQBzISTg==",
   "success": true,
   "projectFilePath": "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Clients\\PatientClient\\PatientClient.csproj",
   "expectedPackageFiles": [
+    "C:\\Users\\Ditspc10\\.nuget\\packages\\fluentvalidation\\11.11.0\\fluentvalidation.11.11.0.nupkg.sha512",
+    "C:\\Users\\Ditspc10\\.nuget\\packages\\fluentvalidation.aspnetcore\\11.3.0\\fluentvalidation.aspnetcore.11.3.0.nupkg.sha512",
+    "C:\\Users\\Ditspc10\\.nuget\\packages\\fluentvalidation.dependencyinjectionextensions\\11.5.1\\fluentvalidation.dependencyinjectionextensions.11.5.1.nupkg.sha512",
     "C:\\Users\\Ditspc10\\.nuget\\packages\\mediatr\\12.4.1\\mediatr.12.4.1.nupkg.sha512",
     "C:\\Users\\Ditspc10\\.nuget\\packages\\mediatr.contracts\\2.0.1\\mediatr.contracts.2.0.1.nupkg.sha512",
     "C:\\Users\\Ditspc10\\.nuget\\packages\\microsoft.aspnetcore.openapi\\8.0.11\\microsoft.aspnetcore.openapi.8.0.11.nupkg.sha512",

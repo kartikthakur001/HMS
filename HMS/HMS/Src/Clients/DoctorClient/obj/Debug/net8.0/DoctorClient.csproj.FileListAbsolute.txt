@@ -142,3 +142,6 @@ A:\HMS\HMS\HMS\Src\Clients\DoctorClient\obj\Debug\net8.0\refint\DoctorClient.dll
 A:\HMS\HMS\HMS\Src\Clients\DoctorClient\obj\Debug\net8.0\DoctorClient.pdb
 A:\HMS\HMS\HMS\Src\Clients\DoctorClient\obj\Debug\net8.0\DoctorClient.genruntimeconfig.cache
 A:\HMS\HMS\HMS\Src\Clients\DoctorClient\obj\Debug\net8.0\ref\DoctorClient.dll
+C:\Kartik\HMS\HMS\HMS\Src\Clients\DoctorClient\bin\Debug\net8.0\FluentValidation.dll
+C:\Kartik\HMS\HMS\HMS\Src\Clients\DoctorClient\bin\Debug\net8.0\FluentValidation.AspNetCore.dll
+C:\Kartik\HMS\HMS\HMS\Src\Clients\DoctorClient\bin\Debug\net8.0\FluentValidation.DependencyInjectionExtensions.dll
