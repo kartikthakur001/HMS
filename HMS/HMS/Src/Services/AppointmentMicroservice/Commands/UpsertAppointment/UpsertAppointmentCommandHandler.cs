@@ -4,6 +4,7 @@ using AppointmentMicroservice.Entities;
 using AppointmentMicroservice.Repository;
 using PatientClient;
 using DoctorClient;
+using Common.Validations;
 
 namespace AppointmentMicroservice.Commands
 {
@@ -24,46 +25,53 @@ namespace AppointmentMicroservice.Commands
 		{
 			try
 			{
-				var p = _patientServiceClient.GetPatientDataByIdAsync(request.PatientID, cancellationToken);
 				var d = _doctorServiceClient.GetDoctorByIdAsync(request.DoctorID, cancellationToken);
 
-				if (d.Result != null && p.Result != null)
+				if (d.Result is null)
 				{
-					DateOnly date = DateOnly.FromDateTime(request.AppointmentDateTime);
-					TimeOnly time = TimeOnly.FromDateTime(request.AppointmentDateTime);
-					
-					var schedule = d.Result.Schedules.FirstOrDefault(s => s.Date == date && s.StartTime <=time && s.EndTime >= time);
-
-					if (schedule is null || !schedule.IsAvailable)
-					{
-						throw new KeyNotFoundException("Doctor is not available at this time");
-					}
-					var existingAppointment = await _AppointmentRepository.GetByAppointmentIdAsync(request.AppointmentID);
-
-					if (existingAppointment is not null)
-					{
-						existingAppointment.Update(request.PatientID, p.Result.Name, request.DoctorID, d.Result.Name, request.ReasonforVisit, request.AppointmentDateTime, request.Status);
-
-						await _AppointmentRepository.UpdateEntitiesAsync(existingAppointment);
-
-						return existingAppointment.AppointmentID;
-					}
-
-					else if (request.AppointmentID == Guid.Empty)
-					{
-						var Appointments = new Appointment(request.PatientID, p.Result.Name, request.DoctorID, d.Result.Name, request.ReasonforVisit, request.AppointmentDateTime, request.Status);
-
-						await _AppointmentRepository.AddEntitiesAsync(Appointments);
-
-						return Appointments.AppointmentID;
-					}
-
-					else
-					{
-						throw new KeyNotFoundException("Appointment's Record does not exist");
-					}
+					throw ValidationCodes.ValidationException("Doctor", ValidationCodes.Doctor);
 				}
-				throw new KeyNotFoundException("Doctor or Patient's Record does not exist");
+
+				var p = _patientServiceClient.GetPatientDataByIdAsync(request.PatientID, cancellationToken);
+
+				if (p.Result is null)
+				{
+					throw ValidationCodes.ValidationException("Patient", ValidationCodes.Patient);
+				}
+
+				DateOnly date = DateOnly.FromDateTime(request.AppointmentDateTime);
+				TimeOnly time = TimeOnly.FromDateTime(request.AppointmentDateTime);
+
+				var schedule = d.Result.Schedules.FirstOrDefault(s => s.Date == date && s.StartTime <= time && s.EndTime >= time);
+
+				if (schedule is null || !schedule.IsAvailable)
+				{
+					throw ValidationCodes.ValidationException("Schedule", ValidationCodes.Schedule);
+				}
+				var existingAppointment = await _AppointmentRepository.GetByAppointmentIdAsync(request.AppointmentID);
+
+				if (existingAppointment is not null)
+				{
+					existingAppointment.Update(request.PatientID, p.Result.Name, request.DoctorID, d.Result.Name, request.ReasonforVisit, request.AppointmentDateTime, request.StatusType);
+
+					await _AppointmentRepository.UpdateEntitiesAsync(existingAppointment);
+
+					return existingAppointment.AppointmentID;
+				}
+
+				else if (request.AppointmentID == Guid.Empty)
+				{
+					var Appointments = new Appointment(request.PatientID, p.Result.Name, request.DoctorID, d.Result.Name, request.ReasonforVisit, request.AppointmentDateTime, request.StatusType);
+
+					await _AppointmentRepository.AddEntitiesAsync(Appointments);
+
+					return Appointments.AppointmentID;
+				}
+
+				else
+				{
+					throw ValidationCodes.ValidationException("Appointment", ValidationCodes.Appointment);
+				}
 			}
 			catch (Exception ex)
 			{

@@ -1,6 +1,5 @@
 using DoctorMicroservice.Commands;
 using DoctorMicroservice.Controllers;
-using DoctorMicroservice.Entities;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using Moq;
@@ -24,7 +23,7 @@ namespace DoctorMicroserviceTests.Controller
             var command = new UpsertDoctorCommand
             {
                 Name = "TestDoctor",
-                Specialization = Common.Enums.Specialization.Neurology,
+                Specialization = "Neurology",
                 LicenseNumber = "123456",
                 ContactInfo = "7856932545",
                 HospitalAffiliation = "Test Hospital"
@@ -49,7 +48,7 @@ namespace DoctorMicroserviceTests.Controller
             var command = new UpsertDoctorCommand
             {
                 Name = "TestDoctor",
-                Specialization = Common.Enums.Specialization.Neurology,
+                Specialization="Neurology",
                 LicenseNumber = "123456",
                 ContactInfo = "7856932545",
                 HospitalAffiliation = "Test Hospital"

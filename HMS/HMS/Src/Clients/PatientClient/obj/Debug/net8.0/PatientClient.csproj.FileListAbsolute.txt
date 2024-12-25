@@ -148,3 +148,6 @@ A:\HMS\HMS\HMS\Src\Clients\PatientClient\obj\Debug\net8.0\refint\PatientClient.d
 A:\HMS\HMS\HMS\Src\Clients\PatientClient\obj\Debug\net8.0\PatientClient.pdb
 A:\HMS\HMS\HMS\Src\Clients\PatientClient\obj\Debug\net8.0\PatientClient.genruntimeconfig.cache
 A:\HMS\HMS\HMS\Src\Clients\PatientClient\obj\Debug\net8.0\ref\PatientClient.dll
+C:\Kartik\HMS\HMS\HMS\Src\Clients\PatientClient\bin\Debug\net8.0\FluentValidation.dll
+C:\Kartik\HMS\HMS\HMS\Src\Clients\PatientClient\bin\Debug\net8.0\FluentValidation.AspNetCore.dll
+C:\Kartik\HMS\HMS\HMS\Src\Clients\PatientClient\bin\Debug\net8.0\FluentValidation.DependencyInjectionExtensions.dll

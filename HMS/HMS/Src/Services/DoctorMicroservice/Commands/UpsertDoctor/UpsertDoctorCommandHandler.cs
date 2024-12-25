@@ -7,12 +7,10 @@ namespace DoctorMicroservice.Commands
 {
 	public class UpsertDoctorCommandHandler : IRequestHandler<UpsertDoctorCommand, Guid>
 	{
-		private readonly IMapper _mapper;
 		private readonly IDoctorRepository _doctorRepository;
 
-		public UpsertDoctorCommandHandler(IMapper mapper, IDoctorRepository doctorRepository)
+		public UpsertDoctorCommandHandler(IDoctorRepository doctorRepository)
 		{
-			_mapper = mapper;
 			_doctorRepository = doctorRepository;
 		}
 
@@ -22,7 +20,7 @@ namespace DoctorMicroservice.Commands
 
 			if (existingDoctor is not null)
 			{
-				existingDoctor.Update(request.Name, request.Specialization, request.LicenseNumber, request.ContactInfo, request.HospitalAffiliation);
+				existingDoctor.Update(request.Name, request.SpecializationType, request.LicenseNumber, request.ContactInfo, request.HospitalAffiliation);
 
 				await _doctorRepository.UpdateEntitiesAsync(existingDoctor);
 
@@ -31,7 +29,7 @@ namespace DoctorMicroservice.Commands
 
 			else if (request.DoctorID == Guid.Empty)
 			{
-				var doctor = new Doctor(request.Name, request.Specialization, request.LicenseNumber, request.ContactInfo, request.HospitalAffiliation);
+				var doctor = new Doctor(request.Name, request.SpecializationType, request.LicenseNumber, request.ContactInfo, request.HospitalAffiliation);
 
 				await _doctorRepository.AddEntitiesAsync(doctor);
 

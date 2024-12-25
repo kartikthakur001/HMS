@@ -27,7 +27,7 @@ namespace AppointmentMicroservice.Controllers
 		public async Task<IActionResult> FixAppointmentAsync([FromBody] UpsertAppointmentCommand command)
 		{
 			var result = await _mediator.Send(command);
-			return result == null ? NotFound() : Ok(result);
+			return Ok(result);
 		}
 		
 		/// <summary>

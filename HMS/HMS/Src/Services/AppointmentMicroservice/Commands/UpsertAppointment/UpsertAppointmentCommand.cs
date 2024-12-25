@@ -1,6 +1,6 @@
 ﻿using MediatR;
-using AppointmentMicroservice.Entities;
 using Common.Enums;
+using System.Text.Json.Serialization;
 
 namespace AppointmentMicroservice.Commands
 {
@@ -29,7 +29,17 @@ namespace AppointmentMicroservice.Commands
 		/// <summary>
 		/// the status of the appointment.
 		/// </summary>
-		public Status Status { get; set; }
+		public string Status { get; set; } = string.Empty;
+
+
+		[JsonIgnore]
+		public Status StatusType
+		{
+			get
+			{
+				return Enum.TryParse<Status>(Status, true, out var value) ? value : default;
+			}
+		}
 	}
 
 }

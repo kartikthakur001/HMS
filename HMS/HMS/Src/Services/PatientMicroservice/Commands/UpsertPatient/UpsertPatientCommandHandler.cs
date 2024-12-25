@@ -20,7 +20,7 @@ namespace PatientMicroservice.Commands
 
 			if (existingPatient is not null)
 			{
-				existingPatient.Update(request.Name, request.DateOfBirth, request.Gender, request.ContactNumber, request.Email, request.Address, request.EmergencyContact, request.MedicalHistory, request.Allergies, request.BloodType);
+				existingPatient.Update(request.Name, request.DateOfBirth, request.GenderType, request.ContactNumber, request.Email, request.Address, request.EmergencyContact, request.MedicalHistory, request.Allergies, request.BloodGroupType);
 
 				await _patientRepository.UpdateEntitiesAsync(existingPatient);
 
@@ -29,7 +29,7 @@ namespace PatientMicroservice.Commands
 
 			else if(request.PatientID == Guid.Empty)
 			{
-				var patient = new Patient(request.Name, request.DateOfBirth, request.Gender, request.ContactNumber, request.Email, request.Address, request.EmergencyContact, request.MedicalHistory, request.Allergies, request.BloodType);
+				var patient = new Patient(request.Name, request.DateOfBirth, request.GenderType, request.ContactNumber, request.Email, request.Address, request.EmergencyContact, request.MedicalHistory, request.Allergies, request.BloodGroupType);
 
 				await _patientRepository.AddEntitiesAsync(patient);
 

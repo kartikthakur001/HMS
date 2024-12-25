@@ -1,10 +1,9 @@
-using Common.Enums;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using Moq;
 using PatientMicroservice.Commands;
 using PatientMicroservice.Controllers;
-using PatientMicroservice.Entities;
+
 
 namespace PatientMicroserviceTests.Controller
 {
@@ -27,14 +26,14 @@ namespace PatientMicroserviceTests.Controller
             {
                 Name = "TestPatient",
                 DateOfBirth = DateOnly.MinValue,
-                Gender = Gender.male,
+                Gender = "male",
                 ContactNumber = "7856932545",
                 Email = "test@test.com",
                 Address = "Mohali",
                 EmergencyContact = "7896325415",
                 MedicalHistory = "",
                 Allergies = "",
-                BloodType = BloodType.A_Positive
+                BloodType = "A_Positive"
             };
           
           var PatientID = Guid.NewGuid();
@@ -58,14 +57,14 @@ namespace PatientMicroserviceTests.Controller
             {
                 Name = "TestPatient",
                 DateOfBirth = DateOnly.MinValue,
-                Gender = Gender.male,
+                Gender = "male",
                 ContactNumber = "7856932545",
                 Email = "test@test.com",
                 Address = "Mohali",
                 EmergencyContact = "7896325415",
                 MedicalHistory = "",
                 Allergies = "",
-                BloodType = BloodType.A_Positive
+                BloodType = "A_Positive"
             };
           var PatientID = Guid.NewGuid();
 

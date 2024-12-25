@@ -1,3 +1,5 @@
+using System.Runtime.CompilerServices;
+using Common.Enums;
 using FluentValidation;
 
 namespace PatientMicroservice.Commands
@@ -10,6 +12,10 @@ namespace PatientMicroservice.Commands
             RuleFor(x => x.PatientID).NotEmpty().WithMessage("Enter PatientID");
             RuleFor(x => x.DateIssued).NotEmpty();
             RuleFor(x => x.MedicineDetails).NotEmpty().WithMessage("Enter Medicine");
+            RuleForEach(x => x.MedicineDetails).ChildRules(medicine =>
+            {
+                medicine.RuleFor(m => m.DosageInstructions.ToString()).NotEmpty().IsEnumName(typeof(DosageInstruction), false);
+            });
         }
 
     }

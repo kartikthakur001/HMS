@@ -1,4 +1,5 @@
-﻿using FluentValidation;
+﻿using Common.Enums;
+using FluentValidation;
 
 
 namespace AppointmentMicroservice.Commands
@@ -11,7 +12,7 @@ namespace AppointmentMicroservice.Commands
 			RuleFor(p => p.DoctorID).NotEmpty().WithMessage("DoctorId is required");
 			RuleFor(p => p.ReasonforVisit).NotEmpty().WithMessage("ReasonforVisit is required");
 			RuleFor(P=>P.AppointmentDateTime).NotEmpty().WithMessage("AppointmentDateTime is required");
-			RuleFor(p => p.Status).NotEmpty().WithMessage("Status is required");
+			RuleFor(p => p.Status).NotEmpty().NotEmpty().IsEnumName(typeof(Status), false);
 		}
 	}
 }

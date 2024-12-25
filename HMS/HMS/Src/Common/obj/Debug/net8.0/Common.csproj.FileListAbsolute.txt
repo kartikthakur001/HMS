@@ -127,3 +127,6 @@ A:\HMS\HMS\HMS\Src\Common\obj\Debug\net8.0\refint\Common.dll
 A:\HMS\HMS\HMS\Src\Common\obj\Debug\net8.0\Common.pdb
 A:\HMS\HMS\HMS\Src\Common\obj\Debug\net8.0\Common.genruntimeconfig.cache
 A:\HMS\HMS\HMS\Src\Common\obj\Debug\net8.0\ref\Common.dll
+C:\Kartik\HMS\HMS\HMS\Src\Common\bin\Debug\net8.0\FluentValidation.dll
+C:\Kartik\HMS\HMS\HMS\Src\Common\bin\Debug\net8.0\FluentValidation.AspNetCore.dll
+C:\Kartik\HMS\HMS\HMS\Src\Common\bin\Debug\net8.0\FluentValidation.DependencyInjectionExtensions.dll
