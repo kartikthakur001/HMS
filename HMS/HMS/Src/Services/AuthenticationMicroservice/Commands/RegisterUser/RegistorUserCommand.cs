@@ -5,12 +5,8 @@ using MediatR;
 namespace AuthenticationMicroservice.Commands
 {
     // Command to register a new user
-    public class RegistorUserCommand : IRequest<User>
+    public class RegistorUserCommand : IRequest<int>
     {
-        // Unique identifier for the user, ignored during JSON serialization
-        [JsonIgnore]
-        public Guid Id { get; set; }
-
         // Name of the user
         public string Name { get; set; } = string.Empty;
 
