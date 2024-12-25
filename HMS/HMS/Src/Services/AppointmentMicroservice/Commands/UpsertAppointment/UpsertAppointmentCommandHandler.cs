@@ -31,6 +31,13 @@ namespace AppointmentMicroservice.Commands
 
 				if (d.Result != null && p.Result != null)
 				{
+					DateOnly date = DateOnly.FromDateTime(request.AppointmentDateTime);
+					TimeOnly time = TimeOnly.FromDateTime(request.AppointmentDateTime);
+					var schedule = d.Result.Schedules.FirstOrDefault(s => s.Date == date && s.StartTime <=time && s.EndTime >= time);
+					if (schedule is null ||schedule.IsAvailable == false)
+					{
+						throw new KeyNotFoundException("Doctor is not available at this time");
+					}
 					var existingAppointment = await _AppointmentRepository.GetByAppointmentIdAsync(request.AppointmentID);
 
 					if (existingAppointment is not null)

@@ -5,7 +5,6 @@ using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using Moq;
 
-
 namespace DoctorMicroserviceTests.Controller
 {
     public class DoctorControllerTests
