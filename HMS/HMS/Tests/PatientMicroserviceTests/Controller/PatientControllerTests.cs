@@ -36,28 +36,17 @@ namespace PatientMicroserviceTests.Controller
                 Allergies = "",
                 BloodType = BloodType.A_Positive
             };
-            var expectedResponse = new PatientDto
-            {
-                Name = "TestPatient",
-                DateOfBirth = DateOnly.MinValue,
-                Gender = "male",
-                ContactNumber = "7856932545",
-                Email = "test@test.com",
-                Address = "Mohali",
-                EmergencyContact = "7896325415",
-                MedicalHistory = "",
-                Allergies = "",
-                BloodType = "A_Positive"
-            };
+          
+          var PatientID = Guid.NewGuid();
 
-            _mediatorMock.Setup(m => m.Send(command, default)).ReturnsAsync(expectedResponse);
+            _mediatorMock.Setup(m => m.Send(command, default)).ReturnsAsync(PatientID);
 
             // Act
             var result = await _controller.RegisterPatientAsync(command);
 
             // Assert
             var okResult = Assert.IsType<OkObjectResult>(result);
-            Assert.Equal(expectedResponse, okResult.Value);
+            Assert.Equal(PatientID, okResult.Value);
         }
 
         [Fact]
@@ -78,29 +67,16 @@ namespace PatientMicroserviceTests.Controller
                 Allergies = "",
                 BloodType = BloodType.A_Positive
             };
-            var expectedResponse = new PatientDto
-            {
-                PatientId = patientId,
-                Name = "TestPatient",
-                DateOfBirth = DateOnly.MinValue,
-                Gender = "male",
-                ContactNumber = "7856932545",
-                Email = "test@test.com",
-                Address = "Mohali",
-                EmergencyContact = "7896325415",
-                MedicalHistory = "",
-                Allergies = "",
-                BloodType = "A_Positive"
-            };
+          var PatientID = Guid.NewGuid();
 
-            _mediatorMock.Setup(m => m.Send(It.IsAny<UpsertPatientCommand>(), default)).ReturnsAsync(expectedResponse);
+            _mediatorMock.Setup(m => m.Send(It.IsAny<UpsertPatientCommand>(), default)).ReturnsAsync(PatientID);
 
             // Act
             var result = await _controller.UpdatePatientRegistrationAsync(patientId, command);
 
             // Assert
             var okResult = Assert.IsType<OkObjectResult>(result);
-            Assert.Equal(expectedResponse, okResult.Value);
+            Assert.Equal(PatientID, okResult.Value);
             _mediatorMock.Verify(m => m.Send(It.Is<UpsertPatientCommand>(c => c.PatientID == patientId), default), Times.Once);
         }
     }

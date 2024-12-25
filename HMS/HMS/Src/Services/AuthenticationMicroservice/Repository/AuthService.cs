@@ -24,14 +24,14 @@ namespace AuthenticationMicroservice.Repository
 		}
 
 		// Method to register a new user
-		public async Task<User> RegistorUser(User user)
+		public async Task<Guid> RegistorUser(User user)
 		{
 			// Add the user to the database context
 			var addedUser = _context.Users.Add(user);
 			// Save changes to the database
 			await _context.SaveChangesAsync();
 			// Return the added user entity
-			return addedUser.Entity;
+			return addedUser.Entity.Id;	
 		}
 
 		// Method to get a user by ID

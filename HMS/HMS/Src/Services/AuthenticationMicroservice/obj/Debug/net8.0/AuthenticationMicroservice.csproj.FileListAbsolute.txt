@@ -445,6 +445,3 @@ A:\HMS\HMS\HMS\Src\Services\AuthenticationMicroservice\obj\Debug\net8.0\refint\A
 A:\HMS\HMS\HMS\Src\Services\AuthenticationMicroservice\obj\Debug\net8.0\AuthenticationMicroservice.pdb
 A:\HMS\HMS\HMS\Src\Services\AuthenticationMicroservice\obj\Debug\net8.0\AuthenticationMicroservice.genruntimeconfig.cache
 A:\HMS\HMS\HMS\Src\Services\AuthenticationMicroservice\obj\Debug\net8.0\ref\AuthenticationMicroservice.dll
-C:\kartik\HMS\HMS\HMS\Src\Services\AuthenticationMicroservice\bin\Debug\net8.0\AuthenticationMicroservice.staticwebassets.endpoints.json
-C:\kartik\HMS\HMS\HMS\Src\Services\AuthenticationMicroservice\obj\Debug\net8.0\staticwebassets.build.endpoints.json
-C:\kartik\HMS\HMS\HMS\Src\Services\AuthenticationMicroservice\obj\Debug\net8.0\staticwebassets\msbuild.AuthenticationMicroservice.Microsoft.AspNetCore.StaticWebAssetEndpoints.props

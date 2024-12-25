@@ -1,13 +1,13 @@
 {
   "Version": 1,
-  "Hash": "AAtxA5eM13m6xWonZjvmd1yNOMVBTX0bW9nwF6B3qlI=",
+  "Hash": "/TAQsGhIqxEKltR81m77BcNrzfAsIvN8wi9LcI97JsM=",
   "Source": "DoctorClient",
   "BasePath": "_content/DoctorClient",
   "Mode": "Default",
   "ManifestType": "Build",
   "ReferencedProjectsConfiguration": [
     {
-      "Identity": "C:\\kartik\\HMS\\HMS\\HMS\\Src\\Common\\Common.csproj",
+      "Identity": "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Common\\Common.csproj",
       "Version": 2,
       "Source": "Common",
       "GetPublishAssetsTargets": "ComputeReferencedStaticWebAssetsPublishManifest;GetCurrentProjectPublishStaticWebAssetItems",
@@ -19,6 +19,5 @@
     }
   ],
   "DiscoveryPatterns": [],
-  "Assets": [],
-  "Endpoints": []
+  "Assets": []
 }

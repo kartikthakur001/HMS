@@ -499,9 +499,3 @@ A:\HMS\HMS\HMS\Src\Services\AppointmentMicroservice\obj\Debug\net8.0\refint\Appo
 A:\HMS\HMS\HMS\Src\Services\AppointmentMicroservice\obj\Debug\net8.0\AppointmentMicroservice.pdb
 A:\HMS\HMS\HMS\Src\Services\AppointmentMicroservice\obj\Debug\net8.0\AppointmentMicroservice.genruntimeconfig.cache
 A:\HMS\HMS\HMS\Src\Services\AppointmentMicroservice\obj\Debug\net8.0\ref\AppointmentMicroservice.dll
-C:\kartik\HMS\HMS\HMS\Src\Services\AppointmentMicroservice\bin\Debug\net8.0\Common.staticwebassets.endpoints.json
-C:\kartik\HMS\HMS\HMS\Src\Services\AppointmentMicroservice\bin\Debug\net8.0\PatientClient.staticwebassets.endpoints.json
-C:\kartik\HMS\HMS\HMS\Src\Services\AppointmentMicroservice\bin\Debug\net8.0\DoctorClient.staticwebassets.endpoints.json
-C:\kartik\HMS\HMS\HMS\Src\Services\AppointmentMicroservice\bin\Debug\net8.0\AppointmentMicroservice.staticwebassets.endpoints.json
-C:\kartik\HMS\HMS\HMS\Src\Services\AppointmentMicroservice\obj\Debug\net8.0\staticwebassets.build.endpoints.json
-C:\kartik\HMS\HMS\HMS\Src\Services\AppointmentMicroservice\obj\Debug\net8.0\staticwebassets\msbuild.AppointmentMicroservice.Microsoft.AspNetCore.StaticWebAssetEndpoints.props

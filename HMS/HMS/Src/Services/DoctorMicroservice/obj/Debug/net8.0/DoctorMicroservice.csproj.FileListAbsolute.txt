@@ -488,8 +488,3 @@ A:\HMS\HMS\HMS\Src\Services\DoctorMicroservice\obj\Debug\net8.0\refint\DoctorMic
 A:\HMS\HMS\HMS\Src\Services\DoctorMicroservice\obj\Debug\net8.0\DoctorMicroservice.pdb
 A:\HMS\HMS\HMS\Src\Services\DoctorMicroservice\obj\Debug\net8.0\DoctorMicroservice.genruntimeconfig.cache
 A:\HMS\HMS\HMS\Src\Services\DoctorMicroservice\obj\Debug\net8.0\ref\DoctorMicroservice.dll
-C:\kartik\HMS\HMS\HMS\Src\Services\DoctorMicroservice\bin\Debug\net8.0\Common.staticwebassets.endpoints.json
-C:\kartik\HMS\HMS\HMS\Src\Services\DoctorMicroservice\bin\Debug\net8.0\DoctorClient.staticwebassets.endpoints.json
-C:\kartik\HMS\HMS\HMS\Src\Services\DoctorMicroservice\bin\Debug\net8.0\DoctorMicroservice.staticwebassets.endpoints.json
-C:\kartik\HMS\HMS\HMS\Src\Services\DoctorMicroservice\obj\Debug\net8.0\staticwebassets.build.endpoints.json
-C:\kartik\HMS\HMS\HMS\Src\Services\DoctorMicroservice\obj\Debug\net8.0\staticwebassets\msbuild.DoctorMicroservice.Microsoft.AspNetCore.StaticWebAssetEndpoints.props

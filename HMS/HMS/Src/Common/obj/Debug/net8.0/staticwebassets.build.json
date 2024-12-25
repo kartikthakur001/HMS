@@ -1,12 +1,11 @@
 {
   "Version": 1,
-  "Hash": "833bN0k5a9KjpT2Mv+ielHYZgWZX5fYREQxqr+Ypuc8=",
+  "Hash": "S4es32qsOW/FTMKkdmIaH8BRbDG4m3QMO31lKc6xT14=",
   "Source": "Common",
   "BasePath": "_content/Common",
   "Mode": "Default",
   "ManifestType": "Build",
   "ReferencedProjectsConfiguration": [],
   "DiscoveryPatterns": [],
-  "Assets": [],
-  "Endpoints": []
+  "Assets": []
 }

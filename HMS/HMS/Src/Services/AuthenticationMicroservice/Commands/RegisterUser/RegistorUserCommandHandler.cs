@@ -5,7 +5,7 @@ using AuthenticationMicroservice.Repository;
 namespace AuthenticationMicroservice.Commands
 {
     // Handler for the RegistorUserCommand
-    public class RegistorUserCommandHandler : IRequestHandler<RegistorUserCommand, int>
+    public class RegistorUserCommandHandler : IRequestHandler<RegistorUserCommand, Guid>
     {
         // Instance of the authentication service
         private readonly IAuth _Auth;
@@ -17,7 +17,7 @@ namespace AuthenticationMicroservice.Commands
         }
 
         // Method to handle the RegistorUserCommand
-        public Task<int> Handle(RegistorUserCommand request, CancellationToken cancellationToken)
+        public Task<Guid> Handle(RegistorUserCommand request, CancellationToken cancellationToken)
         {
             // Create a new User entity from the command request
             var user = new User(request.Name, request.Email, request.Password);
@@ -26,7 +26,7 @@ namespace AuthenticationMicroservice.Commands
             var addedUser = _Auth.RegistorUser(user);
 
             // Return the registered user
-            return Task.FromResult(addedUser.Id);
+            return addedUser;
         }
     }
 }

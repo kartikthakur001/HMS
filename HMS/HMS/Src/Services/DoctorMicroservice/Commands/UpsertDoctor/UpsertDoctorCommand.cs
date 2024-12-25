@@ -4,7 +4,7 @@ using Common.Enums;
 
 namespace DoctorMicroservice.Commands
 {
-    public class UpsertDoctorCommand : BaseCommand, IRequest<DoctorDto>
+    public class UpsertDoctorCommand : BaseCommand, IRequest<Guid>
     {
         public string Name { get; init; } = string.Empty;
         public Specialization Specialization { get; init; }

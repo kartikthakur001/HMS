@@ -4,7 +4,7 @@ using Common.Enums;
 
 namespace AppointmentMicroservice.Commands
 {
-	public class UpsertAppointmentCommand : BaseCommand, IRequest<AppointmentDto>
+	public class UpsertAppointmentCommand : BaseCommand, IRequest<Guid>
 	{
 		/// <summary>
 		/// ID of the appointment.

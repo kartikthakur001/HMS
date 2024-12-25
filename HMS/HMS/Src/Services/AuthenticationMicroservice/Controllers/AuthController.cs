@@ -29,11 +29,11 @@ namespace AuthenticationMicroservice.Controllers
 
 		// Endpoint to register a new user asynchronously
 		[HttpPost("RegistorUserAsync")]
-		public async Task<User> RegistorUserAsync([FromBody] RegistorUserCommand user)
+		public async Task<Guid> RegistorUserAsync([FromBody] RegistorUserCommand user)
 		{
-			// Send the RegistorUserCommand to the mediator and return the added user
-			var addeduser = await _mediator.Send(user);
-			return addeduser;
+			// Send the RegistorUserCommand to the mediator and return the added userId
+			var addeduserId = await _mediator.Send(user);
+			return addeduserId;
 		}
 
 		// Endpoint to remove a user asynchronously

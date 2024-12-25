@@ -376,7 +376,3 @@ A:\HMS\HMS\HMS\Tests\PatientMicroserviceTests\obj\Debug\net8.0\refint\PatientMic
 A:\HMS\HMS\HMS\Tests\PatientMicroserviceTests\obj\Debug\net8.0\PatientMicroserviceTests.pdb
 A:\HMS\HMS\HMS\Tests\PatientMicroserviceTests\obj\Debug\net8.0\PatientMicroserviceTests.genruntimeconfig.cache
 A:\HMS\HMS\HMS\Tests\PatientMicroserviceTests\obj\Debug\net8.0\ref\PatientMicroserviceTests.dll
-C:\kartik\HMS\HMS\HMS\Tests\PatientMicroserviceTests\bin\Debug\net8.0\Common.staticwebassets.endpoints.json
-C:\kartik\HMS\HMS\HMS\Tests\PatientMicroserviceTests\bin\Debug\net8.0\PatientClient.staticwebassets.endpoints.json
-C:\kartik\HMS\HMS\HMS\Tests\PatientMicroserviceTests\bin\Debug\net8.0\DoctorClient.staticwebassets.endpoints.json
-C:\kartik\HMS\HMS\HMS\Tests\PatientMicroserviceTests\bin\Debug\net8.0\PatientMicroservice.staticwebassets.endpoints.json
