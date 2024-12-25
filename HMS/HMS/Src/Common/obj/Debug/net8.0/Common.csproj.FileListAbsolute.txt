@@ -127,6 +127,3 @@ A:\HMS\HMS\HMS\Src\Common\obj\Debug\net8.0\refint\Common.dll
 A:\HMS\HMS\HMS\Src\Common\obj\Debug\net8.0\Common.pdb
 A:\HMS\HMS\HMS\Src\Common\obj\Debug\net8.0\Common.genruntimeconfig.cache
 A:\HMS\HMS\HMS\Src\Common\obj\Debug\net8.0\ref\Common.dll
-C:\kartik\HMS\HMS\HMS\Src\Common\bin\Debug\net8.0\Common.staticwebassets.endpoints.json
-C:\kartik\HMS\HMS\HMS\Src\Common\obj\Debug\net8.0\staticwebassets.build.endpoints.json
-C:\kartik\HMS\HMS\HMS\Src\Common\obj\Debug\net8.0\staticwebassets\msbuild.Common.Microsoft.AspNetCore.StaticWebAssetEndpoints.props

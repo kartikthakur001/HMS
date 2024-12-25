@@ -1,11 +1,9 @@
-using System.Text.Json.Serialization;
-using AuthenticationMicroservice.Entities;
 using MediatR;
 
 namespace AuthenticationMicroservice.Commands
 {
     // Command to register a new user
-    public class RegistorUserCommand : IRequest<int>
+    public class RegistorUserCommand : IRequest<Guid>
     {
         // Name of the user
         public string Name { get; set; } = string.Empty;

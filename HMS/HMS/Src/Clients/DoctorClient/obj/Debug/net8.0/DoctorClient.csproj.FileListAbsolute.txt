@@ -142,7 +142,3 @@ A:\HMS\HMS\HMS\Src\Clients\DoctorClient\obj\Debug\net8.0\refint\DoctorClient.dll
 A:\HMS\HMS\HMS\Src\Clients\DoctorClient\obj\Debug\net8.0\DoctorClient.pdb
 A:\HMS\HMS\HMS\Src\Clients\DoctorClient\obj\Debug\net8.0\DoctorClient.genruntimeconfig.cache
 A:\HMS\HMS\HMS\Src\Clients\DoctorClient\obj\Debug\net8.0\ref\DoctorClient.dll
-C:\kartik\HMS\HMS\HMS\Src\Clients\DoctorClient\bin\Debug\net8.0\Common.staticwebassets.endpoints.json
-C:\kartik\HMS\HMS\HMS\Src\Clients\DoctorClient\bin\Debug\net8.0\DoctorClient.staticwebassets.endpoints.json
-C:\kartik\HMS\HMS\HMS\Src\Clients\DoctorClient\obj\Debug\net8.0\staticwebassets.build.endpoints.json
-C:\kartik\HMS\HMS\HMS\Src\Clients\DoctorClient\obj\Debug\net8.0\staticwebassets\msbuild.DoctorClient.Microsoft.AspNetCore.StaticWebAssetEndpoints.props

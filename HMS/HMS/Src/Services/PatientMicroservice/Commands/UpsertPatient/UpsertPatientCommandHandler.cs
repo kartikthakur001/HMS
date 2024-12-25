@@ -5,18 +5,16 @@ using PatientMicroservice.Repository;
 
 namespace PatientMicroservice.Commands
 {
-	public class UpsertPatientCommandHandler : IRequestHandler<UpsertPatientCommand, PatientDto>
+	public class UpsertPatientCommandHandler : IRequestHandler<UpsertPatientCommand, Guid>
 	{
-		private readonly IMapper _mapper;
 		private readonly IPatientRepository _patientRepository;
 
-		public UpsertPatientCommandHandler(IMapper mapper, IPatientRepository patientRepository)
+		public UpsertPatientCommandHandler(IPatientRepository patientRepository)
 		{
-			_mapper = mapper;
 			_patientRepository = patientRepository;
 		}
 
-		public async Task<PatientDto> Handle(UpsertPatientCommand request, CancellationToken cancellationToken)
+		public async Task<Guid> Handle(UpsertPatientCommand request, CancellationToken cancellationToken)
 		{
 			var existingPatient = await _patientRepository.GetByPatientIdAsync(request.PatientID);
 
@@ -26,16 +24,16 @@ namespace PatientMicroservice.Commands
 
 				await _patientRepository.UpdateEntitiesAsync(existingPatient);
 
-				return _mapper.Map<PatientDto>(existingPatient);
+				return existingPatient.PatientId;
 			}
 
 			else if(request.PatientID == Guid.Empty)
 			{
-				var patients = new Patient(request.Name, request.DateOfBirth, request.Gender, request.ContactNumber, request.Email, request.Address, request.EmergencyContact, request.MedicalHistory, request.Allergies, request.BloodType);
+				var patient = new Patient(request.Name, request.DateOfBirth, request.Gender, request.ContactNumber, request.Email, request.Address, request.EmergencyContact, request.MedicalHistory, request.Allergies, request.BloodType);
 
-				await _patientRepository.AddEntitiesAsync(patients);
+				await _patientRepository.AddEntitiesAsync(patient);
 
-				return _mapper.Map<PatientDto>(patients);
+				return patient.PatientId;
 			}
 			else
 			{

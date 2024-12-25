@@ -61,7 +61,7 @@ namespace PatientMicroservice.Controllers
 		{
 			command.SetId(id);
 			var result = await _mediator.Send(command);
-			return result == null ? NotFound() : Ok(result);
+			return Ok(result);
 		}
 
 		/// <summary>

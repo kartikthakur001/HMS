@@ -5,7 +5,7 @@ using DoctorMicroservice.Repository;
 
 namespace DoctorMicroservice.Commands
 {
-	public class UpsertDoctorCommandHandler : IRequestHandler<UpsertDoctorCommand, DoctorDto>
+	public class UpsertDoctorCommandHandler : IRequestHandler<UpsertDoctorCommand, Guid>
 	{
 		private readonly IMapper _mapper;
 		private readonly IDoctorRepository _doctorRepository;
@@ -16,7 +16,7 @@ namespace DoctorMicroservice.Commands
 			_doctorRepository = doctorRepository;
 		}
 
-		public async Task<DoctorDto> Handle(UpsertDoctorCommand request, CancellationToken cancellationToken)
+		public async Task<Guid> Handle(UpsertDoctorCommand request, CancellationToken cancellationToken)
 		{
 			var existingDoctor = await _doctorRepository.GetByDoctorIdAsync(request.DoctorID);
 
@@ -26,7 +26,7 @@ namespace DoctorMicroservice.Commands
 
 				await _doctorRepository.UpdateEntitiesAsync(existingDoctor);
 
-				return _mapper.Map<DoctorDto>(existingDoctor);
+				return existingDoctor.DoctorID;
 			}
 
 			else if (request.DoctorID == Guid.Empty)
@@ -35,7 +35,7 @@ namespace DoctorMicroservice.Commands
 
 				await _doctorRepository.AddEntitiesAsync(doctor);
 
-				return _mapper.Map<DoctorDto>(doctor);
+				return doctor.DoctorID;
 			}
 			else
 			{

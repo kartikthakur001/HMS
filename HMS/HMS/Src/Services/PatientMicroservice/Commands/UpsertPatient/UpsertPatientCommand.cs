@@ -4,7 +4,7 @@ using PatientMicroservice.Entities;
 
 namespace PatientMicroservice.Commands
 {
-	public class UpsertPatientCommand : BaseCommand, IRequest<PatientDto>
+	public class UpsertPatientCommand : BaseCommand, IRequest<Guid>
 	{
 		public string Name { get; init; } = string.Empty;
 		public DateOnly DateOfBirth { get; init; }
