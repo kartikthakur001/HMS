@@ -28,12 +28,12 @@ namespace DoctorMicroservice.ScheduleCleanupService
                 foreach (var schedule in expiredSchedules)
                 {
                     doctor.Schedules.Remove(schedule);
-                    _logger.LogInformation("Cleaning up expired schedule: {scheduleId}", schedule.ScheduleID);
+                    _logger.LogInformation("Cleaning up expired schedule: {ScheduleId}", schedule.ScheduleID);
                 }
                 await _doctorRepository.UpdateEntitiesAsync(doctor);
             }
 
-            _logger.LogInformation("Expired schedules cleaned up at: {time}", DateTimeOffset.Now);
+            _logger.LogInformation("Expired schedules cleaned up at: {Time}", DateTimeOffset.Now);
         }
     }
 }
