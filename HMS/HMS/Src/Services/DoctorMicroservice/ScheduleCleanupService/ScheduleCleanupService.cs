@@ -7,7 +7,6 @@ namespace DoctorMicroservice.ScheduleCleanupService
     {
         private readonly ILogger<ScheduleCleanupService> _logger = logger;
         private readonly IServiceProvider _serviceProvider = serviceProvider;
-
         private readonly IDoctorRepository _doctorRepository = doctorRepository;
 
         protected override async Task ExecuteAsync(CancellationToken stoppingToken)
