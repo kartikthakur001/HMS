@@ -3,19 +3,13 @@ using DoctorMicroservice.Repository;
 
 namespace DoctorMicroservice.ScheduleCleanupService
 {
-    public class ScheduleCleanupService : BackgroundService
+    public class ScheduleCleanupService(ILogger<ScheduleCleanupService> logger, IServiceProvider serviceProvider, IDoctorRepository doctorRepository) : BackgroundService
     {
-        private readonly ILogger<ScheduleCleanupService> _logger;
-        private readonly IServiceProvider _serviceProvider;
+        private readonly ILogger<ScheduleCleanupService> _logger = logger;
+        private readonly IServiceProvider _serviceProvider = serviceProvider;
 
-        private readonly IDoctorRepository _doctorRepository;
+        private readonly IDoctorRepository _doctorRepository = doctorRepository;
 
-        public ScheduleCleanupService(ILogger<ScheduleCleanupService> logger, IServiceProvider serviceProvider,IDoctorRepository doctorRepository)
-        {
-            _logger = logger;
-            _serviceProvider = serviceProvider;
-            _doctorRepository = doctorRepository;
-        }
         protected override async Task ExecuteAsync(CancellationToken stoppingToken)
         {
             while (!stoppingToken.IsCancellationRequested)
