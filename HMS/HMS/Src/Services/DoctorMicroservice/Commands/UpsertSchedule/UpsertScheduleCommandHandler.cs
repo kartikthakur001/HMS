@@ -23,15 +23,10 @@ namespace DoctorMicroservice.Commands
 		public async Task<ScheduleDto?> Handle(UpsertScheduleCommand request, CancellationToken cancellationToken)
 		{
 			// Retrieve the doctor by ID
-			var doctor = await _DoctorRepository.GetByDoctorIdAsync(request.DoctorId);
-			if (doctor == null)
-			{
-				return null;
-			}
-			var newStartTime = request.StartTime;
+			var doctor = await _DoctorRepository.GetByDoctorIdAsync(request.DoctorId) ?? throw ValidationCodes.ValidationException("Doctor", ValidationCodes.Doctor);
+            var newStartTime = request.StartTime;
 			var newEndTime = request.EndTime;
 			var newDate = request.Date;
-
 			Schedule schedule;
 			if (doctor.Schedules == null)
 			{
@@ -51,6 +46,13 @@ namespace DoctorMicroservice.Commands
 					schedule = new Schedule(newDate, newStartTime, newEndTime, request.IsAvailable);
 					doctor.Schedules.Add(schedule);
 				}
+
+				else if (schedule.Date == newDate && schedule.StartTime == newStartTime && schedule.EndTime == newEndTime)
+				{
+					// Update the availability of the schedule
+					schedule.SetAvailability(request.IsAvailable);
+				}
+
 				else
 				{
 					// Check for overlapping schedules

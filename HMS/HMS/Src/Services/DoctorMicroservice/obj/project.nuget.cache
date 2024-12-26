@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "dgSpecHash": "n9B9sDL5mgHgO32MBc2ezhVHF3hihtMrni+GXc+QmoOr8i/6cZ7vnqim7nEVJPDPi/F9nNBUMB6O/dFZb7tW9Q==",
+  "dgSpecHash": "ctWy0Xp8j30bDH041fsVWGKuhSwkWj28HggLplFufN2O3w23Bcef4UDxe4t9KQzAYbA1Aobo3S5xY9moiapM8g==",
   "success": true,
   "projectFilePath": "C:\\Kartik\\HMS\\HMS\\HMS\\Src\\Services\\DoctorMicroservice\\DoctorMicroservice.csproj",
   "expectedPackageFiles": [
@@ -9,8 +9,6 @@
     "C:\\Users\\Ditspc10\\.nuget\\packages\\fluentvalidation\\11.11.0\\fluentvalidation.11.11.0.nupkg.sha512",
     "C:\\Users\\Ditspc10\\.nuget\\packages\\fluentvalidation.aspnetcore\\11.3.0\\fluentvalidation.aspnetcore.11.3.0.nupkg.sha512",
     "C:\\Users\\Ditspc10\\.nuget\\packages\\fluentvalidation.dependencyinjectionextensions\\11.5.1\\fluentvalidation.dependencyinjectionextensions.11.5.1.nupkg.sha512",
-    "C:\\Users\\Ditspc10\\.nuget\\packages\\lazycache\\2.4.0\\lazycache.2.4.0.nupkg.sha512",
-    "C:\\Users\\Ditspc10\\.nuget\\packages\\lazycache.aspnetcore\\2.4.0\\lazycache.aspnetcore.2.4.0.nupkg.sha512",
     "C:\\Users\\Ditspc10\\.nuget\\packages\\mediatr\\12.4.1\\mediatr.12.4.1.nupkg.sha512",
     "C:\\Users\\Ditspc10\\.nuget\\packages\\mediatr.contracts\\2.0.1\\mediatr.contracts.2.0.1.nupkg.sha512",
     "C:\\Users\\Ditspc10\\.nuget\\packages\\microsoft.aspnetcore.authentication.jwtbearer\\8.0.11\\microsoft.aspnetcore.authentication.jwtbearer.8.0.11.nupkg.sha512",

@@ -46,7 +46,7 @@ namespace AppointmentMicroservice.Commands
 
 				if (schedule is null || !schedule.IsAvailable)
 				{
-					throw ValidationCodes.ValidationException("Schedule", ValidationCodes.Schedule);
+					throw ValidationCodes.ValidationException("DoctorNotAvailable", ValidationCodes.DoctorNotAvailable);
 				}
 				var existingAppointment = await _AppointmentRepository.GetByAppointmentIdAsync(request.AppointmentID);
 

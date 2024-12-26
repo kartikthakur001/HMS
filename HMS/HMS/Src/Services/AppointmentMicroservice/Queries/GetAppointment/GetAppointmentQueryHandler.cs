@@ -2,6 +2,7 @@
 using MediatR;
 using AppointmentMicroservice.Entities;
 using AppointmentMicroservice.Repository;
+using Common.Validations;
 
 namespace AppointmentMicroservice.Queries
 {
@@ -18,8 +19,8 @@ namespace AppointmentMicroservice.Queries
 
 		public async Task<AppointmentDto> Handle(GetAppointmentQuery request, CancellationToken cancellationToken)
 		{
-			var appointment = await _patientRepository.GetByAppointmentIdAsync(request.AppointmentId);
-			return _mapper.Map<AppointmentDto>(appointment);
+			var appointment = await _patientRepository.GetByAppointmentIdAsync(request.AppointmentId) ?? throw ValidationCodes.ValidationException("Appointment", ValidationCodes.Appointment);
+            return _mapper.Map<AppointmentDto>(appointment);
 		}
 	
 	}

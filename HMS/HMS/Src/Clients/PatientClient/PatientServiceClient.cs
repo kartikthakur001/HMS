@@ -1,3 +1,4 @@
+using System.Buffers;
 using Common.ClientService;
 using PatientClient.DTOs;
 
@@ -12,10 +13,13 @@ namespace PatientClient
         {
             _apiservice = apiservice;
         }
-        public Task<PatientDto?> GetPatientDataByIdAsync(Guid id, CancellationToken cancellationToken)
+        public async Task<PatientDto?> GetPatientDataByIdAsync(Guid id, CancellationToken cancellationToken)
         {
             var url = $"{id}/GetPatientDataByIdAsync";
-            return _apiservice.GetAsync<PatientDto>("PatientMicroservice", url, cancellationToken);
+            TimeSpan pollingInterval = TimeSpan.FromSeconds(5);
+            TimeSpan timeout = TimeSpan.FromMinutes(10);
+            var patientDto =  await _apiservice.LongPollAsync<PatientDto>("PatientMicroservice", url, pollingInterval, timeout, cancellationToken);
+            return patientDto;
         }
     }
 }

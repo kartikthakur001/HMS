@@ -29,5 +29,10 @@ namespace DoctorMicroservice.Entities
 			this.EndTime = EndTime;
 			this.IsAvailable = IsAvailable;
 		}
+
+		public void SetAvailability(bool IsAvailable)
+		{
+			this.IsAvailable = IsAvailable;
+		}
 	}
 }
