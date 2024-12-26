@@ -1,4 +1,8 @@
 using System.Net;
+using System.Net.Http;
+using System.Net.Http.Json;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace Common.ClientService
 {
@@ -62,6 +66,24 @@ namespace Common.ClientService
             client.DefaultRequestHeaders.Authorization = _context?.HttpContext?.GetAuthenticationHeaderValue();
 
             return client;
+        }
+
+         /// <summary>
+        /// Performs long polling by repeatedly calling the GetAsync method until a valid response is received or a timeout occurs.
+        /// </summary>
+        public async Task<TResponse?> LongPollAsync<TResponse>(string serviceType, string url, TimeSpan pollingInterval, TimeSpan timeout, CancellationToken cancellationToken = default)
+        {
+            var startTime = DateTime.UtcNow;
+            while (DateTime.UtcNow - startTime < timeout)
+            {
+                var response = await GetAsync<TResponse>(serviceType, url, cancellationToken);
+                if (response != null)
+                {
+                    return response;
+                }
+                await Task.Delay(pollingInterval, cancellationToken);
+            }
+            return default;
         }
     }
 }

@@ -15,7 +15,10 @@ namespace DoctorClient
         public async Task<DoctorDto?> GetDoctorByIdAsync(Guid id, CancellationToken cancellationToken)
         {
             var url = $"{id}/GetDoctorByIdAsync";
-            return await _apiservice.GetAsync<DoctorDto>("DoctorMicroservice", url, cancellationToken);
+            TimeSpan pollingInterval = TimeSpan.FromSeconds(5);
+            TimeSpan timeout = TimeSpan.FromMinutes(10);
+            var DoctorDto =  await _apiservice.LongPollAsync<DoctorDto>("DoctorMicroservice", url, pollingInterval, timeout, cancellationToken);
+            return DoctorDto;
         }
     }
 }

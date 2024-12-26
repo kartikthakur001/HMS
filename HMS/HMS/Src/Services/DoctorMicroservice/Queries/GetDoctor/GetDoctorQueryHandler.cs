@@ -2,6 +2,7 @@
 using MediatR;
 using DoctorMicroservice.Entities;
 using DoctorMicroservice.Repository;
+using Common.Validations;
 
 namespace DoctorMicroservice.Queries
 {
@@ -18,8 +19,8 @@ namespace DoctorMicroservice.Queries
 
 		public async Task<DoctorDto> Handle(GetDoctorQuery request, CancellationToken cancellationToken)
 		{
-			var doctor = await _doctorRepository.GetByDoctorIdAsync(request.DoctorId);
-			return _mapper.Map<DoctorDto>(doctor);
+			var doctor = await _doctorRepository.GetByDoctorIdAsync(request.DoctorId) ?? throw ValidationCodes.ValidationException("Doctor", ValidationCodes.Doctor);
+            return _mapper.Map<DoctorDto>(doctor);
 		}
 	}
 }

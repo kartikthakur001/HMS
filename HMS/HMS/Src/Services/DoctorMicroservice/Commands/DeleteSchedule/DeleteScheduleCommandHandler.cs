@@ -1,4 +1,6 @@
+using Common.Validations;
 using DoctorMicroservice.Repository;
+using FluentValidation;
 using MediatR;
 
 namespace DoctorMicroservice.Commands
@@ -14,15 +16,9 @@ namespace DoctorMicroservice.Commands
 
 		public async Task Handle(DeleteScheduleCommand request, CancellationToken cancellationToken)
 		{
-            var doctor = await DoctorRepository.GetByDoctorIdAsync(request.DoctorId);
+            var doctor = await DoctorRepository.GetByDoctorIdAsync(request.DoctorId) ?? throw ValidationCodes.ValidationException("Doctor", ValidationCodes.Doctor);
 
-            var schedule = doctor.Schedules.Find(s => s.ScheduleID == request.ScheduleId);
-
-            if (schedule is null)
-            {
-                throw new ArgumentNullException(nameof(request), $"Schedule:{request.ScheduleId} could not be found");
-            }
-
+            var schedule = doctor.Schedules.Find(s => s.ScheduleID == request.ScheduleId) ?? throw ValidationCodes.ValidationException("Schedule", ValidationCodes.Schedule);
             doctor.Schedules.Remove(schedule);
             await DoctorRepository.UpdateEntitiesAsync(doctor);  
         }

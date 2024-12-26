@@ -1177,7 +1177,6 @@
           "DoctorClient": "1.0.0",
           "FluentValidation": "11.11.0",
           "FluentValidation.AspNetCore": "11.3.0",
-          "LazyCache.AspNetCore": "2.4.0",
           "MediatR": "12.4.1",
           "Microsoft.AspNetCore.Authentication.JwtBearer": "8.0.11",
           "Microsoft.EntityFrameworkCore.Cosmos": "9.0.0",

@@ -77,7 +77,6 @@ namespace Mono.DependencyInjection
 			services.AddAutoMapper(typeof(PatientMicroservice.Entities.MappingProfile));
 			services.AddHttpClient();
 			services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(PatientRepository).Assembly));
-			services.AddScoped<ICacheService, CacheService>();
 			services.AddScoped<IPatientRepository, PatientRepository>();
 			services.AddScoped<IDoctorServiceClient, DoctorServiceClient>();
             services.AddScoped<IClientService, ClientService>();

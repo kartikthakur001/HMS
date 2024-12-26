@@ -10,7 +10,7 @@ namespace DoctorMicroservice.Entities
 		public string? LicenseNumber { get; private set; }
 		public string? ContactInfo { get; private set; }
 		public string? HospitalAffiliation { get; private set; }
-		public List<Schedule> Schedules { get;  set; }=[];
+		public List<Schedule> Schedules { get;  set; } = new List<Schedule>();
 
 		private Doctor() { }
 
