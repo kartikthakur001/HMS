@@ -17,8 +17,8 @@ namespace DoctorClient
             var url = $"{id}/GetDoctorByIdAsync";
             TimeSpan pollingInterval = TimeSpan.FromSeconds(5);
             TimeSpan timeout = TimeSpan.FromMinutes(10);
-            var DoctorDto =  await _apiservice.LongPollAsync<DoctorDto>("DoctorMicroservice", url, pollingInterval, timeout, cancellationToken);
-            return DoctorDto;
+            var response =  await _apiservice.LongPollAsync<DoctorDto>("DoctorMicroservice", url, pollingInterval, timeout, cancellationToken);
+            return response;
         }
     }
 }
