@@ -1,5 +1,9 @@
 {
     "cSpell.words": [
         "Obstetricsand"
-    ]
+    ],
+    "sonarlint.connectedMode.project": {
+        "connectionId": "KartikThakur",
+        "projectKey": "kartikthakur001_HMS"
+    }
 }
