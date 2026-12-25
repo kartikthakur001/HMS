@@ -118,4 +118,4 @@ In any other environment, set the environment variable `Jwt__Key` (for example f
 
 ### CI
 
-The SonarQube workflow lives in `.github/workflows/build.yml` and builds `HMS/HMS/HMS.sln`. It needs a `SONAR_TOKEN` repository secret.
+The workflow in `.github/workflows/build.yml` restores, builds and tests `HMS/HMS/HMS.sln` on .NET 8 for every pull request and push to `main`.
