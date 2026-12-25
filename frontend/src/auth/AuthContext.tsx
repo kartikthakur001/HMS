@@ -22,7 +22,7 @@ function restore(key: string): Session | null {
   return null
 }
 
-export function AuthProvider({ children }: { children: ReactNode }) {
+export function AuthProvider({ children }: Readonly<{ children: ReactNode }>) {
   const [session, setSession] = useState<Session | null>(() => restore(TOKEN_KEY))
 
   const adopt = useCallback((token: string) => {
@@ -65,7 +65,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       login: async (email, password) => adopt(await api.login(email, password)),
       logout,
       startImpersonation: async (userId) => {
-        if (!session || session.role !== 'Admin') throw new Error('Only an admin can impersonate')
+        if (session?.role !== 'Admin') throw new Error('Only an admin can impersonate')
         const token = await api.impersonate(userId, session.token)
         sessionStorage.setItem(ADMIN_TOKEN_KEY, session.token)
         return adopt(token)

@@ -14,13 +14,13 @@ export interface Session {
   expiresAt: number // epoch milliseconds
 }
 
-const ROLES: readonly Role[] = ['Patient', 'Doctor', 'Admin']
+const ROLES: ReadonlySet<string> = new Set<Role>(['Patient', 'Doctor', 'Admin'])
 
 function decodePayload(token: string): Record<string, unknown> {
   const part = token.split('.')[1]
-  if (!part) throw new Error('Token is not a JWT')
-  const base64 = part.replace(/-/g, '+').replace(/_/g, '/').padEnd(Math.ceil(part.length / 4) * 4, '=')
-  const json = new TextDecoder().decode(Uint8Array.from(atob(base64), (c) => c.charCodeAt(0)))
+  if (!part) throw new TypeError('Token is not a JWT')
+  const base64 = part.replaceAll('-', '+').replaceAll('_', '/').padEnd(Math.ceil(part.length / 4) * 4, '=')
+  const json = new TextDecoder().decode(Uint8Array.from(atob(base64), (c) => c.codePointAt(0) ?? 0))
   return JSON.parse(json) as Record<string, unknown>
 }
 
@@ -31,17 +31,17 @@ function optionalString(value: unknown): string | undefined {
 export function sessionFromToken(token: string): Session {
   const claims = decodePayload(token)
   const role = claims.role
-  if (typeof role !== 'string' || !ROLES.includes(role as Role)) {
-    throw new Error('Token has no recognised role')
+  if (typeof role !== 'string' || !ROLES.has(role)) {
+    throw new TypeError('Token has no recognised role')
   }
   if (typeof claims.exp !== 'number') {
-    throw new Error('Token has no expiry')
+    throw new TypeError('Token has no expiry')
   }
 
   return {
     token,
-    userId: String(claims.Id ?? ''),
-    userName: String(claims.UserName ?? ''),
+    userId: optionalString(claims.Id) ?? '',
+    userName: optionalString(claims.UserName) ?? '',
     role: role as Role,
     patientId: optionalString(claims.PatientId),
     doctorId: optionalString(claims.DoctorId),

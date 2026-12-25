@@ -13,7 +13,7 @@ function useMinutesLeft(expiresAt: number): number {
   return Math.max(0, Math.ceil((expiresAt - now) / 60_000))
 }
 
-function ImpersonationBanner({ name, expiresAt, onEnd }: { name: string; expiresAt: number; onEnd: () => void }) {
+function ImpersonationBanner({ name, expiresAt, onEnd }: Readonly<{ name: string; expiresAt: number; onEnd: () => void }>) {
   const minutes = useMinutesLeft(expiresAt)
   return (
     <div className="banner" role="status">
