@@ -98,3 +98,24 @@ Implementing a Hospital Management System using microservices architecture in .N
 
 
 
+
+## Running locally
+
+### JWT signing key
+
+The JWT signing key is no longer stored in `appsettings.json`. The Mono host (and the Authentication service it loads) reads it from configuration key `Jwt:Key` and fails at startup if it is missing.
+
+For local development, store it in .NET user secrets:
+
+```bash
+cd HMS/HMS/Src/Services/Mono
+dotnet user-secrets set "Jwt:Key" "$(openssl rand -base64 48)"
+```
+
+In any other environment, set the environment variable `Jwt__Key` (for example from Azure Key Vault or a pipeline secret). Use at least 32 bytes of random data, since HMAC-SHA256 needs a 256-bit key.
+
+> The key that used to be in `appsettings.json` is still in this repository's git history, so treat it as exposed and never reuse it.
+
+### CI
+
+The SonarQube workflow lives in `.github/workflows/build.yml` and builds `HMS/HMS/HMS.sln`. It needs a `SONAR_TOKEN` repository secret.
