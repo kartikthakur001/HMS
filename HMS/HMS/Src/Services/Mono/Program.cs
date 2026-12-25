@@ -62,6 +62,19 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
         options.SaveToken = true;
         // Keep claim names exactly as issued ("role", "Id", "PatientId", ...) instead of mapping them to long URIs.
         options.MapInboundClaims = false;
+        options.Events = new JwtBearerEvents
+        {
+            // Refuse a valid-looking token whose account was disabled, deleted or re-roled after it was issued.
+            OnTokenValidated = async context =>
+            {
+                var status = context.HttpContext.RequestServices.GetRequiredService<AccountStatusService>();
+                var refusal = await status.GetRefusalReasonAsync(context.Principal!);
+                if (refusal is not null)
+                {
+                    context.Fail(refusal);
+                }
+            },
+        };
         options.TokenValidationParameters = new TokenValidationParameters()
         {
             ValidateIssuer = true,
@@ -101,6 +114,8 @@ builder.Services.AddDoctorService();
 // Registered after the services above so it runs after DbStarterService has created the containers.
 builder.Services.AddHostedService<AdminSeedService>();
 builder.Services.AddScoped<ILinkedRecordAnonymizer, LinkedRecordAnonymizer>();
+builder.Services.AddScoped<ICareRelationships, CareRelationships>();
+builder.Services.AddScoped<IDisabledRecordLookup, DisabledRecordLookup>();
 builder.Services.AddScoped<AccountPurger>();
 builder.Services.AddHostedService<AccountPurgeService>();
 builder.Services.AddScoped<IPatientServiceClient, PatientServiceClient>();

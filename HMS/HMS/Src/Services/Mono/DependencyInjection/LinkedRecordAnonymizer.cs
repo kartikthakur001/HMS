@@ -11,7 +11,7 @@ namespace Mono.DependencyInjection
 	/// <summary>
 	/// Anonymizes a purged account's patient or doctor record and the names stored on its appointments.
 	/// Record and appointment ids stay the same, so history still links up, but no longer identifies the person.
-	/// A record that is already gone is skipped.
+	/// A record that is already gone is skipped. A purged doctor's future appointments are marked not booked.
 	/// </summary>
 	public class LinkedRecordAnonymizer : ILinkedRecordAnonymizer
 	{
@@ -55,11 +55,19 @@ namespace Mono.DependencyInjection
 				await _doctors.UpdateEntitiesAsync(doctor, cancellationToken);
 			}
 
+			var now = DateTime.UtcNow;
 			foreach (var appointment in await _appointments.GetAllAppointmentsAsync() ?? new List<Appointment>())
 			{
 				if (appointment.DoctorID == doctorId)
 				{
 					appointment.AnonymizeDoctor(Doctor.AnonymizedName);
+
+					// The doctor is gone, so appointments still ahead can't happen. They stay on record, marked not booked.
+					if (appointment.AppointmentDateTime > now)
+					{
+						appointment.MarkNotBooked();
+					}
+
 					await _appointments.UpdateEntitiesAsync(appointment, cancellationToken);
 				}
 			}

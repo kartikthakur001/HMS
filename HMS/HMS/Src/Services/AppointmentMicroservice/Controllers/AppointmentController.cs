@@ -9,7 +9,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace AppointmentMicroservice.Controllers
 {
 	// Who can do what:
-	//   book                 Patient, for their own linked patient record only
+	//   book                 Patient, for their own linked patient record only, never with a disabled doctor
 	//   list / view          Admin: all. Patient: own. Doctor: appointments with them.
 	//   update (status etc.) Doctor, for appointments with them
 	//   cancel (delete)      Patient: own. Doctor: appointments with them.
@@ -20,10 +20,12 @@ namespace AppointmentMicroservice.Controllers
 	public class AppointmentController : ControllerBase
 	{
 		private readonly IMediator _mediator;
+		private readonly IDisabledRecordLookup _disabledRecords;
 
-		public AppointmentController(IMediator mediator)
+		public AppointmentController(IMediator mediator, IDisabledRecordLookup disabledRecords)
 		{
 			_mediator = mediator;
+			_disabledRecords = disabledRecords;
 		}
 
 		/// <summary>
@@ -40,6 +42,11 @@ namespace AppointmentMicroservice.Controllers
 			if (!User.IsPatientFor(command.PatientID))
 			{
 				return Forbid();
+			}
+
+			if ((await _disabledRecords.GetDisabledDoctorIdsAsync(HttpContext.RequestAborted)).Contains(command.DoctorID))
+			{
+				return BadRequest("This doctor isn't taking bookings.");
 			}
 
 			var result = await _mediator.Send(command);
