@@ -1,6 +1,8 @@
 // Thin fetch wrapper. Every call goes through here so the bearer token and error handling live in one place.
 
-const BASE_URL = import.meta.env.VITE_API_BASE_URL ?? ''
+// Empty means same origin (the Vite dev proxy). A deployed build sets it to the API's https origin;
+// trailing slashes are dropped because every path below starts with one.
+const BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/+$/, '')
 
 export class ApiError extends Error {
   readonly status: number

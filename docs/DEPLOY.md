@@ -1,0 +1,151 @@
+# Free demo deployment
+
+This guide puts HMS online for a demo at no cost. Budget about 15 minutes of clicking. Nothing here is meant for real patient data.
+
+| Part | Where it runs | Free allowance |
+| --- | --- | --- |
+| React app (`frontend/`) | Cloudflare Pages | Static hosting on `<project>.pages.dev` |
+| API (the Mono host) | Azure App Service, **Free F1**, Linux, .NET 8 | 60 CPU minutes a day, 1 GB memory, 165 MB outbound a day |
+| Database | Azure Cosmos DB for NoSQL, **free tier** | 1000 RU/s and 25 GB per account |
+| Account-status cache | Upstash Redis, free plan | 500K commands a month, 250 MB |
+
+Only the Mono host is deployed. It already contains the Auth, Doctor, Patient and Appointment services, so one app is enough.
+
+## How deploys work
+
+Two workflows run on pushes to `main`, and you can also start them by hand from the Actions tab:
+
+- **Deploy API (demo)** (`.github/workflows/deploy-api.yml`) runs when `HMS/**` changes. It restores, runs the tests, publishes the Mono host, deploys it with the publish profile, then smoke-tests `POST /Auth/ValidateUserAsync`.
+- **Deploy frontend (demo)** (`.github/workflows/deploy-frontend.yml`) runs when `frontend/**` changes. It lints, builds with `VITE_API_BASE_URL` and uploads `dist/` to Cloudflare Pages.
+
+Each workflow starts with a **Check deploy settings** job. If any variable or secret below is missing, the deploy job is skipped, the run stays green and a notice lists what's missing. Pull requests never deploy.
+
+App secrets (JWT key, admin password, Cosmos key, Redis password) live only in App Service settings. GitHub holds just the two deploy credentials.
+
+## Before you start
+
+- **Azure subscription.** Signing up asks for a card to verify identity. F1 and the Cosmos free tier don't charge, but anything else you create in the subscription can. If you sign up for the Azure free account, its subscription is disabled after the first 30 days unless you upgrade it to pay-as-you-go. The two free services stay free after the upgrade.
+- **Pick one region** for Cosmos DB and App Service, for example Central India. Put Upstash in the nearest AWS region (Mumbai, `ap-south-1`). The account-status cache gives Redis 250 ms per call before falling back to Cosmos, so a far-away Redis makes every request slower.
+
+## Accounts and links
+
+Each link is the provider's own page.
+
+| Provider | Sign up | Free-tier details |
+| --- | --- | --- |
+| Microsoft Azure (App Service and Cosmos DB) | [Azure account](https://azure.microsoft.com/pricing/purchase-options/azure-account), then the [Azure portal](https://portal.azure.com) | [App Service limits](https://learn.microsoft.com/azure/azure-resource-manager/management/azure-subscription-service-limits#azure-app-service-limits), [Cosmos DB free tier](https://learn.microsoft.com/azure/cosmos-db/free-tier) |
+| Upstash (Redis) | [Upstash console](https://console.upstash.com) | [Redis pricing](https://upstash.com/pricing/redis) |
+| Cloudflare (Pages) | [Cloudflare sign-up](https://dash.cloudflare.com/sign-up) | [Direct upload from CI](https://developers.cloudflare.com/pages/how-to/use-direct-upload-with-continuous-integration) |
+
+## 1. Cosmos DB (free tier)
+
+1. In the Azure portal, create **Azure Cosmos DB for NoSQL**.
+2. On **Basics**: Capacity mode **Provisioned throughput**, **Apply Free Tier Discount**: Apply, and tick **Limit total account throughput**. That limit caps the account at the free 1000 RU/s, so a mistake fails loudly instead of billing you.
+3. When it's created, open **Data Explorer**, choose **New Database**, name it `HMS`, tick **Provision throughput** (shared across containers) and set **Manual 1000 RU/s**.
+4. Open **Keys** and copy the **URI** and **Primary key** for step 3.
+
+Do step 3 before the API's first start. On startup the API creates four containers (Appointments, Doctors, Patients, Users). In a shared-throughput database they share the free 1000 RU/s. Without that database, each container would ask for its own 400 RU/s, and with the account limit on, the third one fails and the app doesn't start.
+
+## 2. Upstash Redis
+
+1. Sign up at Upstash and create a Redis database in the region nearest your Azure region. Keep TLS on.
+2. From the database page, copy the endpoint and the password, then build this connection string for step 3:
+
+   ```
+   <endpoint>:6379,password=<password>,ssl=True,abortConnect=False
+   ```
+
+Each signed-in API request costs about one or two Redis commands, plus the client's keep-alive pings, so 500K a month covers thousands of demo requests a day.
+
+## 3. App Service (Free F1)
+
+1. Create a **Web App**: Publish **Code**, Runtime stack **.NET 8 (LTS)**, Operating system **Linux**, your region, and pricing plan **Free F1**. If F1 isn't offered, try another region.
+2. On the **Deployment** tab, leave continuous deployment off (the GitHub workflow deploys), and set **Basic authentication** to **Enable**, since the publish profile needs it.
+3. After it's created, note the app's URL from **Overview** (`https://<something>.azurewebsites.net`, sometimes with a region suffix). You need it for the settings below and for `VITE_API_BASE_URL`.
+4. Under **Settings → Environment variables → App settings**, add:
+
+   | Name | Value |
+   | --- | --- |
+   | `Jwt__Key` | A new random key, for example from `openssl rand -base64 48`. Don't reuse the old key from git history. |
+   | `Admin__Email` | Your admin login email |
+   | `Admin__Password` | 12 to 128 characters |
+   | `CosmosdbSettings__Account` | Cosmos DB URI from step 1 |
+   | `CosmosdbSettings__Key` | Cosmos DB primary key from step 1 |
+   | `CosmosdbSettings__ConnectionMode` | `Gateway` (uses fewer outbound connections; F1 allows 600) |
+   | `RedisCacheOptions__Configuration` | Upstash connection string from step 2 |
+   | `ClientServiceSettings__Apis__DoctorMicroservice__BaseUrl` | `https://<your-app-url>/Doctors/` |
+   | `ClientServiceSettings__Apis__PatientMicroservice__BaseUrl` | `https://<your-app-url>/Patients/` |
+   | `Cors__AllowedOrigins__0` | `https://<your-pages-project>.pages.dev` (from step 4, no trailing slash) |
+   | `WEBSITE_WEBDEPLOY_USE_SCM` | `true` (Azure asks for this on Linux before you download the publish profile) |
+
+   The two `ClientServiceSettings` URLs matter because the Mono host calls its own Doctors and Patients endpoints over HTTP. Left at their `localhost` defaults, those calls fail.
+5. Under **Settings → Configuration → General settings**, set **Startup Command** to `dotnet Mono.dll` and turn **HTTPS Only** on. The Mono host references the other service projects, so the publish folder can hold more than one `.runtimeconfig.json`, and naming the entry point avoids App Service picking the wrong one.
+6. Save. Then, on **Overview**, choose **Download publish profile** and keep the file for step 5.
+
+## 4. Cloudflare Pages
+
+1. Sign up at Cloudflare. Under **Workers & Pages**, create a **Pages** project with **direct upload** (upload any placeholder file to create it), or run `npx wrangler pages project create <project-name> --production-branch=main`. The project name sets the URL: `https://<project-name>.pages.dev`.
+2. Under **My Profile → API Tokens**, create a **custom token** with the permission **Account → Cloudflare Pages → Edit**. Copy it.
+3. Copy your **Account ID** from the dashboard.
+
+No routing file is needed: when Pages finds no `404.html`, it serves `index.html` for unknown paths, so links like `/admin/users` work on reload.
+
+## 5. GitHub secrets and variables
+
+In the repo, open **Settings → Secrets and variables → Actions**.
+
+**Secrets** (credentials):
+
+| Name | Value |
+| --- | --- |
+| `AZURE_WEBAPP_PUBLISH_PROFILE` | Full contents of the publish profile file from step 3 |
+| `CLOUDFLARE_API_TOKEN` | Token from step 4 |
+
+**Variables** (names and public URLs, not secret):
+
+| Name | Value |
+| --- | --- |
+| `AZURE_WEBAPP_NAME` | The App Service app name |
+| `CLOUDFLARE_ACCOUNT_ID` | Account ID from step 4 |
+| `CLOUDFLARE_PAGES_PROJECT` | Pages project name from step 4 |
+| `VITE_API_BASE_URL` | The App Service URL, for example `https://hms-demo.azurewebsites.net` |
+
+## 6. First deploy and check
+
+1. In **Actions**, run **Deploy API (demo)**, then **Deploy frontend (demo)**. The manual Run button appears once these workflows are on `main`.
+2. The API run ends with a smoke test that expects HTTP 400 or 401 from the login endpoint. The first start creates the containers and can take a minute.
+3. Open `https://<project-name>.pages.dev` and sign in with `Admin__Email` and `Admin__Password`.
+
+## What to expect on the free tiers
+
+These figures come from each provider's documentation as of December 2026 unless marked otherwise.
+
+| Limit | What it means for the demo | Confidence |
+| --- | --- | --- |
+| F1 has no Always On | The app unloads after it sits idle, and the next request waits for a cold start. Expect roughly 15 to 45 seconds. | Behaviour: high. Timing: estimate, not measured |
+| F1: 60 CPU minutes a day, 3 per 5 minutes | Over the quota, the app returns HTTP 403 until the quota resets (daily at midnight UTC, 5:30 AM IST). Demo traffic is far below this. | High |
+| F1: 165 MB outbound a day | Only API JSON counts, since Cloudflare serves the frontend. The self-calls to `/Doctors` and `/Patients` count too. | High |
+| F1: 1 instance, no SLA | Fine for a demo, not for real use. | High |
+| Cosmos free tier: 1000 RU/s, 25 GB | Shared by all four containers through the `HMS` database. Heavy bursts get throttled (HTTP 429) rather than billed. | High |
+| Upstash free: 500K commands a month | If it runs out, the cache misses and the API falls back to Cosmos, so it keeps working but each request gets slower. | Medium |
+| Background purge job | On F1 it runs only while the app is awake, so a purge can be late after idle periods. | High |
+
+## When something goes wrong
+
+| Symptom | Likely cause |
+| --- | --- |
+| API returns 403 everywhere | Free tier CPU or bandwidth quota used up for the day |
+| App won't start, log mentions `Jwt:Key` or `CosmosdbSettings` | That app setting is missing; the API checks both at startup |
+| App won't start, Cosmos error about throughput | The `HMS` database wasn't created with shared throughput before the first start (step 1.3) |
+| Browser console shows a CORS error | `Cors__AllowedOrigins__0` doesn't exactly match the Pages URL (scheme, no trailing slash) |
+| Login works, but doctor or patient pages fail | The `ClientServiceSettings__Apis__*__BaseUrl` settings still point at `localhost` |
+| Deploy step fails with 401 | Basic authentication is off, or the publish profile was downloaded before `WEBSITE_WEBDEPLOY_USE_SCM` was set; download it again |
+
+The app's **Log stream** in the Azure portal shows startup errors.
+
+## Trade-offs behind these choices
+
+- **App Service F1 over a non-Azure free host.** It keeps the API, Cosmos DB and their network in one Azure region and matches the stack. The cost is cold starts and the daily CPU quota. A paid Basic plan removes both, adds Always On, and needs no code change.
+- **Publish profile over OpenID Connect.** A publish profile is one secret and two clicks. OpenID Connect avoids a long-lived credential but needs an Entra app registration, a federated credential and a role assignment. For a demo, the publish profile is the smaller setup; switching later only changes the deploy step (a reversible choice).
+- **Shared database throughput.** It keeps all four containers inside the free 1000 RU/s. The cost is that one busy container can slow the others, which doesn't matter at demo scale.
+- **Gateway connection mode.** It adds a small amount of latency per Cosmos call compared with Direct mode, in exchange for staying well inside F1's 600 outbound connections.

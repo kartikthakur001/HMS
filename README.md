@@ -116,9 +116,13 @@ In any other environment, set the environment variable `Jwt__Key` (for example f
 
 > The key that used to be in `appsettings.json` is still in this repository's git history, so treat it as exposed and never reuse it.
 
+### Demo deployment
+
+To put HMS online for free (Cloudflare Pages, Azure App Service F1, Cosmos DB free tier, Upstash Redis), follow [docs/DEPLOY.md](docs/DEPLOY.md).
+
 ### CI
 
-The workflow in `.github/workflows/build.yml` restores, builds and tests `HMS/HMS/HMS.sln` on .NET 8 for every pull request and push to `main`.
+The workflow in `.github/workflows/build.yml` restores, builds and tests `HMS/HMS/HMS.sln` on .NET 8 for every pull request and push to `main`, and checks that the Mono host publishes.
 
 ## Roles and permissions
 
