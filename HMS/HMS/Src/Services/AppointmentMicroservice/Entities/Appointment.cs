@@ -64,6 +64,24 @@ namespace AppointmentMicroservice.Entities
 			this.Status = Status;
 		}
 
+		/// <summary>Replaces the stored patient name after the patient's account is purged. The ids stay, pointing at the anonymized record.</summary>
+		public void AnonymizePatient(string placeholderName)
+		{
+			PatientName = placeholderName;
+		}
+
+		/// <summary>Replaces the stored doctor name after the doctor's account is purged.</summary>
+		public void AnonymizeDoctor(string placeholderName)
+		{
+			DoctorName = placeholderName;
+		}
+
+		/// <summary>Marks an appointment that can no longer happen, keeping it on record.</summary>
+		public void MarkNotBooked()
+		{
+			Status = Status.NotBooked;
+		}
+
 		public void Update(Guid PatientID, string PatientName, Guid DoctorID, string DoctorName, string ReasonforVisit, DateTime AppointmentDateTime, Status Status)
 		{
 			this.PatientID = PatientID;

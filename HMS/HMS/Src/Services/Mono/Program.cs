@@ -1,4 +1,6 @@
 using System.Text;
+using AuthenticationMicroservice.Repository;
+using Common.Authorization;
 using Common.Caching;
 using Common.ClientService;
 using DoctorClient;
@@ -58,6 +60,21 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     {
         options.RequireHttpsMetadata = false;
         options.SaveToken = true;
+        // Keep claim names exactly as issued ("role", "Id", "PatientId", ...) instead of mapping them to long URIs.
+        options.MapInboundClaims = false;
+        options.Events = new JwtBearerEvents
+        {
+            // Refuse a valid-looking token whose account was disabled, deleted or re-roled after it was issued.
+            OnTokenValidated = async context =>
+            {
+                var status = context.HttpContext.RequestServices.GetRequiredService<AccountStatusService>();
+                var refusal = await status.GetRefusalReasonAsync(context.Principal!);
+                if (refusal is not null)
+                {
+                    context.Fail(refusal);
+                }
+            },
+        };
         options.TokenValidationParameters = new TokenValidationParameters()
         {
             ValidateIssuer = true,
@@ -66,7 +83,9 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             ValidateIssuerSigningKey = true,
             ValidAudience = builder.Configuration["Jwt:Audience"],
             ValidIssuer = builder.Configuration["Jwt:Issuer"],
-            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(builder.Configuration["Jwt:Key"] ?? throw new InvalidOperationException("Jwt:Key is missing or invalid")))
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(builder.Configuration["Jwt:Key"] ?? throw new InvalidOperationException("Jwt:Key is missing or invalid"))),
+            RoleClaimType = AppClaims.Role,
+            NameClaimType = AppClaims.UserName,
         };
     });
 
@@ -75,6 +94,11 @@ builder.Services.AddAuthorization(options =>
     options.DefaultPolicy = new AuthorizationPolicyBuilder(JwtBearerDefaults.AuthenticationScheme)
         .RequireAuthenticatedUser()
         .Build();
+
+    // Any endpoint without its own [Authorize] or [AllowAnonymous] still requires a signed-in user.
+    options.FallbackPolicy = options.DefaultPolicy;
+
+    AppPolicies.Configure(options);
 });
 
 builder.Services.AddStackExchangeRedisCache(options =>
@@ -87,6 +111,13 @@ builder.Services.AddAuthService();
 builder.Services.AddPatientService();
 builder.Services.AddAppointmentService();
 builder.Services.AddDoctorService();
+// Registered after the services above so it runs after DbStarterService has created the containers.
+builder.Services.AddHostedService<AdminSeedService>();
+builder.Services.AddScoped<ILinkedRecordAnonymizer, LinkedRecordAnonymizer>();
+builder.Services.AddScoped<ICareRelationships, CareRelationships>();
+builder.Services.AddScoped<IDisabledRecordLookup, DisabledRecordLookup>();
+builder.Services.AddScoped<AccountPurger>();
+builder.Services.AddHostedService<AccountPurgeService>();
 builder.Services.AddScoped<IPatientServiceClient, PatientServiceClient>();
 builder.Services.AddScoped<IDoctorServiceClient, DoctorServiceClient>();
 builder.Services.AddScoped<IClientService, ClientService>();
@@ -115,6 +146,7 @@ if (app.Environment.IsDevelopment())
 }
 app.UseHttpsRedirection();
 app.UseAuthentication();
+app.UseMiddleware<AdminAuditMiddleware>();
 app.UseAuthorization();
 
 app.MapControllers();

@@ -1,7 +1,10 @@
-using MediatR;
-using AuthenticationMicroservice.Entities;
-using Microsoft.AspNetCore.Mvc;
 using AuthenticationMicroservice.Commands;
+using AuthenticationMicroservice.Entities;
+using AuthenticationMicroservice.Queries;
+using Common.Authorization;
+using MediatR;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 
 namespace AuthenticationMicroservice.Controllers
 {
@@ -9,41 +12,127 @@ namespace AuthenticationMicroservice.Controllers
 	[Route("[controller]")]
 	public class AuthController : ControllerBase
 	{
-		// Instance of IMediator for sending commands and queries
 		private readonly IMediator _mediator;
 
-		// Constructor to initialize the controller with IMediator
 		public AuthController(IMediator mediator)
 		{
 			_mediator = mediator;
 		}
 
-		// Endpoint to validate a user asynchronously
+		// Login: returns a JWT carrying the user's role and linked record ids.
+		[AllowAnonymous]
 		[HttpPost("ValidateUserAsync")]
 		public async Task<string> ValidateUserAsync([FromBody] ValidateUserCommand command)
 		{
-			// Send the ValidateUserCommand to the mediator and return the token
-			var token = await _mediator.Send(command);
-			return token;
+			return await _mediator.Send(command);
 		}
 
-		// Endpoint to register a new user asynchronously
+		// Self-registration. Always creates a Patient account.
+		[AllowAnonymous]
 		[HttpPost("RegistorUserAsync")]
 		public async Task<Guid> RegistorUserAsync([FromBody] RegistorUserCommand user)
 		{
-			// Send the RegistorUserCommand to the mediator and return the added userId
-			var addeduserId = await _mediator.Send(user);
-			return addeduserId;
+			return await _mediator.Send(user);
 		}
 
-		// Endpoint to remove a user asynchronously
+		// Admin: list every login with its role and linked record.
+		[Authorize(Roles = AppRoles.Admin)]
+		[HttpGet("UsersAsync")]
+		public async Task<List<UserSummaryDto>> GetUsersAsync()
+		{
+			return await _mediator.Send(new GetUsersQuery());
+		}
+
+		// Admin: make a user a Patient or Doctor and link the record they act for. Every change is logged.
+		[Authorize(Policy = AppPolicies.ManageDirectory)]
+		[HttpPut("{id}/RoleAsync")]
+		public async Task<IActionResult> AssignRoleAsync(Guid id, [FromBody] AssignRoleCommand command)
+		{
+			if (User.GetUserId() is not Guid actingUserId)
+			{
+				return Forbid();
+			}
+
+			command.TargetUserId = id;
+			command.ActingUserId = actingUserId;
+
+			try
+			{
+				return Ok(await _mediator.Send(command));
+			}
+			catch (KeyNotFoundException)
+			{
+				return NotFound();
+			}
+			catch (Exception ex) when (ex is InvalidOperationException or ArgumentException)
+			{
+				return BadRequest(ex.Message);
+			}
+		}
+
+		// Admin: get a 15-minute token that acts as another user. Writes made with it are audit-logged.
+		[Authorize(Policy = AppPolicies.Impersonate)]
+		[HttpPost("{id}/ImpersonateAsync")]
+		public async Task<IActionResult> ImpersonateAsync(Guid id)
+		{
+			if (User.GetUserId() is not Guid adminUserId || User.GetImpersonatorId() is not null)
+			{
+				return Forbid();
+			}
+
+			try
+			{
+				return Ok(await _mediator.Send(new ImpersonateUserCommand(adminUserId, id)));
+			}
+			catch (KeyNotFoundException)
+			{
+				return NotFound();
+			}
+			catch (InvalidOperationException ex)
+			{
+				return BadRequest(ex.Message);
+			}
+		}
+
+		// Admin: disable a doctor or patient login. It can't sign in, and is deleted for good with its linked
+		// record once it has stayed disabled for AccountRemoval:GraceDays (10 by default).
+		[Authorize(Policy = AppPolicies.DisableAccounts)]
+		[HttpPost("{id}/DisableAsync")]
+		public Task<IActionResult> DisableAsync(Guid id) => SetEnabled(id, enabled: false);
+
+		// Admin: re-enable a disabled login before it is purged.
+		[Authorize(Policy = AppPolicies.DisableAccounts)]
+		[HttpPost("{id}/EnableAsync")]
+		public Task<IActionResult> EnableAsync(Guid id) => SetEnabled(id, enabled: true);
+
+		// Immediate permanent deletion is closed over HTTP (AppPolicies.HardDelete); the scheduled purge deletes instead.
+		[Authorize(Policy = AppPolicies.HardDelete)]
 		[HttpDelete("{id}/RemoveUserAsync")]
 		public async Task<IActionResult> RemoveUserAsync(Guid id)
 		{
-			// Send the RemoveUserCommand to the mediator
 			await _mediator.Send(new RemoveUserCommand { UserId = id });
-			// Return an OK response with a message
 			return Ok("Deleted");
+		}
+
+		private async Task<IActionResult> SetEnabled(Guid id, bool enabled)
+		{
+			if (User.GetUserId() is not Guid actingUserId)
+			{
+				return Forbid();
+			}
+
+			try
+			{
+				return Ok(await _mediator.Send(new SetAccountEnabledCommand(actingUserId, id, enabled)));
+			}
+			catch (KeyNotFoundException)
+			{
+				return NotFound();
+			}
+			catch (InvalidOperationException ex)
+			{
+				return BadRequest(ex.Message);
+			}
 		}
 	}
 }

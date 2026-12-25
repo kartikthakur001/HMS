@@ -1,5 +1,4 @@
 using MediatR;
-using AuthenticationMicroservice.Entities;
 using AuthenticationMicroservice.Repository;
 
 namespace AuthenticationMicroservice.Commands
@@ -19,14 +18,8 @@ namespace AuthenticationMicroservice.Commands
         // Method to handle the RegistorUserCommand
         public Task<Guid> Handle(RegistorUserCommand request, CancellationToken cancellationToken)
         {
-            // Create a new User entity from the command request
-            var user = new User(request.Name, request.Email, request.Password);
-
-            // Register the user using the authentication service
-            var addedUser = _Auth.RegistorUser(user);
-
-            // Return the registered user
-            return addedUser;
+            // The service hashes the password and always creates a Patient account
+            return _Auth.RegistorUser(request.Name, request.Email, request.Password);
         }
     }
 }
