@@ -1,3 +1,6 @@
+using System.Security.Claims;
+using Common.Authorization;
+using Microsoft.AspNetCore.Http;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using Moq;
@@ -15,7 +18,19 @@ namespace PatientMicroserviceTests.Controller
         public PatientControllerTests()
         {
             _mediatorMock = new Mock<IMediator>();
-            _controller = new PatientController(_mediatorMock.Object);
+            _controller = new PatientController(_mediatorMock.Object, new Mock<ICareRelationships>().Object);
+        }
+
+        // The controller now checks who is calling, so each test signs in as the user the action is meant for.
+        private static void SignIn(ControllerBase controller, string role, string? claimType = null, Guid? recordId = null)
+        {
+            var claims = new List<Claim> { new(AppClaims.Role, role) };
+            if (claimType is not null && recordId is Guid id)
+            {
+                claims.Add(new Claim(claimType, id.ToString()));
+            }
+            var user = new ClaimsPrincipal(new ClaimsIdentity(claims, "Test", AppClaims.UserName, AppClaims.Role));
+            controller.ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext { User = user } };
         }
 
         [Fact]
@@ -39,6 +54,7 @@ namespace PatientMicroserviceTests.Controller
           var PatientID = Guid.NewGuid();
 
             _mediatorMock.Setup(m => m.Send(command, default)).ReturnsAsync(PatientID);
+            SignIn(_controller, AppRoles.Patient);
 
             // Act
             var result = await _controller.RegisterPatientAsync(command);
@@ -69,6 +85,7 @@ namespace PatientMicroserviceTests.Controller
           var PatientID = Guid.NewGuid();
 
             _mediatorMock.Setup(m => m.Send(It.IsAny<UpsertPatientCommand>(), default)).ReturnsAsync(PatientID);
+            SignIn(_controller, AppRoles.Patient, AppClaims.PatientId, patientId);
 
             // Act
             var result = await _controller.UpdatePatientRegistrationAsync(patientId, command);
