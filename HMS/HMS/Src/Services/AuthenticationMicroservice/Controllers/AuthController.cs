@@ -1,6 +1,7 @@
 using AuthenticationMicroservice.Commands;
 using AuthenticationMicroservice.Entities;
 using AuthenticationMicroservice.Queries;
+using AuthenticationMicroservice.Repository;
 using Common.Authorization;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
@@ -20,11 +21,26 @@ namespace AuthenticationMicroservice.Controllers
 		}
 
 		// Login: returns a JWT carrying the user's role and linked record ids.
+		// A refused sign-in (unknown email, wrong password, disabled account) is a 401 with one generic message;
+		// anything else that goes wrong stays a 500.
 		[AllowAnonymous]
 		[HttpPost("ValidateUserAsync")]
-		public async Task<string> ValidateUserAsync([FromBody] ValidateUserCommand command)
+		[ProducesResponseType(typeof(string), StatusCodes.Status200OK)]
+		[ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+		public async Task<ActionResult<string>> ValidateUserAsync([FromBody] ValidateUserCommand command)
 		{
-			return await _mediator.Send(command);
+			try
+			{
+				return await _mediator.Send(command);
+			}
+			catch (InvalidCredentialsException)
+			{
+				return Unauthorized(new ProblemDetails
+				{
+					Status = StatusCodes.Status401Unauthorized,
+					Title = InvalidCredentialsException.PublicMessage,
+				});
+			}
 		}
 
 		// Self-registration. Always creates a Patient account.
