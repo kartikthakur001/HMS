@@ -42,6 +42,7 @@ namespace Mono.DependencyInjection
 		public static IServiceCollection AddAuthService(this IServiceCollection services)
 		{
 			services.AddScoped<IAuth, AuthService>();
+			services.AddSingleton<UserPasswordService>();
 			services.AddScoped<AuthenticationMicroservice.Entities.CosmosDbContext>();
 			services.AddSingleton<IHostedService, DbStarterService>();
 			services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(AuthService).Assembly));

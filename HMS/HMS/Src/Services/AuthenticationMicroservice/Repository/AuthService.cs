@@ -1,7 +1,8 @@
-﻿using System.IdentityModel.Tokens.Jwt;
+using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
 using AuthenticationMicroservice.Entities;
+using Common.Authorization;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 
@@ -10,78 +11,207 @@ namespace AuthenticationMicroservice.Repository
 	// Implementation of the authentication service
 	public class AuthService : IAuth
 	{
-		// Instance of CosmosDbContext for database operations
+		private static readonly TimeSpan TokenLifetime = TimeSpan.FromMinutes(60);
+
+		// Kept short because an impersonation token can't be revoked before it expires.
+		public static readonly TimeSpan ImpersonationTokenLifetime = TimeSpan.FromMinutes(15);
+
 		private readonly CosmosDbContext _context;
-
-		// Instance of IConfiguration for accessing configuration settings
 		private readonly IConfiguration _configuration;
+		private readonly UserPasswordService _passwords;
+		private readonly ILogger<AuthService> _logger;
 
-		// Constructor to initialize the service with dependencies
-		public AuthService(CosmosDbContext context, IConfiguration configuration)
+		public AuthService(CosmosDbContext context, IConfiguration configuration, UserPasswordService passwords, ILogger<AuthService> logger)
 		{
 			_context = context;
 			_configuration = configuration;
+			_passwords = passwords;
+			_logger = logger;
 		}
 
-		// Method to register a new user
-		public async Task<Guid> RegistorUser(User user)
+		public async Task<Guid> RegistorUser(string name, string email, string password)
 		{
-			// Add the user to the database context
+			if (await FindByEmail(email) is not null)
+			{
+				throw new InvalidOperationException("This email is already registered.");
+			}
+
+			// Self-registration always creates a Patient; other roles are granted by the admin.
+			var user = new User(name, email, AppRoles.Patient);
+			_passwords.SetPassword(user, password);
+
 			var addedUser = _context.Users.Add(user);
-			// Save changes to the database
 			await _context.SaveChangesAsync();
-			// Return the added user entity
-			return addedUser.Entity.Id;	
+			return addedUser.Entity.Id;
 		}
 
-		// Method to get a user by ID
 		public async Task<User?> GetUserById(Guid Id)
 		{
-			// Find the user by ID in the database context
-			var user = await _context.Users.FindAsync(Id);
-			// Return the user entity if found
-			return user;
+			return await _context.Users.FindAsync(Id);
 		}
 
-		// Method to handle user login
+		public async Task<IReadOnlyList<User>> GetUsers()
+		{
+			return await _context.Users.ToListAsync();
+		}
+
 		public async Task<string> Login(LoginRequest loginRequest)
 		{
-			if (loginRequest.Email != null && loginRequest.Password != null)
-			{
-				var user = await _context.Users
-					.FirstOrDefaultAsync(s => s.Email == loginRequest.Email && s.Password == loginRequest.Password);
-
-				if (user != null)
-				{
-					var claims = new List<Claim> {
-							 new(JwtRegisteredClaimNames.Sub, _configuration["Jwt:Subject"] ?? throw new ArgumentNullException(nameof(loginRequest))),
-							 new("Id", user.Id.ToString()),
-							 new("UserName", user.Name)};
-
-					var jwtKey = _configuration["Jwt:Key"] ?? throw new ArgumentNullException("Jwt:Key");
-					var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey));
-
-					var signIn = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
-					var token = new JwtSecurityToken(
-							_configuration["Jwt:Issuer"],
-							_configuration["Jwt:Audience"],
-							claims,
-							expires: DateTime.UtcNow.AddMinutes(60),
-							signingCredentials: signIn
-						);
-
-					var jwtToken = new JwtSecurityTokenHandler().WriteToken(token);
-					return jwtToken;
-				}
-				else
-				{
-					throw new ArgumentException("Invalid user credentials");
-				}
-			}
-			else
+			if (string.IsNullOrEmpty(loginRequest.Email) || string.IsNullOrEmpty(loginRequest.Password))
 			{
 				throw new ArgumentException("Invalid login credentials");
 			}
+
+			var user = await FindByEmail(loginRequest.Email);
+			var check = user is null ? PasswordCheck.Failed : _passwords.Check(user, loginRequest.Password);
+
+			if (user is null || check == PasswordCheck.Failed)
+			{
+				// Same message for unknown email and wrong password, so the response doesn't reveal which accounts exist.
+				throw new ArgumentException("Invalid user credentials");
+			}
+
+			// Checked after the password, so only the account's owner learns that it is disabled.
+			if (user.IsDisabled)
+			{
+				throw new ArgumentException("This account is disabled");
+			}
+
+			if (check == PasswordCheck.SuccessRehashNeeded)
+			{
+				// Replaces a legacy plain-text password (or an outdated hash) the first time its owner signs in.
+				_passwords.SetPassword(user, loginRequest.Password);
+				await _context.SaveChangesAsync();
+				_logger.LogInformation("Upgraded stored password to the current hash format for user {UserId}", user.Id);
+			}
+
+			return CreateToken(user, impersonatorId: null, TokenLifetime);
+		}
+
+		public async Task<string> Impersonate(Guid adminUserId, Guid targetUserId)
+		{
+			if (adminUserId == targetUserId)
+			{
+				throw new InvalidOperationException("You can't impersonate yourself.");
+			}
+
+			var target = await _context.Users.FindAsync(targetUserId)
+				?? throw new KeyNotFoundException($"User {targetUserId} was not found.");
+
+			if (target.GetEffectiveRole() == AppRoles.Admin)
+			{
+				_logger.LogWarning("Refused impersonation: user {AdminId} tried to impersonate admin {TargetId}", adminUserId, targetUserId);
+				throw new InvalidOperationException("An admin account can't be impersonated.");
+			}
+
+			_logger.LogWarning(
+				"Impersonation audit: admin {AdminId} started impersonating user {TargetId} ({Role}) until {ExpiresAt:o}",
+				adminUserId, targetUserId, target.GetEffectiveRole(), DateTime.UtcNow.Add(ImpersonationTokenLifetime));
+
+			return CreateToken(target, adminUserId, ImpersonationTokenLifetime);
+		}
+
+		public async Task<User> AssignRole(Guid actingUserId, Guid targetUserId, string role, Guid? patientId, Guid? doctorId)
+		{
+			if (actingUserId == targetUserId)
+			{
+				_logger.LogWarning("Refused role change: user {ActorId} tried to change their own role", actingUserId);
+				throw new InvalidOperationException("You can't change your own role.");
+			}
+
+			if (role == AppRoles.Admin)
+			{
+				_logger.LogWarning("Refused role change: user {ActorId} tried to grant Admin to user {TargetId}", actingUserId, targetUserId);
+				throw new InvalidOperationException("The Admin role is set from configuration and can't be granted here.");
+			}
+
+			var user = await _context.Users.FindAsync(targetUserId)
+				?? throw new KeyNotFoundException($"User {targetUserId} was not found.");
+
+			var oldRole = user.GetEffectiveRole();
+			if (oldRole == AppRoles.Admin)
+			{
+				_logger.LogWarning("Refused role change: user {ActorId} tried to change the role of admin {TargetId}", actingUserId, targetUserId);
+				throw new InvalidOperationException("An admin's role can't be changed here.");
+			}
+
+			user.AssignRole(role, patientId, doctorId);
+			await _context.SaveChangesAsync();
+
+			_logger.LogInformation(
+				"Role change: user {ActorId} changed user {TargetId} from {OldRole} to {NewRole} (patient record {PatientId}, doctor record {DoctorId})",
+				actingUserId, targetUserId, oldRole, role, patientId, doctorId);
+
+			return user;
+		}
+
+		public async Task<bool> EnsureAdmin(string name, string email, string password)
+		{
+			var existing = await FindByEmail(email);
+			if (existing is not null)
+			{
+				if (existing.GetEffectiveRole() != AppRoles.Admin)
+				{
+					// Never promote an existing account: anyone could have registered with this email first.
+					_logger.LogWarning("Admin bootstrap skipped: {Email} already belongs to a non-admin account", email);
+				}
+				return false;
+			}
+
+			var admin = new User(name, email, AppRoles.Admin);
+			_passwords.SetPassword(admin, password);
+			_context.Users.Add(admin);
+			await _context.SaveChangesAsync();
+
+			_logger.LogInformation("Admin bootstrap created admin account {UserId}", admin.Id);
+			return true;
+		}
+
+		public async Task<User> Disable(Guid actingUserId, Guid targetUserId)
+		{
+			var user = await FindForAdminChange(actingUserId, targetUserId, "disable");
+			user.Disable(DateTime.UtcNow);
+			await _context.SaveChangesAsync();
+
+			_logger.LogWarning("Account disabled: user {ActorId} disabled user {TargetId} ({Role}) at {DisabledAt:o}",
+				actingUserId, targetUserId, user.GetEffectiveRole(), user.DisabledAt);
+			return user;
+		}
+
+		public async Task<User> Enable(Guid actingUserId, Guid targetUserId)
+		{
+			var user = await FindForAdminChange(actingUserId, targetUserId, "enable");
+			user.Enable();
+			await _context.SaveChangesAsync();
+
+			_logger.LogWarning("Account enabled: user {ActorId} re-enabled user {TargetId} ({Role})",
+				actingUserId, targetUserId, user.GetEffectiveRole());
+			return user;
+		}
+
+		public async Task<IReadOnlyList<User>> GetUsersDisabledBefore(DateTime cutoffUtc)
+		{
+			return await _context.Users
+				.Where(u => u.DisabledAt != null && u.DisabledAt <= cutoffUtc)
+				.ToListAsync();
+		}
+
+		private async Task<User> FindForAdminChange(Guid actingUserId, Guid targetUserId, string action)
+		{
+			if (actingUserId == targetUserId)
+			{
+				throw new InvalidOperationException($"You can't {action} your own account.");
+			}
+
+			var user = await _context.Users.FindAsync(targetUserId)
+				?? throw new KeyNotFoundException($"User {targetUserId} was not found.");
+
+			if (user.GetEffectiveRole() == AppRoles.Admin)
+			{
+				throw new InvalidOperationException($"You can't {action} an admin account.");
+			}
+
+			return user;
 		}
 
 		public async Task RemoveUser(Guid Id)
@@ -89,6 +219,11 @@ namespace AuthenticationMicroservice.Repository
 			var user = await _context.Users.FindAsync(Id);
 			if (user is not null)
 			{
+				if (user.GetEffectiveRole() == AppRoles.Admin)
+				{
+					throw new InvalidOperationException("An admin account can't be removed.");
+				}
+
 				_context.Users.Remove(user);
 				await _context.SaveChangesAsync();
 			}
@@ -96,6 +231,51 @@ namespace AuthenticationMicroservice.Repository
 			{
 				throw new ArgumentNullException(nameof(Id), "UserId not Found");
 			}
+		}
+
+		private Task<User?> FindByEmail(string email)
+		{
+			return _context.Users.FirstOrDefaultAsync(u => u.Email == email);
+		}
+
+		// The one place token claims are decided; the frontend reads "role", "PatientId" and "DoctorId".
+		private string CreateToken(User user, Guid? impersonatorId, TimeSpan lifetime)
+		{
+			var claims = new List<Claim>
+			{
+				new(JwtRegisteredClaimNames.Sub, _configuration["Jwt:Subject"] ?? throw new InvalidOperationException("Jwt:Subject is missing")),
+				new(AppClaims.UserId, user.Id.ToString()),
+				new(AppClaims.UserName, user.Name),
+				new(AppClaims.Role, user.GetEffectiveRole()),
+			};
+
+			if (user.PatientId is Guid patientId)
+			{
+				claims.Add(new Claim(AppClaims.PatientId, patientId.ToString()));
+			}
+
+			if (user.DoctorId is Guid doctorId)
+			{
+				claims.Add(new Claim(AppClaims.DoctorId, doctorId.ToString()));
+			}
+
+			if (impersonatorId is Guid adminId)
+			{
+				claims.Add(new Claim(AppClaims.ImpersonatorId, adminId.ToString()));
+			}
+
+			var jwtKey = _configuration["Jwt:Key"] ?? throw new InvalidOperationException("Jwt:Key is missing");
+			var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey));
+			var signIn = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
+
+			var token = new JwtSecurityToken(
+				_configuration["Jwt:Issuer"],
+				_configuration["Jwt:Audience"],
+				claims,
+				expires: DateTime.UtcNow.Add(lifetime),
+				signingCredentials: signIn);
+
+			return new JwtSecurityTokenHandler().WriteToken(token);
 		}
 	}
 }

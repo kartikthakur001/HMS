@@ -1,12 +1,19 @@
-using MediatR;
-using Microsoft.AspNetCore.Mvc;
 using AppointmentMicroservice.Commands;
 using AppointmentMicroservice.Entities;
 using AppointmentMicroservice.Queries;
+using Common.Authorization;
+using MediatR;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 
 namespace AppointmentMicroservice.Controllers
 {
+	// Who can do what:
+	//   book                 Patient, for their own linked patient record only
+	//   list / view          Admin: all. Patient: own. Doctor: appointments with them.
+	//   update (status etc.) Doctor, for appointments with them
+	//   cancel (delete)      Patient: own. Doctor: appointments with them.
+	// Admin never writes here unless impersonating a patient or doctor.
 	[Authorize]
 	[ApiController]
 	[Route("Appointments")]
@@ -23,32 +30,50 @@ namespace AppointmentMicroservice.Controllers
 		/// Creates a new appointment
 		/// </summary>
 		/// <param name="command">AppointmentDetails.</param>
+		[Authorize(Roles = AppRoles.Patient)]
 		[HttpPost("FixAppointmentAsync")]
 		public async Task<IActionResult> FixAppointmentAsync([FromBody] UpsertAppointmentCommand command)
 		{
+			// The upsert handler would overwrite an existing appointment, so this endpoint only ever creates.
+			command.SetId(Guid.Empty);
+
+			if (!User.IsPatientFor(command.PatientID))
+			{
+				return Forbid();
+			}
+
 			var result = await _mediator.Send(command);
 			return Ok(result);
 		}
-		
+
 		/// <summary>
-		/// Get All Appointments
+		/// Get All Appointments visible to the caller
 		/// </summary>
+		[Authorize(Roles = AppRoles.All)]
 		[HttpGet("GetAllAppointmentsAsync")]
 		public async Task<List<AppointmentDto>> GetAllAppointmentsAsync()
 		{
-			var appointments = await _mediator.Send(new GetAllAppointmentsQuery{});
-			return appointments;
+			var appointments = await _mediator.Send(new GetAllAppointmentsQuery { });
+
+			// Filtered after the read: the query already loads every appointment, so this adds no extra I/O.
+			return appointments.Where(CanSee).ToList();
 		}
 
 		/// <summary>
 		/// Get Details of a appointment
 		/// </summary>
 		/// <param name="id">appointment id</param>
+		[Authorize(Roles = AppRoles.All)]
 		[HttpGet("{id}/GetAppointmentByIdAsync")]
 		public async Task<IActionResult> GetAppointmentByIdAsync(Guid id)
 		{
 			var appointment = await _mediator.Send(new GetAppointmentQuery { AppointmentId = id });
-			return appointment == null ? NotFound() : Ok(appointment);
+			if (appointment == null)
+			{
+				return NotFound();
+			}
+
+			return CanSee(appointment) ? Ok(appointment) : Forbid();
 		}
 
 		/// <summary>
@@ -56,27 +81,51 @@ namespace AppointmentMicroservice.Controllers
 		/// </summary>
 		/// <param name="id">appointment id</param>
 		/// <param name="command">Appointment Details.</param>
+		[Authorize(Roles = AppRoles.Doctor)]
 		[HttpPut("UpdateAppointmentAsync")]
-		public async Task<IActionResult> UpdateAppointmentAsync(Guid id,UpsertAppointmentCommand command)
+		public async Task<IActionResult> UpdateAppointmentAsync(Guid id, UpsertAppointmentCommand command)
 		{
+			var existing = await _mediator.Send(new GetAppointmentQuery { AppointmentId = id });
+			if (existing == null)
+			{
+				return NotFound();
+			}
+
+			// The doctor must own the appointment now and can't hand it to another doctor.
+			if (!User.IsDoctorFor(existing.DoctorID) || command.DoctorID != existing.DoctorID)
+			{
+				return Forbid();
+			}
+
 			command.SetId(id);
 			var result = await _mediator.Send(command);
 			return Ok(result);
 		}
 
 		/// <summary>
-		/// Delete an existing appointment.
+		/// Cancel (delete) an existing appointment.
 		/// </summary>
 		/// <param name="id">appointment id</param>
+		[Authorize(Roles = AppRoles.PatientOrDoctor)]
 		[HttpDelete("{id}/DeleteAppointmentAsync")]
 		public async Task<IActionResult> DeleteAppointmentAsync(Guid id)
 		{
+			var existing = await _mediator.Send(new GetAppointmentQuery { AppointmentId = id });
+			if (existing == null)
+			{
+				return NotFound();
+			}
+
+			if (!User.IsPatientFor(existing.PatientID) && !User.IsDoctorFor(existing.DoctorID))
+			{
+				return Forbid();
+			}
+
 			await _mediator.Send(new DeleteAppointmentCommand { AppointmentId = id });
 			return Ok("Deleted");
 		}
+
+		private bool CanSee(AppointmentDto appointment) =>
+			User.IsAdmin() || User.IsPatientFor(appointment.PatientID) || User.IsDoctorFor(appointment.DoctorID);
 	}
 }
-
-
-
-

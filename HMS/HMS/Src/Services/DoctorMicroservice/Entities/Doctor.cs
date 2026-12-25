@@ -38,6 +38,21 @@ namespace DoctorMicroservice.Entities
 			DoctorID = id;
 		}
 
+		public const string AnonymizedName = "Removed doctor";
+
+		/// <summary>
+		/// Wipes the fields that identify the person (name, licence number, contact info) and removes all schedule
+		/// slots so nobody can book them. Keeps specialization and hospital affiliation.
+		/// Used when a disabled doctor account is purged.
+		/// </summary>
+		public void Anonymize()
+		{
+			Name = AnonymizedName;
+			LicenseNumber = null;
+			ContactInfo = null;
+			Schedules.Clear();
+		}
+
 		public void AddSchedule(Schedule schedule)
 		{
 			Schedules?.Add(schedule);

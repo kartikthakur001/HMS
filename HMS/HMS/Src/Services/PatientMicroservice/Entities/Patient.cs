@@ -54,6 +54,23 @@ namespace PatientMicroservice.Entities
 			this.MedicalRecord = MedicalRecord;
 		}
 
+		public const string AnonymizedName = "Removed patient";
+
+		/// <summary>
+		/// Wipes the fields that identify the person (name, date of birth, phone, email, address, emergency contact)
+		/// and keeps the clinical record (gender, medical history, allergies, blood type, prescription, medical record).
+		/// Used when a disabled patient account is purged.
+		/// </summary>
+		public void Anonymize()
+		{
+			Name = AnonymizedName;
+			DateOfBirth = default;
+			ContactNumber = null;
+			Email = null;
+			Address = null;
+			EmergencyContact = null;
+		}
+
 		public void AddPrescription(Prescription Prescription)
 		{
 			this.Prescription = Prescription;

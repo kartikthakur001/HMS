@@ -119,3 +119,63 @@ In any other environment, set the environment variable `Jwt__Key` (for example f
 ### CI
 
 The workflow in `.github/workflows/build.yml` restores, builds and tests `HMS/HMS/HMS.sln` on .NET 8 for every pull request and push to `main`.
+
+## Roles and permissions
+
+Every token carries a `role` claim: `Patient`, `Doctor` or `Admin`. Patient and Doctor logins can also carry `PatientId` or `DoctorId`, the record that login acts for. The admin sets these links.
+
+| Action | Patient | Doctor | Admin |
+| --- | --- | --- | --- |
+| View doctors | Yes | Yes | Yes |
+| View patients | Own record | All | All |
+| View appointments | Own | Own (appointments with them) | All |
+| Book an appointment | Own record only | No | No |
+| Change appointment status or details | No | Own | No |
+| Cancel an appointment | Own | Own | No |
+| Edit own profile | Own patient record | Own doctor record | No |
+| Create own patient record | Before being linked | No | No |
+| Add medical record or prescription | No | Yes (prescriptions in their own name) | No |
+| Manage schedule | No | Own | No |
+| Add a doctor record | No | No | Yes |
+| Assign roles and link records | No | No | Yes (not their own, never Admin) |
+| Disable / re-enable a login | No | No | Yes (never an admin) |
+| Impersonate a user | No | No | Yes (never an admin) |
+
+Any endpoint without its own rule still requires a signed-in user.
+
+### Admin account
+
+There is one admin, created at startup from configuration. Nothing is hardcoded. For local development:
+
+```bash
+cd HMS/HMS/Src/Services/Mono
+dotnet user-secrets set "Admin:Email" "you@example.com"
+dotnet user-secrets set "Admin:Password" "<12 to 128 characters>"
+dotnet user-secrets set "Admin:Name" "Kartik"   # optional
+```
+
+Elsewhere, use the environment variables `Admin__Email`, `Admin__Password` and `Admin__Name`. If neither email nor password is set, no admin is created. If only one is set, the app refuses to start. An existing account with the same email is never promoted, and the API can't grant the Admin role.
+
+### Impersonation
+
+`POST /Auth/{userId}/ImpersonateAsync` (admin only) returns a 15-minute token that acts as that user. It carries an extra `ImpersonatorId` claim with the admin's id. Every write made with it is logged with both ids. Set `Impersonation:AllowWrites` to `false` to make impersonation view-only.
+
+### Disabling and removing accounts
+
+`POST /Auth/{userId}/DisableAsync` stops a doctor or patient login from signing in. `POST /Auth/{userId}/EnableAsync` undoes it. A login that stays disabled for the grace period is purged:
+
+- The login is deleted.
+- The linked patient record keeps its clinical data (gender, medical history, allergies, blood type, prescription, medical record). Its name becomes "Removed patient", and its date of birth, phone, email, address and emergency contact are cleared.
+- The linked doctor record keeps its specialization and hospital affiliation. Its name becomes "Removed doctor", its licence number and contact info are cleared, and its schedule slots are removed.
+- Appointments keep their ids and dates, with the stored names replaced the same way.
+
+| Setting | Default | Meaning |
+| --- | --- | --- |
+| `AccountRemoval:GraceDays` | 10 | Days a login stays disabled before it's purged. Must be greater than 0. |
+| `AccountRemoval:CheckIntervalHours` | 24 | How often the purge job runs. Must be greater than 0. |
+
+The delete endpoints for doctors, patients and users answer 403 for everyone. Permanent removal only happens through the purge.
+
+### Passwords
+
+Passwords are hashed with ASP.NET Core Identity's `PasswordHasher` (PBKDF2 with a random salt). Accounts created before this change still hold a plain-text password. Each one is replaced with a hash the first time its owner signs in. Every admin write, role change, disable, enable, purge and impersonated write is recorded in the application log.
