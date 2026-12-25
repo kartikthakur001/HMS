@@ -4,7 +4,7 @@ import { HOME_BY_ROLE, type Role } from '../auth/session'
 
 // Hides screens a role can't use. This is for the user experience only:
 // the API enforces the same rules with [Authorize] roles and policies.
-export function RequireRole({ role }: { role: Role }) {
+export function RequireRole({ role }: Readonly<{ role: Role }>) {
   const { session } = useAuth()
   const location = useLocation()
 
