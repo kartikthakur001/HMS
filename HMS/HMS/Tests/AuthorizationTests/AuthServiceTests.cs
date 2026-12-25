@@ -4,8 +4,10 @@ using AuthenticationMicroservice.Repository;
 using Common.Authorization;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Options;
 
 namespace AuthorizationTests
 {
@@ -18,7 +20,10 @@ namespace AuthorizationTests
 			.Options);
 
 		private readonly AuthService _auth;
-		private readonly AccountStatusCache _statusCache = new(new MemoryCache(new MemoryCacheOptions()));
+		private readonly AccountStatusCache _statusCache = new(
+			new MemoryDistributedCache(Options.Create(new MemoryDistributedCacheOptions())),
+			TimeProvider.System,
+			NullLogger<AccountStatusCache>.Instance);
 
 		public AuthServiceTests()
 		{
@@ -71,13 +76,13 @@ namespace AuthorizationTests
 		{
 			await _auth.RegistorUser("Asha", "asha@test.com", Password);
 
-			await Assert.ThrowsAsync<ArgumentException>(() => _auth.Login(new LoginRequest("asha@test.com", "wrong password")));
+			await Assert.ThrowsAsync<InvalidCredentialsException>(() => _auth.Login(new LoginRequest("asha@test.com", "wrong password")));
 		}
 
 		[Fact]
 		public async Task Login_RejectsAnUnknownEmail()
 		{
-			await Assert.ThrowsAsync<ArgumentException>(() => _auth.Login(new LoginRequest("nobody@test.com", Password)));
+			await Assert.ThrowsAsync<InvalidCredentialsException>(() => _auth.Login(new LoginRequest("nobody@test.com", Password)));
 		}
 
 		[Fact]
@@ -105,7 +110,7 @@ namespace AuthorizationTests
 			_db.Users.Add(TestUsers.Legacy("Old", "old@test.com", Password));
 			await _db.SaveChangesAsync();
 
-			await Assert.ThrowsAsync<ArgumentException>(() => _auth.Login(new LoginRequest("old@test.com", "wrong password")));
+			await Assert.ThrowsAsync<InvalidCredentialsException>(() => _auth.Login(new LoginRequest("old@test.com", "wrong password")));
 
 			var stored = await _db.Users.SingleAsync(u => u.Email == "old@test.com");
 			Assert.Null(stored.PasswordHashVersion);
@@ -118,8 +123,9 @@ namespace AuthorizationTests
 			var id = await _auth.RegistorUser("Asha", "asha@test.com", Password);
 			await _auth.Disable(admin, id);
 
-			var ex = await Assert.ThrowsAsync<ArgumentException>(() => _auth.Login(new LoginRequest("asha@test.com", Password)));
-			Assert.Contains("disabled", ex.Message);
+			var ex = await Assert.ThrowsAsync<InvalidCredentialsException>(() => _auth.Login(new LoginRequest("asha@test.com", Password)));
+			Assert.Equal(InvalidCredentialsException.PublicMessage, ex.Message); // same as a wrong password
+			Assert.Equal("account disabled", ex.Reason);
 		}
 
 		[Fact]
