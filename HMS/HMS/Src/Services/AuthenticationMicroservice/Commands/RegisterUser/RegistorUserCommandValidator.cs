@@ -19,7 +19,7 @@ namespace AuthenticationMicroservice.Commands
             RuleFor(v => v.Password)
                 .NotEmpty()
                 .MinimumLength(7).WithMessage("Password Length should be greater than 7 letters")
-                .MaximumLength(25).WithMessage("Name should be under 25 letters");
+                .MaximumLength(128).WithMessage("Password should be at most 128 characters");
         }
     }
 }

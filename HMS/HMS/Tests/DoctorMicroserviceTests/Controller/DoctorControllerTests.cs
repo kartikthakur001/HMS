@@ -1,3 +1,6 @@
+using System.Security.Claims;
+using Common.Authorization;
+using Microsoft.AspNetCore.Http;
 using DoctorMicroservice.Commands;
 using DoctorMicroservice.Controllers;
 using MediatR;
@@ -15,6 +18,18 @@ namespace DoctorMicroserviceTests.Controller
         {
             _mediatorMock = new Mock<IMediator>();
             _controller = new DoctorController(_mediatorMock.Object);
+        }
+
+        // The controller now checks who is calling, so each test signs in as the user the action is meant for.
+        private static void SignIn(ControllerBase controller, string role, string? claimType = null, Guid? recordId = null)
+        {
+            var claims = new List<Claim> { new(AppClaims.Role, role) };
+            if (claimType is not null && recordId is Guid id)
+            {
+                claims.Add(new Claim(claimType, id.ToString()));
+            }
+            var user = new ClaimsPrincipal(new ClaimsIdentity(claims, "Test", AppClaims.UserName, AppClaims.Role));
+            controller.ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext { User = user } };
         }
          [Fact]
         public async Task RegisterPatientAsync_ReturnsOkResult_WhenCommandIsValid()
@@ -58,6 +73,7 @@ namespace DoctorMicroserviceTests.Controller
 
 
             _mediatorMock.Setup(m => m.Send(It.IsAny<UpsertDoctorCommand>(), default)).ReturnsAsync(DoctorID);
+            SignIn(_controller, AppRoles.Doctor, AppClaims.DoctorId, doctorId);
 
             // Act
             var result = await _controller.UpdateDoctorAsync(doctorId, command);

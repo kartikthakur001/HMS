@@ -11,9 +11,10 @@ namespace AuthenticationMicroservice.Commands
                    .MaximumLength(100)
                    .EmailAddress();
 
+            // Passwords are hashed now, so the old 25-character cap is gone; 128 bounds the hashing cost.
             RuleFor(v => v.Password)
                 .NotEmpty()
-                .MaximumLength(25);
+                .MaximumLength(128);
         }
     }
 }

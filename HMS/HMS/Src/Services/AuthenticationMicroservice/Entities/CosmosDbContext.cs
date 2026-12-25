@@ -6,6 +6,11 @@ namespace AuthenticationMicroservice.Entities
 	{
 		public DbSet<User> Users { get; set; }
 
+		public CosmosDbContext() { }
+
+		// Lets tests supply another provider; at runtime OnConfiguring still selects Cosmos DB.
+		public CosmosDbContext(DbContextOptions<CosmosDbContext> options) : base(options) { }
+
 		// Configure the options builder to use Cosmos DB
 		protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
 		{
@@ -41,6 +46,9 @@ namespace AuthenticationMicroservice.Entities
 
 				// Configure the Id property to be generated on add
 				entity.Property(p => p.Id).ValueGeneratedOnAdd();
+
+				// Keep the JSON field name documents were written with before hashing, so no data migration is needed.
+				entity.Property(p => p.PasswordHash).ToJsonProperty("Password");
 			});
 		}
 	}
