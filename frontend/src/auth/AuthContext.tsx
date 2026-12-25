@@ -1,0 +1,79 @@
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
+import * as api from '../api/client'
+import { AuthContext, type AuthValue } from './context'
+import { isExpired, sessionFromToken, type Session } from './session'
+
+// Tokens live in sessionStorage: they survive a reload but not a closed tab.
+// Trade-off: any script on the page can read them (same as localStorage). Moving to an
+// httpOnly cookie would need a backend change, so it is left for later.
+const TOKEN_KEY = 'hms.token'
+const ADMIN_TOKEN_KEY = 'hms.adminToken' // the admin's own token, kept while impersonating
+
+function restore(key: string): Session | null {
+  const token = sessionStorage.getItem(key)
+  if (!token) return null
+  try {
+    const session = sessionFromToken(token)
+    if (!isExpired(session)) return session
+  } catch {
+    // fall through: a malformed token is treated as signed out
+  }
+  sessionStorage.removeItem(key)
+  return null
+}
+
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const [session, setSession] = useState<Session | null>(() => restore(TOKEN_KEY))
+
+  const adopt = useCallback((token: string) => {
+    const next = sessionFromToken(token)
+    sessionStorage.setItem(TOKEN_KEY, token)
+    setSession(next)
+    return next
+  }, [])
+
+  const logout = useCallback(() => {
+    sessionStorage.removeItem(TOKEN_KEY)
+    sessionStorage.removeItem(ADMIN_TOKEN_KEY)
+    setSession(null)
+  }, [])
+
+  const endImpersonation = useCallback(() => {
+    const admin = restore(ADMIN_TOKEN_KEY)
+    sessionStorage.removeItem(ADMIN_TOKEN_KEY)
+    if (admin) {
+      sessionStorage.setItem(TOKEN_KEY, admin.token)
+      setSession(admin)
+    } else {
+      logout()
+    }
+  }, [logout])
+
+  // Sign out (or drop back to the admin) when the current token expires, e.g. the 15-minute impersonation limit.
+  useEffect(() => {
+    if (!session) return
+    const timer = window.setTimeout(
+      () => (session.impersonatorId ? endImpersonation() : logout()),
+      Math.max(0, session.expiresAt - Date.now()),
+    )
+    return () => window.clearTimeout(timer)
+  }, [session, endImpersonation, logout])
+
+  const value = useMemo<AuthValue>(
+    () => ({
+      session,
+      login: async (email, password) => adopt(await api.login(email, password)),
+      logout,
+      startImpersonation: async (userId) => {
+        if (!session || session.role !== 'Admin') throw new Error('Only an admin can impersonate')
+        const token = await api.impersonate(userId, session.token)
+        sessionStorage.setItem(ADMIN_TOKEN_KEY, session.token)
+        return adopt(token)
+      },
+      endImpersonation,
+    }),
+    [session, adopt, logout, endImpersonation],
+  )
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
+}
