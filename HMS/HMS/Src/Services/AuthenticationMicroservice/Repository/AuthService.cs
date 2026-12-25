@@ -61,7 +61,7 @@ namespace AuthenticationMicroservice.Repository
 		{
 			if (string.IsNullOrEmpty(loginRequest.Email) || string.IsNullOrEmpty(loginRequest.Password))
 			{
-				throw new ArgumentException("Invalid login credentials");
+				throw new InvalidCredentialsException("email or password missing");
 			}
 
 			var user = await FindByEmail(loginRequest.Email);
@@ -69,14 +69,14 @@ namespace AuthenticationMicroservice.Repository
 
 			if (user is null || check == PasswordCheck.Failed)
 			{
-				// Same message for unknown email and wrong password, so the response doesn't reveal which accounts exist.
-				throw new ArgumentException("Invalid user credentials");
+				throw new InvalidCredentialsException(user is null ? "unknown email" : "wrong password");
 			}
 
-			// Checked after the password, so only the account's owner learns that it is disabled.
+			// Checked after the password; the response is the same as for a wrong password, and only the log says why.
 			if (user.IsDisabled)
 			{
-				throw new ArgumentException("This account is disabled");
+				_logger.LogWarning("Sign-in refused for disabled user {UserId}", user.Id);
+				throw new InvalidCredentialsException("account disabled");
 			}
 
 			if (check == PasswordCheck.SuccessRehashNeeded)
@@ -139,7 +139,7 @@ namespace AuthenticationMicroservice.Repository
 
 			user.AssignRole(role, patientId, doctorId);
 			await _context.SaveChangesAsync();
-			_statusCache.Invalidate(user.Id);
+			await _statusCache.InvalidateAsync(user.Id);
 
 			_logger.LogInformation(
 				"Role change: user {ActorId} changed user {TargetId} from {OldRole} to {NewRole} (patient record {PatientId}, doctor record {DoctorId})",
@@ -175,7 +175,7 @@ namespace AuthenticationMicroservice.Repository
 			var user = await FindForAdminChange(actingUserId, targetUserId, "disable");
 			user.Disable(DateTime.UtcNow);
 			await _context.SaveChangesAsync();
-			_statusCache.Invalidate(user.Id);
+			await _statusCache.InvalidateAsync(user.Id);
 
 			_logger.LogWarning("Account disabled: user {ActorId} disabled user {TargetId} ({Role}) at {DisabledAt:o}",
 				actingUserId, targetUserId, user.GetEffectiveRole(), user.DisabledAt);
@@ -187,7 +187,7 @@ namespace AuthenticationMicroservice.Repository
 			var user = await FindForAdminChange(actingUserId, targetUserId, "enable");
 			user.Enable();
 			await _context.SaveChangesAsync();
-			_statusCache.Invalidate(user.Id);
+			await _statusCache.InvalidateAsync(user.Id);
 
 			_logger.LogWarning("Account enabled: user {ActorId} re-enabled user {TargetId} ({Role})",
 				actingUserId, targetUserId, user.GetEffectiveRole());
@@ -239,7 +239,7 @@ namespace AuthenticationMicroservice.Repository
 
 				_context.Users.Remove(user);
 				await _context.SaveChangesAsync();
-				_statusCache.Invalidate(Id);
+				await _statusCache.InvalidateAsync(Id);
 			}
 			else
 			{

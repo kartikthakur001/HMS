@@ -43,7 +43,9 @@ namespace Mono.DependencyInjection
 		{
 			services.AddScoped<IAuth, AuthService>();
 			services.AddSingleton<UserPasswordService>();
-			services.AddMemoryCache();
+			// Backed by the shared IDistributedCache (Redis, registered in Program.cs) so every instance sees an
+			// account change on its next request. See AccountStatusCache for the failure contract.
+			services.AddSingleton(TimeProvider.System);
 			services.AddSingleton<AccountStatusCache>();
 			services.AddScoped<AccountStatusService>();
 			services.AddScoped<AuthenticationMicroservice.Entities.CosmosDbContext>();
