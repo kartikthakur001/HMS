@@ -3,6 +3,7 @@ using AuthenticationMicroservice.Repository;
 using Common.Authorization;
 using Common.Caching;
 using Common.ClientService;
+using Common.Hosting;
 using DoctorClient;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
@@ -107,6 +108,11 @@ builder.Services.AddStackExchangeRedisCache(options =>
     options.InstanceName = builder.Configuration["RedisCacheOptions:InstanceName"]; // Optional instance name
 });
 
+// Cosmos DB connection from configuration (emulator defaults in appsettings.json; cloud values from app settings).
+builder.Services.AddCosmosContexts(CosmosDbSettings.FromConfiguration(builder.Configuration));
+// Only when Cors:AllowedOrigins is set, for a frontend hosted on another origin.
+var corsEnabled = builder.Services.AddFrontendCors(builder.Configuration);
+
 builder.Services.AddAuthService();
 builder.Services.AddPatientService();
 builder.Services.AddAppointmentService();
@@ -145,6 +151,11 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 app.UseHttpsRedirection();
+if (corsEnabled)
+{
+    // Before authentication, so preflight OPTIONS requests are answered without a token.
+    app.UseCors();
+}
 app.UseAuthentication();
 app.UseMiddleware<AdminAuditMiddleware>();
 app.UseAuthorization();

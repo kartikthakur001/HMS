@@ -1,0 +1,85 @@
+name: Deploy API (demo)
+
+# Publishes the Mono host to Azure App Service. Runs on pushes to main that touch the backend, or by hand.
+# Until AZURE_WEBAPP_NAME (variable) and AZURE_WEBAPP_PUBLISH_PROFILE (secret) are set, the deploy job is
+# skipped and the run stays green. Setup steps: docs/DEPLOY.md.
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'HMS/**'
+      - '.github/workflows/deploy-api.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-api
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Check deploy settings
+    runs-on: ubuntu-latest
+    outputs:
+      ready: ${{ steps.check.outputs.ready }}
+    steps:
+      - id: check
+        env:
+          APP_NAME: ${{ vars.AZURE_WEBAPP_NAME }}
+          HAS_PUBLISH_PROFILE: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE != '' }}
+        run: |
+          missing=()
+          [ -n "$APP_NAME" ] || missing+=("variable AZURE_WEBAPP_NAME")
+          [ "$HAS_PUBLISH_PROFILE" = "true" ] || missing+=("secret AZURE_WEBAPP_PUBLISH_PROFILE")
+          if [ ${#missing[@]} -eq 0 ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::notice title=API deploy skipped::Missing $(IFS=', '; echo "${missing[*]}"). See docs/DEPLOY.md."
+          fi
+
+  deploy:
+    name: Build, test and deploy
+    needs: check
+    if: needs.check.outputs.ready == 'true'
+    runs-on: ubuntu-latest
+    environment:
+      name: demo
+      url: ${{ steps.deploy.outputs.webapp-url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Restore
+        run: dotnet restore HMS/HMS/HMS.sln
+      - name: Test
+        run: dotnet test HMS/HMS/HMS.sln --no-restore --configuration Release
+      - name: Publish Mono host
+        run: dotnet publish HMS/HMS/Src/Services/Mono/Mono.csproj --no-restore --configuration Release --output ./publish
+      - name: Deploy to App Service
+        id: deploy
+        uses: azure/webapps-deploy@v3
+        with:
+          app-name: ${{ vars.AZURE_WEBAPP_NAME }}
+          publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE }}
+          package: ./publish
+      # Free tier has no Always On, so the first request after a deploy is a cold start. 400 or 401 means the app
+      # started and routed the request; 403 usually means the Free tier's daily CPU quota is used up.
+      - name: Smoke test
+        env:
+          APP_URL: ${{ steps.deploy.outputs.webapp-url }}
+        run: |
+          for attempt in $(seq 1 12); do
+            status=$(curl -s -o /dev/null -w '%{http_code}' --max-time 60 -X POST \
+              -H 'Content-Type: application/json' -d '{}' "${APP_URL%/}/Auth/ValidateUserAsync" || true)
+            echo "Attempt $attempt: HTTP $status"
+            if [ "$status" = "400" ] || [ "$status" = "401" ]; then exit 0; fi
+            sleep 15
+          done
+          echo "::error title=API smoke test failed::No 400/401 from /Auth/ValidateUserAsync. Check the app's Log stream in the Azure portal."
+          exit 1
