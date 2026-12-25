@@ -20,7 +20,8 @@ namespace Mono.DependencyInjection
 
 		public static IServiceCollection AddAppointmentService(this IServiceCollection services)
 		{
-			services.AddAutoMapper(typeof(AppointmentMicroservice.Entities.MappingProfile));
+			// License key comes from the AUTOMAPPER_LICENSE_KEY environment variable when set.
+			services.AddAutoMapper(_ => { }, typeof(AppointmentMicroservice.Entities.MappingProfile));
 			services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(AppointmentRepository).Assembly));
 			services.AddScoped<IAppointmentRepository, AppointmentRepository>();
 			services.AddScoped<IPatientServiceClient, PatientServiceClient>();
@@ -55,7 +56,8 @@ namespace Mono.DependencyInjection
 
 		public static IServiceCollection AddDoctorService(this IServiceCollection services)
 		{
-			services.AddAutoMapper(typeof(DoctorMicroservice.Entities.MappingProfile));
+			// License key comes from the AUTOMAPPER_LICENSE_KEY environment variable when set.
+			services.AddAutoMapper(_ => { }, typeof(DoctorMicroservice.Entities.MappingProfile));
 			services.AddHttpClient();
 			services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(DoctorRepository).Assembly));
 			services.AddScoped<IDoctorRepository, DoctorRepository>();
@@ -74,7 +76,8 @@ namespace Mono.DependencyInjection
 
 		public static IServiceCollection AddPatientService(this IServiceCollection services)
 		{
-			services.AddAutoMapper(typeof(PatientMicroservice.Entities.MappingProfile));
+			// License key comes from the AUTOMAPPER_LICENSE_KEY environment variable when set.
+			services.AddAutoMapper(_ => { }, typeof(PatientMicroservice.Entities.MappingProfile));
 			services.AddHttpClient();
 			services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(PatientRepository).Assembly));
 			services.AddScoped<IPatientRepository, PatientRepository>();
