@@ -6,6 +6,11 @@ namespace DoctorMicroservice.Entities
 	{
 		public DbSet<Doctor> Doctors { get; set; }
 
+		public CosmosDbContext() { }
+
+		// The Mono host passes options built from CosmosdbSettings; the standalone service still uses OnConfiguring.
+		public CosmosDbContext(DbContextOptions<CosmosDbContext> options) : base(options) { }
+
 		protected override void OnModelCreating(ModelBuilder modelBuilder)
 		{
 			modelBuilder.Entity<Doctor>(entity =>
