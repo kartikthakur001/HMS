@@ -18,7 +18,7 @@ namespace PatientMicroserviceTests.Controller
         public PatientControllerTests()
         {
             _mediatorMock = new Mock<IMediator>();
-            _controller = new PatientController(_mediatorMock.Object);
+            _controller = new PatientController(_mediatorMock.Object, new Mock<ICareRelationships>().Object);
         }
 
         // The controller now checks who is calling, so each test signs in as the user the action is meant for.

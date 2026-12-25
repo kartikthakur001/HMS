@@ -76,6 +76,12 @@ namespace AppointmentMicroservice.Entities
 			DoctorName = placeholderName;
 		}
 
+		/// <summary>Marks an appointment that can no longer happen, keeping it on record.</summary>
+		public void MarkNotBooked()
+		{
+			Status = Status.NotBooked;
+		}
+
 		public void Update(Guid PatientID, string PatientName, Guid DoctorID, string DoctorName, string ReasonforVisit, DateTime AppointmentDateTime, Status Status)
 		{
 			this.PatientID = PatientID;

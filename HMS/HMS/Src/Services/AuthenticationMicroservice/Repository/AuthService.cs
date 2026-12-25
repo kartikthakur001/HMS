@@ -19,13 +19,15 @@ namespace AuthenticationMicroservice.Repository
 		private readonly CosmosDbContext _context;
 		private readonly IConfiguration _configuration;
 		private readonly UserPasswordService _passwords;
+		private readonly AccountStatusCache _statusCache;
 		private readonly ILogger<AuthService> _logger;
 
-		public AuthService(CosmosDbContext context, IConfiguration configuration, UserPasswordService passwords, ILogger<AuthService> logger)
+		public AuthService(CosmosDbContext context, IConfiguration configuration, UserPasswordService passwords, AccountStatusCache statusCache, ILogger<AuthService> logger)
 		{
 			_context = context;
 			_configuration = configuration;
 			_passwords = passwords;
+			_statusCache = statusCache;
 			_logger = logger;
 		}
 
@@ -137,6 +139,7 @@ namespace AuthenticationMicroservice.Repository
 
 			user.AssignRole(role, patientId, doctorId);
 			await _context.SaveChangesAsync();
+			_statusCache.Invalidate(user.Id);
 
 			_logger.LogInformation(
 				"Role change: user {ActorId} changed user {TargetId} from {OldRole} to {NewRole} (patient record {PatientId}, doctor record {DoctorId})",
@@ -172,6 +175,7 @@ namespace AuthenticationMicroservice.Repository
 			var user = await FindForAdminChange(actingUserId, targetUserId, "disable");
 			user.Disable(DateTime.UtcNow);
 			await _context.SaveChangesAsync();
+			_statusCache.Invalidate(user.Id);
 
 			_logger.LogWarning("Account disabled: user {ActorId} disabled user {TargetId} ({Role}) at {DisabledAt:o}",
 				actingUserId, targetUserId, user.GetEffectiveRole(), user.DisabledAt);
@@ -183,6 +187,7 @@ namespace AuthenticationMicroservice.Repository
 			var user = await FindForAdminChange(actingUserId, targetUserId, "enable");
 			user.Enable();
 			await _context.SaveChangesAsync();
+			_statusCache.Invalidate(user.Id);
 
 			_logger.LogWarning("Account enabled: user {ActorId} re-enabled user {TargetId} ({Role})",
 				actingUserId, targetUserId, user.GetEffectiveRole());
@@ -194,6 +199,14 @@ namespace AuthenticationMicroservice.Repository
 			return await _context.Users
 				.Where(u => u.DisabledAt != null && u.DisabledAt <= cutoffUtc)
 				.ToListAsync();
+		}
+
+		public async Task<IReadOnlySet<Guid>> GetDisabledDoctorIds()
+		{
+			var disabledDoctors = await _context.Users
+				.Where(u => u.DisabledAt != null && u.DoctorId != null)
+				.ToListAsync();
+			return disabledDoctors.Select(u => u.DoctorId!.Value).ToHashSet();
 		}
 
 		private async Task<User> FindForAdminChange(Guid actingUserId, Guid targetUserId, string action)
@@ -226,6 +239,7 @@ namespace AuthenticationMicroservice.Repository
 
 				_context.Users.Remove(user);
 				await _context.SaveChangesAsync();
+				_statusCache.Invalidate(Id);
 			}
 			else
 			{

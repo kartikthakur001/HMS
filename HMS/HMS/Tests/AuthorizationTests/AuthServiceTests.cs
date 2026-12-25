@@ -4,6 +4,7 @@ using AuthenticationMicroservice.Repository;
 using Common.Authorization;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Logging.Abstractions;
 
 namespace AuthorizationTests
@@ -17,6 +18,7 @@ namespace AuthorizationTests
 			.Options);
 
 		private readonly AuthService _auth;
+		private readonly AccountStatusCache _statusCache = new(new MemoryCache(new MemoryCacheOptions()));
 
 		public AuthServiceTests()
 		{
@@ -28,7 +30,7 @@ namespace AuthorizationTests
 				["Jwt:Subject"] = "test-subject",
 			}).Build();
 
-			_auth = new AuthService(_db, config, new UserPasswordService(), NullLogger<AuthService>.Instance);
+			_auth = new AuthService(_db, config, new UserPasswordService(), _statusCache, NullLogger<AuthService>.Instance);
 		}
 
 		[Fact]
@@ -251,6 +253,94 @@ namespace AuthorizationTests
 			var admin = await SeedAdmin();
 
 			await Assert.ThrowsAsync<InvalidOperationException>(() => _auth.RemoveUser(admin));
+		}
+
+		[Fact]
+		public async Task GetDisabledDoctorIds_ListsOnlyDisabledLinkedDoctors()
+		{
+			var admin = await SeedAdmin();
+			var active = await _auth.RegistorUser("Active", "active@test.com", Password);
+			var off = await _auth.RegistorUser("Off", "off@test.com", Password);
+			var activeDoctor = Guid.NewGuid();
+			var offDoctor = Guid.NewGuid();
+			await _auth.AssignRole(admin, active, AppRoles.Doctor, null, activeDoctor);
+			await _auth.AssignRole(admin, off, AppRoles.Doctor, null, offDoctor);
+			await _auth.Disable(admin, off);
+
+			Assert.Equal(offDoctor, Assert.Single(await _auth.GetDisabledDoctorIds()));
+		}
+
+		[Fact]
+		public async Task TokenStatus_IsRefusedRightAfterDisable_AndAcceptedAgainAfterEnable()
+		{
+			var admin = await SeedAdmin();
+			var id = await _auth.RegistorUser("Asha", "asha@test.com", Password);
+			var status = new AccountStatusService(_db, _statusCache);
+			var token = Principal(await _auth.Login(new LoginRequest("asha@test.com", Password)));
+
+			Assert.Null(await status.GetRefusalReasonAsync(token));
+
+			await _auth.Disable(admin, id);
+			Assert.Equal("account is disabled", await status.GetRefusalReasonAsync(token));
+
+			await _auth.Enable(admin, id);
+			Assert.Null(await status.GetRefusalReasonAsync(token));
+		}
+
+		[Fact]
+		public async Task TokenStatus_IsRefusedAfterARoleChange_UntilTheUserSignsInAgain()
+		{
+			var admin = await SeedAdmin();
+			var id = await _auth.RegistorUser("Dev", "dev@test.com", Password);
+			var status = new AccountStatusService(_db, _statusCache);
+			var oldToken = Principal(await _auth.Login(new LoginRequest("dev@test.com", Password)));
+			Assert.Null(await status.GetRefusalReasonAsync(oldToken));
+
+			await _auth.AssignRole(admin, id, AppRoles.Doctor, null, Guid.NewGuid());
+
+			Assert.NotNull(await status.GetRefusalReasonAsync(oldToken));
+			var newToken = Principal(await _auth.Login(new LoginRequest("dev@test.com", Password)));
+			Assert.Null(await status.GetRefusalReasonAsync(newToken));
+		}
+
+		[Fact]
+		public async Task TokenStatus_IsRefusedForADeletedAccount()
+		{
+			var id = await _auth.RegistorUser("Asha", "asha@test.com", Password);
+			var status = new AccountStatusService(_db, _statusCache);
+			var token = Principal(await _auth.Login(new LoginRequest("asha@test.com", Password)));
+			Assert.Null(await status.GetRefusalReasonAsync(token));
+
+			await _auth.RemoveUser(id);
+
+			Assert.Equal("account no longer exists", await status.GetRefusalReasonAsync(token));
+		}
+
+		[Fact]
+		public async Task TokenStatus_AcceptsAnImpersonationTokenOnlyWhileItsAdminIsAnAdmin()
+		{
+			var admin = await SeedAdmin();
+			var id = await _auth.RegistorUser("Asha", "asha@test.com", Password);
+			var status = new AccountStatusService(_db, _statusCache);
+
+			var impersonation = Principal(await _auth.Impersonate(admin, id));
+			Assert.Null(await status.GetRefusalReasonAsync(impersonation));
+
+			var forged = Principal(await _auth.Impersonate(admin, id), impersonatorOverride: id);
+			Assert.NotNull(await status.GetRefusalReasonAsync(forged));
+		}
+
+		// Builds the principal the Mono host would see for a token: claim names as issued, "role" as the role type.
+		private static System.Security.Claims.ClaimsPrincipal Principal(string token, Guid? impersonatorOverride = null)
+		{
+			var claims = new JwtSecurityTokenHandler().ReadJwtToken(token).Claims
+				.Where(c => impersonatorOverride is null || c.Type != AppClaims.ImpersonatorId)
+				.ToList();
+			if (impersonatorOverride is Guid other)
+			{
+				claims.Add(new System.Security.Claims.Claim(AppClaims.ImpersonatorId, other.ToString()));
+			}
+			return new System.Security.Claims.ClaimsPrincipal(new System.Security.Claims.ClaimsIdentity(claims, "Test", AppClaims.UserName, AppClaims.Role));
 		}
 
 		private async Task<Guid> SeedAdmin()

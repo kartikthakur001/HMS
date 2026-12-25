@@ -2,6 +2,7 @@ using AppointmentMicroservice.Commands;
 using AppointmentMicroservice.Controllers;
 using AppointmentMicroservice.Entities;
 using AppointmentMicroservice.Queries;
+using Common.Authorization;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using Moq;
@@ -19,6 +20,7 @@ namespace AuthorizationTests
 		private static readonly AppointmentDto BwithY = new() { AppointmentID = Guid.NewGuid(), PatientID = PatientB, DoctorID = DoctorY };
 
 		private readonly Mock<IMediator> _mediator = new();
+		private readonly Mock<IDisabledRecordLookup> _disabled = new();
 
 		public AppointmentOwnershipTests()
 		{
@@ -26,9 +28,10 @@ namespace AuthorizationTests
 				.ReturnsAsync(new List<AppointmentDto> { AwithX, BwithY });
 			_mediator.Setup(m => m.Send(It.Is<GetAppointmentQuery>(q => q.AppointmentId == AwithX.AppointmentID), It.IsAny<CancellationToken>()))
 				.ReturnsAsync(AwithX);
+			_disabled.Setup(d => d.GetDisabledDoctorIdsAsync(It.IsAny<CancellationToken>())).ReturnsAsync(new HashSet<Guid>());
 		}
 
-		private AppointmentController Controller() => new(_mediator.Object);
+		private AppointmentController Controller() => new(_mediator.Object, _disabled.Object);
 
 		[Fact]
 		public async Task List_AdminSeesAll_PatientAndDoctorSeeOnlyTheirOwn()
@@ -61,6 +64,16 @@ namespace AuthorizationTests
 
 			Assert.IsType<OkObjectResult>(await Controller().As(TestPrincipals.Patient(PatientA)).FixAppointmentAsync(forSelf));
 			Assert.IsType<ForbidResult>(await Controller().As(TestPrincipals.Patient(PatientA)).FixAppointmentAsync(forOther));
+		}
+
+		[Fact]
+		public async Task Book_IsRefusedWithADisabledDoctor()
+		{
+			_disabled.Setup(d => d.GetDisabledDoctorIdsAsync(It.IsAny<CancellationToken>())).ReturnsAsync(new HashSet<Guid> { DoctorX });
+
+			Assert.IsType<BadRequestObjectResult>(await Controller().As(TestPrincipals.Patient(PatientA)).FixAppointmentAsync(NewBooking(PatientA, DoctorX)));
+			Assert.IsType<OkObjectResult>(await Controller().As(TestPrincipals.Patient(PatientA)).FixAppointmentAsync(NewBooking(PatientA, DoctorY)));
+			_mediator.Verify(m => m.Send(It.Is<UpsertAppointmentCommand>(c => c.DoctorID == DoctorX), It.IsAny<CancellationToken>()), Times.Never);
 		}
 
 		[Fact]

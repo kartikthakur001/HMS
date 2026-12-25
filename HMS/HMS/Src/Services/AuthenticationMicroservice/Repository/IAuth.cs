@@ -35,6 +35,9 @@ namespace AuthenticationMicroservice.Repository
 		/// <summary>Logins disabled at or before <paramref name="cutoffUtc"/>: the ones due for purging.</summary>
 		Task<IReadOnlyList<User>> GetUsersDisabledBefore(DateTime cutoffUtc);
 
+		/// <summary>Doctor records whose linked login is disabled.</summary>
+		Task<IReadOnlySet<Guid>> GetDisabledDoctorIds();
+
 		/// <summary>Permanently deletes a login. Throws <see cref="InvalidOperationException"/> for an admin account.</summary>
 		Task RemoveUser(Guid Id);
 	}

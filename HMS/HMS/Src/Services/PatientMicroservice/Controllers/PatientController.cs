@@ -10,22 +10,24 @@ namespace PatientMicroservice.Controllers
 {
 	// Who can do what:
 	//   create record          Patient, once (before an admin has linked them to a record)
-	//   list                   Admin, Doctor
-	//   view one               Admin, Doctor, or the Patient linked to it
+	//   list                   Admin: all. Doctor: patients they have or had an appointment with.
+	//   view one               Admin, the Patient linked to it, or a Doctor who has or had an appointment with them
 	//   update                 the Patient linked to it
 	//   remove                 nobody over HTTP (AppPolicies.HardDelete); admin disables the login instead
-	//   medical record         Doctor
-	//   prescription           Doctor, issued under their own doctor id
-	// Doctors are not yet limited to their own patients; see the PR description.
+	//   medical record         Doctor, for their own patients
+	//   prescription           Doctor, for their own patients, issued under their own doctor id
 	[Authorize]
 	[ApiController]
 	[Route("Patients")]
 	public class PatientController : ControllerBase
 	{
 		private readonly IMediator _mediator;
-		public PatientController(IMediator mediator)
+		private readonly ICareRelationships _careRelationships;
+
+		public PatientController(IMediator mediator, ICareRelationships careRelationships)
 		{
 			_mediator = mediator;
+			_careRelationships = careRelationships;
 		}
 
 		/// <summary>
@@ -53,7 +55,18 @@ namespace PatientMicroservice.Controllers
 		public async Task<List<PatientDto>> GetAllPatientsDataAsync()
 		{
 			var patients = await _mediator.Send(new GetAllPatientsQuery());
-			return patients;
+			if (User.IsAdmin())
+			{
+				return patients;
+			}
+
+			if (User.GetDoctorId() is not Guid doctorId)
+			{
+				return [];
+			}
+
+			var own = await _careRelationships.GetPatientIdsForDoctorAsync(doctorId, HttpContext.RequestAborted);
+			return patients.Where(p => own.Contains(p.PatientId)).ToList();
 		}
 
 		/// <summary>
@@ -64,7 +77,7 @@ namespace PatientMicroservice.Controllers
 		[HttpGet("{id}/GetPatientDataByIdAsync")]
 		public async Task<ActionResult<PatientDto?>> GetPatientDataByIdAsync(Guid id)
 		{
-			if (!User.IsAdmin() && !User.IsInRole(AppRoles.Doctor) && !User.IsPatientFor(id))
+			if (!User.IsAdmin() && !User.IsPatientFor(id) && !await IsOwnPatientOfCallingDoctor(id))
 			{
 				return Forbid();
 			}
@@ -108,6 +121,11 @@ namespace PatientMicroservice.Controllers
 		[HttpPut("AddMedicalRecordAsync")]
 		public async Task<IActionResult> AddMedicalRecordAsync([FromBody] AddMedicalRecordCommand command)
 		{
+			if (!Guid.TryParse(command.PatientID, out var patientId) || !await IsOwnPatientOfCallingDoctor(patientId))
+			{
+				return Forbid();
+			}
+
 			var result = await _mediator.Send(command);
 			return result == null ? NotFound() : Ok(result);
 		}
@@ -117,7 +135,7 @@ namespace PatientMicroservice.Controllers
 		public async Task<IActionResult> AddPrescriptionAsync([FromBody] AddPrescriptionCommand command)
 		{
 			// A doctor can only issue prescriptions in their own name.
-			if (!User.IsDoctorFor(command.DoctorId))
+			if (!User.IsDoctorFor(command.DoctorId) || !await IsOwnPatientOfCallingDoctor(command.PatientID))
 			{
 				return Forbid();
 			}
@@ -125,5 +143,10 @@ namespace PatientMicroservice.Controllers
 			var result = await _mediator.Send(command);
 			return result == null ? NotFound() : Ok(result);
 		}
+
+		private async Task<bool> IsOwnPatientOfCallingDoctor(Guid patientId) =>
+			User.IsInRole(AppRoles.Doctor)
+			&& User.GetDoctorId() is Guid doctorId
+			&& await _careRelationships.IsDoctorsPatientAsync(doctorId, patientId, HttpContext.RequestAborted);
 	}
 }

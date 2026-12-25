@@ -10,7 +10,8 @@ namespace DoctorMicroservice.Controllers
 {
     // Who can do what:
     //   create record     Admin (AppPolicies.ManageDirectory)
-    //   list / view       any signed-in user (patients need to pick a doctor)
+    //   list / view       any signed-in user (patients need to pick a doctor); doctors whose login is
+    //                     disabled are hidden from everyone but Admin
     //   update profile    the Doctor linked to the record
     //   remove            nobody over HTTP (AppPolicies.HardDelete); admin disables the login instead
     //   schedules         the Doctor linked to the record
@@ -20,10 +21,12 @@ namespace DoctorMicroservice.Controllers
     public class DoctorController : ControllerBase
     {
         private readonly IMediator _mediator;
+        private readonly IDisabledRecordLookup _disabledRecords;
 
-        public DoctorController(IMediator mediator)
+        public DoctorController(IMediator mediator, IDisabledRecordLookup disabledRecords)
         {
             _mediator = mediator;
+            _disabledRecords = disabledRecords;
         }
 
         /// <summary>
@@ -48,7 +51,13 @@ namespace DoctorMicroservice.Controllers
         public async Task<List<DoctorDto>> GetAllDoctorsAsync()
         {
             var doctors = await _mediator.Send(new GetAllDoctorsQuery());
-            return doctors;
+            if (User.IsAdmin())
+            {
+                return doctors;
+            }
+
+            var disabled = await _disabledRecords.GetDisabledDoctorIdsAsync(HttpContext.RequestAborted);
+            return doctors.Where(d => !disabled.Contains(d.DoctorID)).ToList();
         }
 
         /// <summary>
@@ -59,6 +68,12 @@ namespace DoctorMicroservice.Controllers
         [HttpGet("{id}/GetDoctorByIdAsync")]
         public async Task<DoctorDto?> GetDoctorByIdAsync(Guid id)
         {
+            if (!User.IsAdmin() && (await _disabledRecords.GetDisabledDoctorIdsAsync(HttpContext.RequestAborted)).Contains(id))
+            {
+                // Same answer as an unknown doctor, so booking through the appointment service fails too.
+                return null;
+            }
+
             var doctor = await _mediator.Send(new GetDoctorQuery(id));
             return doctor == null ? null : doctor;
         }

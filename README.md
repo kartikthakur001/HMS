@@ -126,15 +126,15 @@ Every token carries a `role` claim: `Patient`, `Doctor` or `Admin`. Patient and 
 
 | Action | Patient | Doctor | Admin |
 | --- | --- | --- | --- |
-| View doctors | Yes | Yes | Yes |
-| View patients | Own record | All | All |
+| View doctors | Active doctors | Active doctors | All |
+| View patients | Own record | Their patients (any appointment with them) | All |
 | View appointments | Own | Own (appointments with them) | All |
-| Book an appointment | Own record only | No | No |
+| Book an appointment | Own record only, never with a disabled doctor | No | No |
 | Change appointment status or details | No | Own | No |
 | Cancel an appointment | Own | Own | No |
 | Edit own profile | Own patient record | Own doctor record | No |
 | Create own patient record | Before being linked | No | No |
-| Add medical record or prescription | No | Yes (prescriptions in their own name) | No |
+| Add medical record or prescription | No | Their patients (prescriptions in their own name) | No |
 | Manage schedule | No | Own | No |
 | Add a doctor record | No | No | Yes |
 | Assign roles and link records | No | No | Yes (not their own, never Admin) |
@@ -142,6 +142,8 @@ Every token carries a `role` claim: `Patient`, `Doctor` or `Admin`. Patient and 
 | Impersonate a user | No | No | Yes (never an admin) |
 
 Any endpoint without its own rule still requires a signed-in user.
+
+Every request also checks the token against the account. A token is refused once its account is disabled or deleted, or once its role or linked record has changed, without waiting for it to expire. The account state is cached for 30 seconds per user, and the cache entry is dropped whenever the admin changes that account, so with one running instance the change applies on the next request. With several instances, the others notice within 30 seconds. Tokens issued before this change carry no role and are refused, so everyone signs in once more.
 
 ### Admin account
 
@@ -162,12 +164,12 @@ Elsewhere, use the environment variables `Admin__Email`, `Admin__Password` and `
 
 ### Disabling and removing accounts
 
-`POST /Auth/{userId}/DisableAsync` stops a doctor or patient login from signing in. `POST /Auth/{userId}/EnableAsync` undoes it. A login that stays disabled for the grace period is purged:
+`POST /Auth/{userId}/DisableAsync` stops a doctor or patient login from signing in, and refuses its existing tokens. `POST /Auth/{userId}/EnableAsync` undoes it. While a doctor's login is disabled, that doctor is hidden from doctor search for everyone but the admin and can't be booked. Their existing appointments are left as they are, so re-enabling restores everything. A login that stays disabled for the grace period is purged:
 
 - The login is deleted.
 - The linked patient record keeps its clinical data (gender, medical history, allergies, blood type, prescription, medical record). Its name becomes "Removed patient", and its date of birth, phone, email, address and emergency contact are cleared.
 - The linked doctor record keeps its specialization and hospital affiliation. Its name becomes "Removed doctor", its licence number and contact info are cleared, and its schedule slots are removed.
-- Appointments keep their ids and dates, with the stored names replaced the same way.
+- Appointments keep their ids and dates, with the stored names replaced the same way. A purged doctor's appointments that are still in the future are marked `NotBooked`.
 
 | Setting | Default | Meaning |
 | --- | --- | --- |
