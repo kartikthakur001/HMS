@@ -169,7 +169,7 @@ namespace Common.EventBus.EventBusServiceBus
                         {
                             if (scope.ResolveOptional(subscription.HandlerType) is not IDynamicIntegrationEventHandler handler) continue;
                             dynamic eventData = JObject.Parse(message);
-                            await handler.handle(eventData);
+                            await handler.Handle(eventData);
                         }
                         else
                         {
