@@ -1,0 +1,23 @@
+name: Build
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    types: [opened, synchronize, reopened]
+jobs:
+  build:
+    name: Build and test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Restore
+        run: dotnet restore HMS/HMS/HMS.sln
+      - name: Build
+        run: dotnet build HMS/HMS/HMS.sln --no-restore --configuration Release
+      - name: Test
+        run: dotnet test HMS/HMS/HMS.sln --no-build --configuration Release --verbosity normal
