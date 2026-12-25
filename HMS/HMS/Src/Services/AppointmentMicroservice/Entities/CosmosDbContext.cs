@@ -7,6 +7,11 @@ namespace AppointmentMicroservice.Entities
 	{
 		public DbSet<Appointment> Appointments { get; set; }
 
+		public CosmosDbContext() { }
+
+		// The Mono host passes options built from CosmosdbSettings; the standalone service still uses OnConfiguring.
+		public CosmosDbContext(DbContextOptions<CosmosDbContext> options) : base(options) { }
+
 		protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
 		{
 			// Check if the options builder is not configured

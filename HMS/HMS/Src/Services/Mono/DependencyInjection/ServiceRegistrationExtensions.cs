@@ -12,6 +12,7 @@ using PatientClient;
 using PatientMicroservice.Commands;
 using PatientMicroservice.Repository;
 using Common.ClientService;
+using Common.Hosting;
 
 namespace Mono.DependencyInjection
 {
@@ -27,7 +28,6 @@ namespace Mono.DependencyInjection
 			services.AddScoped<IPatientServiceClient, PatientServiceClient>();
 			services.AddScoped<IDoctorServiceClient, DoctorServiceClient>();
 			services.AddScoped<IClientService, ClientService>();
-			services.AddScoped<AppointmentMicroservice.Entities.CosmosDbContext>();
 			services.AddSingleton<IHostedService, DbStarterService>();
 			services.AddControllers().AddApplicationPart(typeof(AppointmentMicroservice.Controllers.AppointmentController).Assembly);
 			services.AddFluentValidationAutoValidation();
@@ -48,7 +48,6 @@ namespace Mono.DependencyInjection
 			services.AddSingleton(TimeProvider.System);
 			services.AddSingleton<AccountStatusCache>();
 			services.AddScoped<AccountStatusService>();
-			services.AddScoped<AuthenticationMicroservice.Entities.CosmosDbContext>();
 			services.AddSingleton<IHostedService, DbStarterService>();
 			services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(AuthService).Assembly));
 			services.AddControllers().AddApplicationPart(typeof(AuthenticationMicroservice.Controllers.AuthController).Assembly);
@@ -67,7 +66,6 @@ namespace Mono.DependencyInjection
 			services.AddHttpClient();
 			services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(DoctorRepository).Assembly));
 			services.AddScoped<IDoctorRepository, DoctorRepository>();
-			services.AddScoped<DoctorMicroservice.Entities.CosmosDbContext>();
 			services.AddSingleton<IHostedService, DbStarterService>();
 			services.AddControllers().AddApplicationPart(typeof(DoctorMicroservice.Controllers.DoctorController).Assembly);
 			services.AddFluentValidationAutoValidation();
@@ -89,7 +87,6 @@ namespace Mono.DependencyInjection
 			services.AddScoped<IPatientRepository, PatientRepository>();
 			services.AddScoped<IDoctorServiceClient, DoctorServiceClient>();
             services.AddScoped<IClientService, ClientService>();
-			services.AddScoped<PatientMicroservice.Entities.CosmosDbContext>();
 			services.AddSingleton<IHostedService, DbStarterService>();
 			services.AddControllers().AddApplicationPart(typeof(PatientMicroservice.Controllers.PatientController).Assembly);
 			services.AddFluentValidationAutoValidation();
@@ -101,6 +98,17 @@ namespace Mono.DependencyInjection
 	
 			return services;
 		}
+		// One registration per service's context, all pointed at the database in CosmosdbSettings.
+		// Registered here rather than in each Add*Service so the connection comes from configuration, not code.
+		public static IServiceCollection AddCosmosContexts(this IServiceCollection services, CosmosDbSettings settings)
+		{
+			services.AddDbContext<AppointmentMicroservice.Entities.CosmosDbContext>(settings.Apply);
+			services.AddDbContext<AuthenticationMicroservice.Entities.CosmosDbContext>(settings.Apply);
+			services.AddDbContext<DoctorMicroservice.Entities.CosmosDbContext>(settings.Apply);
+			services.AddDbContext<PatientMicroservice.Entities.CosmosDbContext>(settings.Apply);
+			return services;
+		}
+
 		public static IServiceCollection AddClientService(this IServiceCollection services, ClientServiceSettings settings)
 		{
 			foreach (var key in settings.Apis.Keys)

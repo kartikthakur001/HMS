@@ -23,4 +23,13 @@
     <ProjectReference Include="..\AppointmentMicroservice\AppointmentMicroservice.csproj" />
   </ItemGroup>
 
+  <!-- The services Mono references are web projects with their own appsettings*.json. Only Mono's belong in its
+       publish output. Without this, publish fails with NETSDK1152, or, with that check off, an arbitrary copy wins. -->
+  <Target Name="ExcludeReferencedAppSettingsFromPublish" AfterTargets="ComputeFilesToPublish" BeforeTargets="_HandleFileConflictsForPublish">
+    <ItemGroup>
+      <_ReferencedAppSettings Include="@(ResolvedFileToPublish)" Condition="$([System.String]::Copy('%(ResolvedFileToPublish.RelativePath)').StartsWith('appsettings')) And !$([System.String]::Copy('%(ResolvedFileToPublish.FullPath)').StartsWith('$(MSBuildThisFileDirectory)'))" />
+      <ResolvedFileToPublish Remove="@(_ReferencedAppSettings)" />
+    </ItemGroup>
+  </Target>
+
 </Project>
