@@ -15,7 +15,7 @@ Only the Mono host is deployed. It already contains the Auth, Doctor, Patient an
 
 Two workflows run on pushes to `main`, and you can also start them by hand from the Actions tab:
 
-- **Deploy API (demo)** (`.github/workflows/deploy-api.yml`) runs when `HMS/**` changes. It restores, runs the tests, publishes the Mono host, deploys it with the publish profile, then smoke-tests `POST /Auth/ValidateUserAsync`.
+- **Deploy API (demo)** (`.github/workflows/deploy-api.yml`) runs when `HMS/**` changes. It restores, runs the tests, publishes the Mono host, signs in to Azure with OpenID Connect (no stored secret), deploys, then smoke-tests `POST /Auth/ValidateUserAsync`.
 - **Deploy frontend (demo)** (`.github/workflows/deploy-frontend.yml`) runs when `frontend/**` changes. It lints, builds with `VITE_API_BASE_URL` and uploads `dist/` to Cloudflare Pages.
 
 Each workflow starts with a **Check deploy settings** job. If any variable or secret below is missing, the deploy job is skipped, the run stays green and a notice lists what's missing. Pull requests never deploy.
@@ -73,7 +73,7 @@ Each signed-in API request costs about one or two Redis commands, plus the clien
 ## 3. App Service (Free F1)
 
 1. Create a **Web App**: Publish **Code**, Runtime stack **.NET 10 (LTS)**, Operating system **Linux**, your region, and pricing plan **Free F1**. If F1 isn't offered, try another region.
-2. On the **Deployment** tab, leave continuous deployment off (the GitHub workflow deploys), and set **Basic authentication** to **Enable**, since the publish profile needs it.
+2. On the **Deployment** tab, leave continuous deployment off (the GitHub workflow deploys). **Basic authentication** can stay **Disable**: the workflow deploys with a Microsoft Entra token, not a publish profile.
 3. After it's created, note the app's URL from **Overview** (`https://<something>.azurewebsites.net`, sometimes with a region suffix). You need it for the settings below and for `VITE_API_BASE_URL`.
 4. Under **Settings → Environment variables → App settings**, add:
 
@@ -88,12 +88,11 @@ Each signed-in API request costs about one or two Redis commands, plus the clien
    | `ClientServiceSettings__Apis__DoctorMicroservice__BaseUrl` | `https://<your-app-url>/Doctors/` |
    | `ClientServiceSettings__Apis__PatientMicroservice__BaseUrl` | `https://<your-app-url>/Patients/` |
    | `Cors__AllowedOrigins__0` | `https://<your-pages-project>.pages.dev` (from step 4, no trailing slash) |
-   | `WEBSITE_WEBDEPLOY_USE_SCM` | `true` (Azure asks for this on Linux before you download the publish profile) |
    | `EventBus__RabbitMQ__ConnectionString` | Optional. The broker's `amqps://` URL (see [Events and live notifications](#events-and-live-notifications)). Leave it out to use the in-process bus. |
 
    The two `ClientServiceSettings` URLs matter because the Mono host calls its own Doctors and Patients endpoints over HTTP. Left at their `localhost` defaults, those calls fail.
 5. Under **Settings → Configuration → General settings**, set **Startup Command** to `dotnet Mono.dll` and turn **HTTPS Only** and **Web sockets** on. Web sockets is off by default; without it live notifications fall back to slower transports. The Mono host references the other service projects, so the publish folder can hold more than one `.runtimeconfig.json`, and naming the entry point avoids App Service picking the wrong one.
-6. Save. Then, on **Overview**, choose **Download publish profile** and keep the file for step 5.
+6. Save.
 7. Give the app access to Cosmos DB without a key:
    1. Under **Settings → Identity → System assigned**, set **Status** to **On** and save. Copy the **Object (principal) ID**.
    2. In **Cloud Shell** again, run, with your names and that ID:
@@ -110,6 +109,11 @@ Each signed-in API request costs about one or two Redis commands, plus the clien
    `00000000-0000-0000-0000-000000000002` is the built-in **Cosmos DB Built-in Data Contributor** role: read and write items in every container of that one account. It doesn't include the account keys or any management action. The portal has no screen for this kind of role assignment, which is why it's a CLI command. It can take a few minutes to apply.
 
    Local development keeps working as before: `appsettings.json` sets the emulator's key, and whenever `CosmosdbSettings:Key` is set the API uses it instead of a managed identity.
+8. Let GitHub deploy without a secret (OpenID Connect):
+   1. Create a **Managed Identity** (user-assigned) in the same resource group, for example `hms-demo-deploy`. It's free.
+   2. On it, open **Settings → Federated credentials → Add credential**. Scenario **GitHub Actions deploying Azure resources**, organization `<your GitHub user>`, repository `<repo>`, entity **Branch**, branch `main`. The subject it builds is `repo:<user>/<repo>:ref:refs/heads/main`, so only workflow runs on `main` of that one repo can sign in as it.
+   3. On the **web app** (not the resource group), open **Access control (IAM) → Add role assignment**, pick **Website Contributor**, then **Managed identity** and the identity from step 8.1. Scoped to the app, it can deploy to and restart that app and nothing else.
+   4. From the identity's **Overview**, copy the **Client ID**, and the **Tenant ID** and **Subscription ID** shown on it or on the subscription. None of the three is a secret.
 
 ## 4. Cloudflare Pages
 
@@ -127,7 +131,6 @@ In the repo, open **Settings → Secrets and variables → Actions**.
 
 | Name | Value |
 | --- | --- |
-| `AZURE_WEBAPP_PUBLISH_PROFILE` | Full contents of the publish profile file from step 3 |
 | `CLOUDFLARE_API_TOKEN` | Token from step 4 |
 
 **Variables** (names and public URLs, not secret):
@@ -135,6 +138,9 @@ In the repo, open **Settings → Secrets and variables → Actions**.
 | Name | Value |
 | --- | --- |
 | `AZURE_WEBAPP_NAME` | The App Service app name |
+| `AZURE_CLIENT_ID` | Client ID of the deploy identity from step 3.8 |
+| `AZURE_TENANT_ID` | Your Microsoft Entra tenant ID |
+| `AZURE_SUBSCRIPTION_ID` | Your Azure subscription ID |
 | `CLOUDFLARE_ACCOUNT_ID` | Account ID from step 4 |
 | `CLOUDFLARE_PAGES_PROJECT` | Pages project name from step 4 |
 | `VITE_API_BASE_URL` | The App Service URL, for example `https://hms-demo.azurewebsites.net` |
@@ -190,14 +196,15 @@ These figures come from each provider's documentation as of December 2026 unless
 | Login works, but doctor or patient pages fail | The `ClientServiceSettings__Apis__*__BaseUrl` settings still point at `localhost` |
 | App won't start, log mentions `EventBus:RabbitMQ:ConnectionString` | The value isn't an `amqp://` or `amqps://` URI |
 | Cancellations save, but nobody gets a live notice | **Web sockets** is off, or more than 5 tabs are connected (F1 limit). With RabbitMQ, check `hms.mono.dead` in the broker's console for failed handlers |
-| Deploy step fails with 401 | Basic authentication is off, or the publish profile was downloaded before `WEBSITE_WEBDEPLOY_USE_SCM` was set; download it again |
+| Azure sign-in step fails with `AADSTS700213` or "no matching federated identity record" | The run isn't on `main`, or the federated credential's repo or branch doesn't match exactly |
+| Deploy step fails with 403 | The deploy identity has no **Website Contributor** role on the app, or it's still applying |
 
 The app's **Log stream** in the Azure portal shows startup errors.
 
 ## Trade-offs behind these choices
 
 - **App Service F1 over a non-Azure free host.** It keeps the API, Cosmos DB and their network in one Azure region and matches the stack. The cost is cold starts and the daily CPU quota. A paid Basic plan removes both, adds Always On, and needs no code change.
-- **Publish profile over OpenID Connect.** A publish profile is one secret and two clicks. OpenID Connect avoids a long-lived credential but needs an Entra app registration, a federated credential and a role assignment. For a demo, the publish profile is the smaller setup; switching later only changes the deploy step (a reversible choice).
+- **OpenID Connect over a publish profile.** A publish profile is a long-lived password that has to be copied into GitHub and needs basic authentication on. OpenID Connect stores nothing: each run gets a token that Azure accepts only from `main` of this repo, and the identity can touch only this one app. The cost is a one-time setup of a managed identity, a federated credential and a role assignment.
 - **Shared database throughput.** It keeps all four containers inside the free 1000 RU/s. The cost is that one busy container can slow the others, which doesn't matter at demo scale.
 - **Managed identity over the account key.** No Cosmos secret exists in App Service, GitHub or anyone's clipboard, and the access can be removed by deleting one role assignment. The cost is the one-time CLI step and creating the containers by hand, because this sign-in can't create them.
 - **Gateway connection mode.** It adds a small amount of latency per Cosmos call compared with Direct mode, in exchange for staying well inside F1's 600 outbound connections.
