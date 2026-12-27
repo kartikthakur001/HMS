@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { NavLink, Outlet, useNavigate } from 'react-router'
 import { useAuth } from '../auth/useAuth'
 import { HOME_BY_ROLE } from '../auth/session'
@@ -29,27 +29,73 @@ function ImpersonationBanner({ name, expiresAt, onEnd }: Readonly<{ name: string
   )
 }
 
+// Below 800px wide (phones, small tablets) the side menu becomes a drawer behind a menu button,
+// and a top bar keeps the user's name, role and Sign out in view. Desktop layout is unchanged.
+// The breakpoint lives in index.css (@media (max-width: 799px)); keep the two in step.
 export function AppShell() {
   const { session, logout, endImpersonation } = useAuth()
   const navigate = useNavigate()
   const { notifications, dismiss } = useLiveNotifications(session)
+  const [menuOpen, setMenuOpen] = useState(false)
+  const menuButton = useRef<HTMLButtonElement>(null)
+
+  useEffect(() => {
+    if (!menuOpen) return
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return
+      setMenuOpen(false)
+      menuButton.current?.focus()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [menuOpen])
+
   if (!session) return null
 
+  const closeMenu = () => setMenuOpen(false)
   const endSession = () => {
     endImpersonation()
     navigate('/admin/users', { replace: true })
   }
 
   return (
-    <div className="shell">
-      <nav className="sidebar" aria-label="Main">
+    <div className={menuOpen ? 'shell menu-open' : 'shell'}>
+      <header className="topbar">
+        <button
+          ref={menuButton}
+          type="button"
+          className="menu-btn"
+          aria-expanded={menuOpen}
+          aria-controls="main-nav"
+          aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+          onClick={() => setMenuOpen((open) => !open)}
+        >
+          <span className="menu-icon" aria-hidden="true" />
+        </button>
+        <span className="logo" aria-hidden="true">+</span>
+        <div className="topbar-who">
+          <span className="user-name">{session.userName}</span>
+          <span className="role-chip">{session.role}</span>
+        </div>
+        <button type="button" className="btn btn-outline" onClick={logout}>
+          Sign out
+        </button>
+      </header>
+      {menuOpen && <div className="scrim" aria-hidden="true" onClick={closeMenu} />}
+      <nav id="main-nav" className="sidebar" aria-label="Main">
         <div className="brand">
           <span className="logo" aria-hidden="true">+</span>
           <span>HMS</span>
           <span className="role-chip">{session.role}</span>
         </div>
         {NAV_BY_ROLE[session.role].map((item) => (
-          <NavLink key={item.to} to={item.to} end={item.to === HOME_BY_ROLE[session.role]} className="nav-link">
+          <NavLink
+            key={item.to}
+            to={item.to}
+            end={item.to === HOME_BY_ROLE[session.role]}
+            className="nav-link"
+            onClick={closeMenu}
+          >
             {item.label}
           </NavLink>
         ))}

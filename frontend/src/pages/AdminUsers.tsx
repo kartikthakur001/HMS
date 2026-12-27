@@ -50,7 +50,7 @@ export function AdminUsers() {
       )}
       {state.kind === 'ready' && (
         <div className="table-wrap">
-          <table className="table">
+          <table className="table table-cards">
             <thead>
               <tr>
                 <th scope="col">Name</th>
@@ -65,11 +65,11 @@ export function AdminUsers() {
             <tbody>
               {state.users.map((user) => (
                 <tr key={user.id}>
-                  <td>{user.name}</td>
-                  <td>{user.email}</td>
-                  <td>{user.role}</td>
-                  <td>{user.disabledAt ? `Disabled since ${new Date(user.disabledAt).toLocaleDateString()}` : 'Active'}</td>
-                  <td>
+                  <td className="cell-primary">{user.name}</td>
+                  <td data-label="Email">{user.email}</td>
+                  <td data-label="Role">{user.role}</td>
+                  <td data-label="Status">{user.disabledAt ? `Disabled since ${new Date(user.disabledAt).toLocaleDateString()}` : 'Active'}</td>
+                  <td className="cell-actions">
                     {user.role !== 'Admin' && !user.disabledAt && (
                       <button type="button" className="btn btn-soft" onClick={() => actAs(user)}>
                         Impersonate
