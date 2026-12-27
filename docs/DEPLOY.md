@@ -20,7 +20,7 @@ Two workflows run on pushes to `main`, and you can also start them by hand from 
 
 Each workflow starts with a **Check deploy settings** job. If any variable or secret below is missing, the deploy job is skipped, the run stays green and a notice lists what's missing. Pull requests never deploy.
 
-App secrets (JWT key, admin password, Cosmos key, Redis password) live only in App Service settings. GitHub holds just the two deploy credentials.
+App secrets (JWT key, admin password, Redis password) live only in App Service settings. There is no Cosmos DB key to store: the API signs in to Cosmos DB with the app's managed identity (step 3.7). GitHub holds just the two deploy credentials.
 
 ## Before you start
 
@@ -42,9 +42,12 @@ Each link is the provider's own page.
 1. In the Azure portal, create **Azure Cosmos DB for NoSQL**.
 2. On **Basics**: Capacity mode **Provisioned throughput**, **Apply Free Tier Discount**: Apply, and tick **Limit total account throughput**. That limit caps the account at the free 1000 RU/s, so a mistake fails loudly instead of billing you.
 3. When it's created, open **Data Explorer**, choose **New Database**, name it `HMS`, tick **Provision throughput** (shared across containers) and set **Manual 1000 RU/s**.
-4. Open **Keys** and copy the **URI** and **Primary key** for step 3.
+4. In the `HMS` database, choose **New Container** four times, with these IDs, each with partition key `/__partitionKey` and no dedicated throughput: `Appointments`, `Doctors`, `Patients`, `Users`.
+5. Open **Overview** and copy the **URI** for step 3. You don't need the keys.
 
-Do step 3 before the API's first start. On startup the API creates four containers (Appointments, Doctors, Patients, Users). In a shared-throughput database they share the free 1000 RU/s. Without that database, each container would ask for its own 400 RU/s, and with the account limit on, the third one fails and the app doesn't start.
+The API signs in with a managed identity, and that kind of sign-in can read and write items but can't create databases or containers. So both must exist before the first start; if a container is missing, the app stops at startup and names it. Sharing the database's throughput keeps all four inside the free 1000 RU/s. Without it, each container would ask for its own 400 RU/s, and with the account limit on, the third one would fail.
+
+`/__partitionKey` is the path EF Core uses when an entity type sets no partition key, so it has to match exactly.
 
 ## 2. Upstash Redis
 
@@ -70,7 +73,6 @@ Each signed-in API request costs about one or two Redis commands, plus the clien
    | `Admin__Email` | Your admin login email |
    | `Admin__Password` | 12 to 128 characters |
    | `CosmosdbSettings__Account` | Cosmos DB URI from step 1 |
-   | `CosmosdbSettings__Key` | Cosmos DB primary key from step 1 |
    | `CosmosdbSettings__ConnectionMode` | `Gateway` (uses fewer outbound connections; F1 allows 600) |
    | `RedisCacheOptions__Configuration` | Upstash connection string from step 2 |
    | `ClientServiceSettings__Apis__DoctorMicroservice__BaseUrl` | `https://<your-app-url>/Doctors/` |
@@ -81,6 +83,22 @@ Each signed-in API request costs about one or two Redis commands, plus the clien
    The two `ClientServiceSettings` URLs matter because the Mono host calls its own Doctors and Patients endpoints over HTTP. Left at their `localhost` defaults, those calls fail.
 5. Under **Settings → Configuration → General settings**, set **Startup Command** to `dotnet Mono.dll` and turn **HTTPS Only** on. The Mono host references the other service projects, so the publish folder can hold more than one `.runtimeconfig.json`, and naming the entry point avoids App Service picking the wrong one.
 6. Save. Then, on **Overview**, choose **Download publish profile** and keep the file for step 5.
+7. Give the app access to Cosmos DB without a key:
+   1. Under **Settings → Identity → System assigned**, set **Status** to **On** and save. Copy the **Object (principal) ID**.
+   2. Open **Cloud Shell** (Bash) from the portal's top bar and run, with your names and that ID:
+
+      ```bash
+      az cosmosdb sql role assignment create \
+        --resource-group <resource-group> \
+        --account-name <cosmos-account> \
+        --role-definition-id 00000000-0000-0000-0000-000000000002 \
+        --principal-id <object-id> \
+        --scope "/"
+      ```
+
+   `00000000-0000-0000-0000-000000000002` is the built-in **Cosmos DB Built-in Data Contributor** role: read and write items in every container of that one account. It doesn't include the account keys or any management action. The portal has no screen for this kind of role assignment, which is why it's a CLI command. It can take a few minutes to apply.
+
+   Local development keeps working as before: `appsettings.json` sets the emulator's key, and whenever `CosmosdbSettings:Key` is set the API uses it instead of a managed identity.
 
 ## 4. Cloudflare Pages
 
@@ -113,7 +131,7 @@ In the repo, open **Settings → Secrets and variables → Actions**.
 ## 6. First deploy and check
 
 1. In **Actions**, run **Deploy API (demo)**, then **Deploy frontend (demo)**. The manual Run button appears once these workflows are on `main`.
-2. The API run ends with a smoke test that expects HTTP 400 or 401 from the login endpoint. The first start creates the containers and can take a minute.
+2. The API run ends with a smoke test that expects HTTP 400 or 401 from the login endpoint. The first start checks the containers and can take a minute.
 3. Open `https://<project-name>.pages.dev` and sign in with `Admin__Email` and `Admin__Password`.
 
 ## What to expect on the free tiers
@@ -136,7 +154,8 @@ These figures come from each provider's documentation as of December 2026 unless
 | --- | --- |
 | API returns 403 everywhere | Free tier CPU or bandwidth quota used up for the day |
 | App won't start, log mentions `Jwt:Key` or `CosmosdbSettings` | That app setting is missing; the API checks both at startup |
-| App won't start, Cosmos error about throughput | The `HMS` database wasn't created with shared throughput before the first start (step 1.3) |
+| App won't start, log says `HMS` is missing containers | Create the ones it names (step 1.4) |
+| App starts, but every Cosmos call fails with 403 | The managed identity is off, or its role assignment is missing or still applying (step 3.7) |
 | Browser console shows a CORS error | `Cors__AllowedOrigins__0` doesn't exactly match the Pages URL (scheme, no trailing slash) |
 | Login works, but doctor or patient pages fail | The `ClientServiceSettings__Apis__*__BaseUrl` settings still point at `localhost` |
 | Deploy step fails with 401 | Basic authentication is off, or the publish profile was downloaded before `WEBSITE_WEBDEPLOY_USE_SCM` was set; download it again |
@@ -148,4 +167,5 @@ The app's **Log stream** in the Azure portal shows startup errors.
 - **App Service F1 over a non-Azure free host.** It keeps the API, Cosmos DB and their network in one Azure region and matches the stack. The cost is cold starts and the daily CPU quota. A paid Basic plan removes both, adds Always On, and needs no code change.
 - **Publish profile over OpenID Connect.** A publish profile is one secret and two clicks. OpenID Connect avoids a long-lived credential but needs an Entra app registration, a federated credential and a role assignment. For a demo, the publish profile is the smaller setup; switching later only changes the deploy step (a reversible choice).
 - **Shared database throughput.** It keeps all four containers inside the free 1000 RU/s. The cost is that one busy container can slow the others, which doesn't matter at demo scale.
+- **Managed identity over the account key.** No Cosmos secret exists in App Service, GitHub or anyone's clipboard, and the access can be removed by deleting one role assignment. The cost is the one-time CLI step and creating the containers by hand, because this sign-in can't create them.
 - **Gateway connection mode.** It adds a small amount of latency per Cosmos call compared with Direct mode, in exchange for staying well inside F1's 600 outbound connections.
