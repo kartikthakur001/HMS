@@ -102,6 +102,8 @@ namespace Mono.DependencyInjection
 		// Registered here rather than in each Add*Service so the connection comes from configuration, not code.
 		public static IServiceCollection AddCosmosContexts(this IServiceCollection services, CosmosDbSettings settings)
 		{
+			// DbStarterService reads it to choose between creating containers (key) and checking they exist (Entra ID).
+			services.AddSingleton(settings);
 			services.AddDbContext<AppointmentMicroservice.Entities.CosmosDbContext>(settings.Apply);
 			services.AddDbContext<AuthenticationMicroservice.Entities.CosmosDbContext>(settings.Apply);
 			services.AddDbContext<DoctorMicroservice.Entities.CosmosDbContext>(settings.Apply);
