@@ -41,11 +41,21 @@ Each link is the provider's own page.
 
 1. In the Azure portal, create **Azure Cosmos DB for NoSQL**.
 2. On **Basics**: Capacity mode **Provisioned throughput**, **Apply Free Tier Discount**: Apply, and tick **Limit total account throughput**. That limit caps the account at the free 1000 RU/s, so a mistake fails loudly instead of billing you.
-3. When it's created, open **Data Explorer**, choose **New Database**, name it `HMS`, tick **Provision throughput** (shared across containers) and set **Manual 1000 RU/s**.
-4. In the `HMS` database, choose **New Container** four times, with these IDs, each with partition key `/__partitionKey` and no dedicated throughput: `Appointments`, `Doctors`, `Patients`, `Users`.
+3. When it's created, open **Cloud Shell** (Bash) from the portal's top bar. If it asks about storage, pick **No storage account required**, so nothing is billed. Then create the `HMS` database with shared throughput and its four containers, with your names:
+
+   ```bash
+   RG=<resource-group>; ACC=<cosmos-account>
+   az cosmosdb sql database create -g $RG -a $ACC -n HMS --throughput 1000
+   for c in Appointments Doctors Patients Users; do
+     az cosmosdb sql container create -g $RG -a $ACC -d HMS -n $c -p /__partitionKey
+   done
+   ```
+
+   This is a CLI step because Data Explorer's New Database form no longer offers shared throughput.
+4. Check in **Data Explorer** that `HMS` shows the four containers.
 5. Open **Overview** and copy the **URI** for step 3. You don't need the keys.
 
-The API signs in with a managed identity, and that kind of sign-in can read and write items but can't create databases or containers. So both must exist before the first start; if a container is missing, the app stops at startup and names it. Sharing the database's throughput keeps all four inside the free 1000 RU/s. Without it, each container would ask for its own 400 RU/s, and with the account limit on, the third one would fail.
+The API signs in with a managed identity, and that kind of sign-in can read and write items but can't create databases or containers. So both must exist before the first start; if a container is missing, the app stops at startup and names it. Sharing the database's throughput keeps all four inside the free 1000 RU/s. With container throughput instead, each container needs at least 400 RU/s, and with the account limit on, the third one would fail.
 
 `/__partitionKey` is the path EF Core uses when an entity type sets no partition key, so it has to match exactly.
 
@@ -85,7 +95,7 @@ Each signed-in API request costs about one or two Redis commands, plus the clien
 6. Save. Then, on **Overview**, choose **Download publish profile** and keep the file for step 5.
 7. Give the app access to Cosmos DB without a key:
    1. Under **Settings → Identity → System assigned**, set **Status** to **On** and save. Copy the **Object (principal) ID**.
-   2. Open **Cloud Shell** (Bash) from the portal's top bar and run, with your names and that ID:
+   2. In **Cloud Shell** again, run, with your names and that ID:
 
       ```bash
       az cosmosdb sql role assignment create \
@@ -154,7 +164,7 @@ These figures come from each provider's documentation as of December 2026 unless
 | --- | --- |
 | API returns 403 everywhere | Free tier CPU or bandwidth quota used up for the day |
 | App won't start, log mentions `Jwt:Key` or `CosmosdbSettings` | That app setting is missing; the API checks both at startup |
-| App won't start, log says `HMS` is missing containers | Create the ones it names (step 1.4) |
+| App won't start, log says `HMS` is missing containers | Create the ones it names (step 1.3) |
 | App starts, but every Cosmos call fails with 403 | The managed identity is off, or its role assignment is missing or still applying (step 3.7) |
 | Browser console shows a CORS error | `Cors__AllowedOrigins__0` doesn't exactly match the Pages URL (scheme, no trailing slash) |
 | Login works, but doctor or patient pages fail | The `ClientServiceSettings__Apis__*__BaseUrl` settings still point at `localhost` |
