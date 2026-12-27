@@ -14,6 +14,11 @@ React + TypeScript + Vite. One login for patients, doctors and admins; the role 
 - **Login** against `POST /Auth/ValidateUserAsync`, then a redirect to `/patient`, `/doctor` or `/admin` by the token's `role` claim.
 - **Route guards** (`src/routes/RequireRole.tsx`) keep each role on its own screens. The API enforces the same rules; the guards are only for the user experience.
 - **Admin: Users and roles** lists users (`GET /Auth/UsersAsync`) and starts impersonation (`POST /Auth/{id}/ImpersonateAsync`). While impersonating, a banner shows the time left and an End session button that returns to the admin's own token.
+- **Admin: Doctors** lists every doctor with the status of the login linked to it (Active, Removed with its deletion date, No login yet, Deleted). Add doctor creates the record (`POST /Doctors/CreateDoctorRecordAsync`) and, optionally, a login: `POST /Auth/RegistorUserAsync` then `PUT /Auth/{id}/RoleAsync` to make it that doctor's. Remove and Reactivate (`POST /Auth/{id}/DisableAsync` and `EnableAsync`) ask for confirmation first. The deletion date assumes `VITE_ACCOUNT_GRACE_DAYS` matches the API's `AccountRemoval:GraceDays` (both default to 10).
 - **Other screens** are placeholders from the approved mockups, each naming the API it will use.
 
 The token is kept in `sessionStorage`: it survives a reload but not a closed tab.
+
+## Tests
+
+`npm test` runs `tests/` with Node's built-in test runner (Node 22.6 or later, no extra packages). CI runs it after lint and build.
