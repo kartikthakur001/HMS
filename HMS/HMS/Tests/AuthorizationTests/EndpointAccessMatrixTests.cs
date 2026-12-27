@@ -21,6 +21,7 @@ namespace AuthorizationTests
 		{
 			{ typeof(AuthController), nameof(AuthController.ValidateUserAsync), Anonymous },
 			{ typeof(AuthController), nameof(AuthController.RegistorUserAsync), Anonymous },
+			{ typeof(AuthController), nameof(AuthController.SignUpPatientAsync), Anonymous },
 			{ typeof(AuthController), nameof(AuthController.GetUsersAsync), Roles(AppRoles.Admin) },
 			{ typeof(AuthController), nameof(AuthController.AssignRoleAsync), Policy(AppPolicies.ManageDirectory) },
 			{ typeof(AuthController), nameof(AuthController.ImpersonateAsync), Policy(AppPolicies.Impersonate) },

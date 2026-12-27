@@ -6,6 +6,7 @@ import { AppShell } from './layout/AppShell'
 import { AdminUsers } from './pages/AdminUsers'
 import { Login } from './pages/Login'
 import { Placeholder } from './pages/Placeholder'
+import { SignUp } from './pages/SignUp'
 import { RequireRole } from './routes/RequireRole'
 
 function RootRedirect() {
@@ -19,6 +20,7 @@ export default function App() {
       <BrowserRouter>
         <Routes>
           <Route path="/login" element={<Login />} />
+          <Route path="/signup" element={<SignUp />} />
 
           <Route element={<RequireRole role="Patient" />}>
             <Route path="/patient" element={<AppShell />}>

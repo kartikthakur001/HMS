@@ -135,6 +135,9 @@ builder.Services.AddDoctorService();
 // Registered after the services above so it runs after DbStarterService has created the containers.
 builder.Services.AddHostedService<AdminSeedService>();
 builder.Services.AddScoped<ILinkedRecordAnonymizer, LinkedRecordAnonymizer>();
+builder.Services.AddScoped<IPatientRecordWriter, PatientRecordWriter>();
+// Per-IP limit on the anonymous sign-up endpoints (see SignUpRateLimit).
+builder.Services.AddSignUpRateLimiting();
 builder.Services.AddScoped<ICareRelationships, CareRelationships>();
 builder.Services.AddScoped<IDisabledRecordLookup, DisabledRecordLookup>();
 builder.Services.AddScoped<AccountPurger>();
@@ -173,6 +176,8 @@ if (corsEnabled)
     app.UseCors();
 }
 app.UseAuthentication();
+// After authentication, so the admin can be told apart from anonymous callers and isn't limited.
+app.UseRateLimiter();
 app.UseMiddleware<AdminAuditMiddleware>();
 app.UseAuthorization();
 
