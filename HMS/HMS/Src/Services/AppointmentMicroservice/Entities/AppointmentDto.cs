@@ -25,5 +25,14 @@
 
         // Status of the appointment (e.g., Scheduled, Completed, Cancelled)
         public string Status { get; init; } = string.Empty;
+
+        // Set when Status is Cancelled: "Patient" or "Doctor"
+        public string? CancelledBy { get; init; }
+
+        // Set when Status is Cancelled (UTC)
+        public DateTime? CancelledAtUtc { get; init; }
+
+        // Optional note from whoever cancelled
+        public string? CancellationNote { get; init; }
     }
 }

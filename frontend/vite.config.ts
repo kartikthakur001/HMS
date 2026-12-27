@@ -12,7 +12,11 @@ export default defineConfig(({ mode }) => {
   return {
     plugins: [react()],
     server: {
-      proxy: Object.fromEntries(API_PREFIXES.map((prefix) => [prefix, { target, changeOrigin: true }])),
+      proxy: {
+        ...Object.fromEntries(API_PREFIXES.map((prefix) => [prefix, { target, changeOrigin: true }])),
+        // SignalR live notifications: WebSocket upgrade included.
+        '/hubs': { target, changeOrigin: true, ws: true },
+      },
     },
   }
 })

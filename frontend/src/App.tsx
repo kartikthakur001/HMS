@@ -24,14 +24,14 @@ export default function App() {
             <Route path="/patient" element={<AppShell />}>
               <Route index element={<Placeholder title="Home" summary="Your next appointment, a shortcut to booking and your latest prescription." api="GET /Appointments/GetAllAppointmentsAsync (your own), GET /Patients/{id}/GetPatientDataByIdAsync" />} />
               <Route path="book" element={<Placeholder title="Book an appointment" summary="Pick a doctor, a free slot from their schedule, and a reason for the visit." api="GET /Doctors/GetAllDoctorsAsync, POST /Appointments/FixAppointmentAsync" />} />
-              <Route path="appointments" element={<Placeholder title="My appointments" summary="Upcoming and past appointments with their status, and cancel for booked ones." api="GET /Appointments/GetAllAppointmentsAsync, DELETE /Appointments/{id}/DeleteAppointmentAsync" />} />
+              <Route path="appointments" element={<Placeholder title="My appointments" summary="Upcoming and past appointments with their status, and cancel for booked ones." api="GET /Appointments/GetAllAppointmentsAsync, POST /Appointments/{id}/CancelAsync (notifies the doctor live)" />} />
               <Route path="profile" element={<Placeholder title="My profile" summary="Your details, allergies, blood type, latest medical record and prescription." api="GET /Patients/{id}/GetPatientDataByIdAsync, PUT /Patients/UpdatePatientRegistrationAsync" />} />
             </Route>
           </Route>
 
           <Route element={<RequireRole role="Doctor" />}>
             <Route path="/doctor" element={<AppShell />}>
-              <Route index element={<Placeholder title="Today" summary="Today's appointments with status, and a link to each patient's record." api="GET /Appointments/GetAllAppointmentsAsync, PUT /Appointments/UpdateAppointmentAsync" />} />
+              <Route index element={<Placeholder title="Today" summary="Today's appointments with status, a link to each patient's record, and cancel for booked ones." api="GET /Appointments/GetAllAppointmentsAsync, PUT /Appointments/UpdateAppointmentAsync, POST /Appointments/{id}/CancelAsync (notifies the patient live)" />} />
               <Route path="patients" element={<Placeholder title="My patients" summary="Patients you care for, each opening their record to add a medical record or prescription." api="GET /Patients/GetAllPatientsDataAsync, PUT /Patients/AddMedicalRecordAsync, PUT /Patients/AddPrescriptionAsync" />} />
               <Route path="schedule" element={<Placeholder title="My schedule" summary="Your slots, which are booked, and add, edit or remove free ones." api="POST /Doctors/AddSchedulesAsync, PUT /Doctors/UpdateSchedulesAsync, DELETE /Doctors/DeleteScheduleAsync" />} />
             </Route>

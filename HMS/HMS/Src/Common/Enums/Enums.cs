@@ -68,7 +68,12 @@
 		/// <summary>
 		/// The appointment is not booked.
 		/// </summary>
-		NotBooked = 6
+		NotBooked = 6,
+
+		/// <summary>
+		/// The patient or the doctor cancelled the appointment. Set only through the cancel endpoint, which notifies the other party.
+		/// </summary>
+		Cancelled = 7
 	}
 
 	public enum DosageInstruction

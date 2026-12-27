@@ -3,6 +3,8 @@ import { NavLink, Outlet, useNavigate } from 'react-router'
 import { useAuth } from '../auth/useAuth'
 import { HOME_BY_ROLE } from '../auth/session'
 import { NAV_BY_ROLE } from './nav'
+import { Toasts } from '../notifications/Toasts'
+import { useLiveNotifications } from '../notifications/useLiveNotifications'
 
 function useMinutesLeft(expiresAt: number): number {
   const [now, setNow] = useState(() => Date.now())
@@ -30,6 +32,7 @@ function ImpersonationBanner({ name, expiresAt, onEnd }: Readonly<{ name: string
 export function AppShell() {
   const { session, logout, endImpersonation } = useAuth()
   const navigate = useNavigate()
+  const { notifications, dismiss } = useLiveNotifications(session)
   if (!session) return null
 
   const endSession = () => {
@@ -63,6 +66,7 @@ export function AppShell() {
         )}
         <Outlet />
       </main>
+      <Toasts notifications={notifications} onDismiss={dismiss} />
     </div>
   )
 }

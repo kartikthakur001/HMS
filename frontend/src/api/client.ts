@@ -2,7 +2,7 @@
 
 // Empty means same origin (the Vite dev proxy). A deployed build sets it to the API's https origin;
 // trailing slashes are dropped because every path below starts with one.
-const BASE_URL = withoutTrailingSlashes(import.meta.env.VITE_API_BASE_URL ?? '')
+export const BASE_URL = withoutTrailingSlashes(import.meta.env.VITE_API_BASE_URL ?? '')
 
 function withoutTrailingSlashes(url: string): string {
   let end = url.length
