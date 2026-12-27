@@ -28,7 +28,9 @@ namespace Common.Authorization
 
 		public async Task InvokeAsync(HttpContext context)
 		{
-			if (IsReadOnlyMethod(context.Request.Method))
+			// The notifications hub is push-only (clients can call nothing on it), but its handshake is a POST.
+			// Treat it as a read so an impersonating admin still sees the person's live notices.
+			if (IsReadOnlyMethod(context.Request.Method) || context.Request.Path.StartsWithSegments(Notifications.NotificationsHub.Path))
 			{
 				await _next(context);
 				return;

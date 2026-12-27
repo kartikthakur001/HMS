@@ -2,9 +2,11 @@ using AppointmentMicroservice.Commands;
 using AppointmentMicroservice.Entities;
 using AppointmentMicroservice.Queries;
 using Common.Authorization;
+using Common.IntegrationEvents;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace AppointmentMicroservice.Controllers
 {
@@ -12,7 +14,8 @@ namespace AppointmentMicroservice.Controllers
 	//   book                 Patient, for their own linked patient record only, never with a disabled doctor
 	//   list / view          Admin: all. Patient: own. Doctor: appointments with them.
 	//   update (status etc.) Doctor, for appointments with them
-	//   cancel (delete)      Patient: own. Doctor: appointments with them.
+	//   cancel               Patient: own. Doctor: appointments with them. Notifies the other party.
+	//   delete               Patient: own. Doctor: appointments with them. Removes the record, notifies nobody.
 	// Admin never writes here unless impersonating a patient or doctor.
 	[Authorize]
 	[ApiController]
@@ -107,6 +110,54 @@ namespace AppointmentMicroservice.Controllers
 			command.SetId(id);
 			var result = await _mediator.Send(command);
 			return Ok(result);
+		}
+
+		/// <summary>
+		/// Cancel a booked appointment. It stays on record with status Cancelled, and the other party gets a live notice:
+		/// the patient when the doctor cancels, the doctor when the patient cancels. Cancelling twice is harmless.
+		/// </summary>
+		/// <param name="id">appointment id</param>
+		/// <param name="request">Optional note for the other party.</param>
+		[Authorize(Roles = AppRoles.PatientOrDoctor)]
+		[HttpPost("{id}/CancelAsync")]
+		public async Task<IActionResult> CancelAppointmentAsync(Guid id, [FromBody] CancelAppointmentRequest? request)
+		{
+			var existing = await _mediator.Send(new GetAppointmentQuery { AppointmentId = id });
+			if (existing == null)
+			{
+				return NotFound();
+			}
+
+			// Who cancelled comes from the token, so a patient can't send a notice that claims to be from the doctor.
+			CancelledBy cancelledBy;
+			if (User.IsDoctorFor(existing.DoctorID))
+			{
+				cancelledBy = CancelledBy.Doctor;
+			}
+			else if (User.IsPatientFor(existing.PatientID))
+			{
+				cancelledBy = CancelledBy.Patient;
+			}
+			else
+			{
+				return Forbid();
+			}
+
+			try
+			{
+				var result = await _mediator.Send(new CancelAppointmentCommand { AppointmentId = id, CancelledBy = cancelledBy, Note = request?.Note });
+				return result switch
+				{
+					CancelAppointmentResult.NotFound => NotFound(),
+					CancelAppointmentResult.AlreadyCancelled => Ok("Already cancelled"),
+					CancelAppointmentResult.NotCancellable => BadRequest("Only a booked or waiting appointment can be cancelled."),
+					_ => Ok("Cancelled"),
+				};
+			}
+			catch (DbUpdateConcurrencyException)
+			{
+				return Conflict("The appointment changed while you were cancelling it. Reload and try again.");
+			}
 		}
 
 		/// <summary>

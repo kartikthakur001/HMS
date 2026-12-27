@@ -78,6 +78,11 @@ namespace AppointmentMicroservice.Repository
 			return data;
 		}
 
+		// A cached copy is a detached System.Text.Json round trip: it has no ETag and no outbox, so saving it could
+		// overwrite a newer document. Changes start from the database copy instead.
+		public Task<Appointment?> FindForUpdateAsync(Guid id, CancellationToken cancellationToken = default) =>
+			_dbContext.Appointments.FirstOrDefaultAsync(a => a.AppointmentID == id, cancellationToken);
+
 		// Method to update an appointment in the database
 		public async Task<bool> UpdateEntitiesAsync(Appointment appointment, CancellationToken cancellationToken = default)
 		{

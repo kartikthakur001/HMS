@@ -13,6 +13,10 @@ namespace AppointmentMicroservice.Commands
 			RuleFor(p => p.ReasonforVisit).NotEmpty().WithMessage("ReasonforVisit is required");
 			RuleFor(P=>P.AppointmentDateTime).NotEmpty().WithMessage("AppointmentDateTime is required");
 			RuleFor(p => p.Status).NotEmpty().NotEmpty().IsEnumName(typeof(Status), false);
+			// Cancelling goes through POST Appointments/{id}/CancelAsync, which records who cancelled and notifies the other party.
+			RuleFor(p => p.Status)
+				.Must(status => !string.Equals(status, nameof(Common.Enums.Status.Cancelled), StringComparison.OrdinalIgnoreCase))
+				.WithMessage("Use the cancel endpoint to cancel an appointment.");
 		}
 	}
 }
