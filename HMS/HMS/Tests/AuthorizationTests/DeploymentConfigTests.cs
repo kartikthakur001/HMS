@@ -53,12 +53,71 @@ namespace AuthorizationTests
 		{
 			var error = Assert.Throws<InvalidOperationException>(() => CosmosDbSettings.FromConfiguration(Config(new()
 			{
-				["CosmosdbSettings:Account"] = CloudAccount,
+				["CosmosdbSettings:Key"] = EmulatorKey,
 			})));
 
-			Assert.Contains("CosmosdbSettings:Key", error.Message);
+			Assert.Contains("CosmosdbSettings:Account", error.Message);
 			Assert.Contains("CosmosdbSettings:DatabaseName", error.Message);
-			Assert.DoesNotContain(CloudAccount, error.Message);
+			Assert.DoesNotContain(EmulatorKey, error.Message);
+		}
+
+		[Fact]
+		public void CosmosSettings_WithAKey_SignInWithTheKey()
+		{
+			var settings = CosmosDbSettings.FromConfiguration(Config(new()
+			{
+				["CosmosdbSettings:Account"] = CloudAccount,
+				["CosmosdbSettings:Key"] = EmulatorKey,
+				["CosmosdbSettings:DatabaseName"] = "HMS",
+			}));
+
+			Assert.False(settings.UsesEntraId);
+		}
+
+		[Fact]
+		public void CosmosSettings_WithoutAKey_SignInWithEntraId_SoNoSecretIsNeeded()
+		{
+			var settings = CosmosDbSettings.FromConfiguration(Config(new()
+			{
+				["CosmosdbSettings:Account"] = CloudAccount,
+				["CosmosdbSettings:DatabaseName"] = "HMS",
+				["CosmosdbSettings:ConnectionMode"] = "Gateway",
+			}));
+
+			var builder = new DbContextOptionsBuilder<DoctorMicroservice.Entities.CosmosDbContext>();
+			settings.Apply(builder);
+			using var context = new DoctorMicroservice.Entities.CosmosDbContext(builder.Options);
+			var client = context.Database.GetCosmosClient();
+
+			Assert.True(settings.UsesEntraId);
+			Assert.Equal(new Uri(CloudAccount), client.Endpoint);
+			Assert.Equal(ConnectionMode.Gateway, client.ClientOptions.ConnectionMode);
+		}
+
+		[Fact]
+		public void CosmosContainers_AreReadFromTheFourModels()
+		{
+			var settings = CosmosDbSettings.FromConfiguration(Config(new()
+			{
+				["CosmosdbSettings:Account"] = CloudAccount,
+				["CosmosdbSettings:Key"] = EmulatorKey,
+				["CosmosdbSettings:DatabaseName"] = "HMS",
+			}));
+			DbContextOptions<T> Options<T>() where T : DbContext
+			{
+				var builder = new DbContextOptionsBuilder<T>();
+				settings.Apply(builder);
+				return builder.Options;
+			}
+
+			using var appointments = new AppointmentMicroservice.Entities.CosmosDbContext(Options<AppointmentMicroservice.Entities.CosmosDbContext>());
+			using var doctors = new DoctorMicroservice.Entities.CosmosDbContext(Options<DoctorMicroservice.Entities.CosmosDbContext>());
+			using var patients = new PatientMicroservice.Entities.CosmosDbContext(Options<PatientMicroservice.Entities.CosmosDbContext>());
+			using var users = new AuthenticationMicroservice.Entities.CosmosDbContext(Options<AuthenticationMicroservice.Entities.CosmosDbContext>());
+
+			var names = CosmosContainers.Names(new DbContext[] { appointments, doctors, patients, users });
+
+			Assert.Equal(new[] { "Appointments", "Doctors", "Patients", "Users" }, names);
 		}
 
 		[Fact]
