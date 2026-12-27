@@ -47,6 +47,32 @@ namespace AuthenticationMicroservice.Repository
 			return addedUser.Entity.Id;
 		}
 
+		public async Task<bool> IsEmailRegistered(string email)
+		{
+			return await FindByEmail(email) is not null;
+		}
+
+		public async Task<string> RegisterLinkedPatient(string name, string email, string password, Guid patientId)
+		{
+			var normalizedEmail = NormalizeEmail(email);
+			if (await FindByEmail(normalizedEmail) is not null)
+			{
+				throw new EmailAlreadyRegisteredException();
+			}
+
+			var user = new User(name, normalizedEmail, AppRoles.Patient);
+			user.AssignRole(AppRoles.Patient, patientId, doctorId: null);
+			_passwords.SetPassword(user, password);
+
+			_context.Users.Add(user);
+			await _context.SaveChangesAsync();
+
+			return CreateToken(user, impersonatorId: null, TokenLifetime);
+		}
+
+		/// <summary>Emails are stored trimmed and lower-case by sign-up, and compared case-insensitively everywhere.</summary>
+		public static string NormalizeEmail(string email) => email.Trim().ToLowerInvariant();
+
 		public async Task<User?> GetUserById(Guid Id)
 		{
 			return await _context.Users.FindAsync(Id);
@@ -247,9 +273,13 @@ namespace AuthenticationMicroservice.Repository
 			}
 		}
 
+		// Case-insensitive, so Asha@Test.com and asha@test.com are one account. Older logins may be stored with capitals,
+		// so both sides are lowered. Cosmos runs this as LOWER(c.Email) = @email, a scan of the Users container: fine at
+		// demo size (a few RU), but worth a stored normalized-email field if the container grows to many thousands.
 		private Task<User?> FindByEmail(string email)
 		{
-			return _context.Users.FirstOrDefaultAsync(u => u.Email == email);
+			var normalized = NormalizeEmail(email);
+			return _context.Users.FirstOrDefaultAsync(u => u.Email.ToLower() == normalized);
 		}
 
 		// The one place token claims are decided; the frontend reads "role", "PatientId" and "DoctorId".

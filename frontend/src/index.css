@@ -33,6 +33,12 @@ h1 { margin: 0; font-size: 24px; }
 .login-card { width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 18px; padding: 36px; }
 .login-card label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 500; }
 .login-card input { height: 44px; border: 1px solid #cbd5e1; border-radius: 8px; padding: 0 12px; font: inherit; }
+.login-card select { height: 44px; border: 1px solid #cbd5e1; border-radius: 8px; padding: 0 10px; font: inherit; background: #fff; }
+.login-card [aria-invalid='true'] { border-color: #b91c1c; }
+.field-error { color: #b91c1c; font-size: 12px; font-weight: 400; }
+.form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 18px; }
+.auth-switch { text-align: center; }
+.auth-switch a { color: var(--accent-ink); font-weight: 600; }
 
 .shell { display: flex; flex-wrap: wrap; min-height: 100vh; }
 .sidebar { flex: 1 1 220px; max-width: 260px; background: #fff; border-right: 1px solid var(--line); padding: 20px 14px; display: flex; flex-direction: column; gap: 4px; }

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import * as api from '../api/client'
+import { signUpPatient } from '../api/signup'
 import { AuthContext, type AuthValue } from './context'
 import { isExpired, sessionFromToken, type Session } from './session'
 
@@ -63,6 +64,8 @@ export function AuthProvider({ children }: Readonly<{ children: ReactNode }>) {
     () => ({
       session,
       login: async (email, password) => adopt(await api.login(email, password)),
+      // A new patient is signed in with the token the sign-up returns.
+      signUp: async (request) => adopt(await signUpPatient(request)),
       logout,
       startImpersonation: async (userId) => {
         if (session?.role !== 'Admin') throw new Error('Only an admin can impersonate')
