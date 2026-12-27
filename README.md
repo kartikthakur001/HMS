@@ -122,7 +122,7 @@ To put HMS online for free (Cloudflare Pages, Azure App Service F1, Cosmos DB fr
 
 ### CI
 
-The workflow in `.github/workflows/build.yml` restores, builds and tests `HMS/HMS/HMS.sln` on .NET 8 for every pull request and push to `main`, and checks that the Mono host publishes.
+The workflow in `.github/workflows/build.yml` restores, builds and tests `HMS/HMS/HMS.sln` on .NET 10 for every pull request and push to `main`, and checks that the Mono host publishes.
 
 ## Roles and permissions
 
