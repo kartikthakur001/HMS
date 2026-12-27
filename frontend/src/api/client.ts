@@ -26,17 +26,48 @@ async function send(path: string, init: RequestInit, token?: string): Promise<Re
 
   const response = await fetch(`${BASE_URL}${path}`, { ...init, headers })
   if (!response.ok) {
-    const detail = (await response.text()).trim()
-    throw new ApiError(response.status, detail || `Request failed with status ${response.status}`)
+    throw new ApiError(response.status, readableError((await response.text()).trim(), response.status))
   }
   return response
 }
 
-// AuthController returns tokens as plain strings; ASP.NET may send them as text or as a JSON string.
-async function readToken(response: Response): Promise<string> {
+// Turns an error body into one sentence. ASP.NET sends validation failures as ValidationProblemDetails
+// ({ errors: { Field: ["message"] } }), refusals as ProblemDetails ({ title }) and controller BadRequest(...)
+// as a plain string. An unhandled exception in production is a 500 with an empty body.
+export function readableError(body: string, status: number): string {
+  if (!body) return `Request failed with status ${status}`
+  if (!body.startsWith('{') && !body.startsWith('"')) return body
+  try {
+    const parsed: unknown = JSON.parse(body)
+    if (typeof parsed === 'string') return parsed
+    if (parsed && typeof parsed === 'object') {
+      const problem = parsed as { errors?: Record<string, unknown>; detail?: unknown; title?: unknown }
+      const messages = Object.values(problem.errors ?? {})
+        .flatMap((value) => (Array.isArray(value) ? value : [value]))
+        .filter((value): value is string => typeof value === 'string')
+      if (messages.length > 0) return messages.join(' ')
+      if (typeof problem.detail === 'string' && problem.detail) return problem.detail
+      if (typeof problem.title === 'string' && problem.title) return problem.title
+    }
+  } catch {
+    // Not JSON after all: fall through to the raw text.
+  }
+  return body
+}
+
+// Some endpoints return a bare value (a Guid, a token) that ASP.NET may send as text or as a JSON string.
+async function readJsonOrText(response: Response): Promise<string> {
   const text = (await response.text()).trim()
   return text.startsWith('"') ? (JSON.parse(text) as string) : text
 }
+
+async function sendJson<T>(method: 'POST' | 'PUT', path: string, body: unknown, token: string): Promise<T> {
+  const response = await send(path, { method, body: body === undefined ? undefined : JSON.stringify(body) }, token)
+  return (await response.json()) as T
+}
+
+// AuthController returns tokens as plain strings.
+const readToken = readJsonOrText
 
 export async function getJson<T>(path: string, token: string): Promise<T> {
   const response = await send(path, { method: 'GET' }, token)
@@ -68,4 +99,56 @@ export interface UserSummary {
 
 export function listUsers(token: string): Promise<UserSummary[]> {
   return getJson<UserSummary[]>('/Auth/UsersAsync', token)
+}
+
+// Admin: disable (remove) or re-enable a doctor or patient login. A disabled login is purged with its record
+// once it has stayed disabled for AccountRemoval:GraceDays on the API.
+export function setAccountEnabled(userId: string, enabled: boolean, token: string): Promise<UserSummary> {
+  const action = enabled ? 'EnableAsync' : 'DisableAsync'
+  return sendJson<UserSummary>('POST', `/Auth/${encodeURIComponent(userId)}/${action}`, undefined, token)
+}
+
+// Admin: make a login a Doctor linked to a doctor record (or a Patient linked to a patient record).
+export function assignRole(
+  userId: string,
+  change: { role: 'Doctor'; doctorId: string } | { role: 'Patient'; patientId: string | null },
+  token: string,
+): Promise<UserSummary> {
+  return sendJson<UserSummary>('PUT', `/Auth/${encodeURIComponent(userId)}/RoleAsync`, change, token)
+}
+
+// Creates a login. The API always makes it a Patient; assignRole turns it into a Doctor.
+// The endpoint is anonymous (self-registration); the admin's token is sent anyway so the admin audit log records it.
+export async function registerUser(user: { name: string; email: string; password: string }, token?: string): Promise<string> {
+  const response = await send('/Auth/RegistorUserAsync', { method: 'POST', body: JSON.stringify(user) }, token)
+  return readJsonOrText(response)
+}
+
+// Mirrors DoctorMicroservice.Entities.DoctorDto (specialization is the enum's name).
+export interface DoctorSummary {
+  doctorID: string
+  name: string
+  specialization: string
+  licenseNumber: string
+  contactInfo: string
+  hospitalAffiliation: string
+}
+
+export interface NewDoctor {
+  name: string
+  specialization: string
+  licenseNumber: string
+  contactInfo: string
+  hospitalAffiliation: string
+}
+
+// Admin sees every doctor, including those whose login is disabled.
+export function listDoctors(token: string): Promise<DoctorSummary[]> {
+  return getJson<DoctorSummary[]>('/Doctors/GetAllDoctorsAsync', token)
+}
+
+// Returns the new doctor record's id.
+export async function createDoctor(doctor: NewDoctor, token: string): Promise<string> {
+  const response = await send('/Doctors/CreateDoctorRecordAsync', { method: 'POST', body: JSON.stringify(doctor) }, token)
+  return readJsonOrText(response)
 }
