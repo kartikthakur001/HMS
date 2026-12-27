@@ -5,7 +5,7 @@ This guide puts HMS online for a demo at no cost. Budget about 15 minutes of cli
 | Part | Where it runs | Free allowance |
 | --- | --- | --- |
 | React app (`frontend/`) | Cloudflare Pages | Static hosting on `<project>.pages.dev` |
-| API (the Mono host) | Azure App Service, **Free F1**, Linux, .NET 8 | 60 CPU minutes a day, 1 GB memory, 165 MB outbound a day |
+| API (the Mono host) | Azure App Service, **Free F1**, Linux, .NET 10 | 60 CPU minutes a day, 1 GB memory, 165 MB outbound a day |
 | Database | Azure Cosmos DB for NoSQL, **free tier** | 1000 RU/s and 25 GB per account |
 | Account-status cache | Upstash Redis, free plan | 500K commands a month, 250 MB |
 
@@ -59,7 +59,7 @@ Each signed-in API request costs about one or two Redis commands, plus the clien
 
 ## 3. App Service (Free F1)
 
-1. Create a **Web App**: Publish **Code**, Runtime stack **.NET 8 (LTS)**, Operating system **Linux**, your region, and pricing plan **Free F1**. If F1 isn't offered, try another region.
+1. Create a **Web App**: Publish **Code**, Runtime stack **.NET 10 (LTS)**, Operating system **Linux**, your region, and pricing plan **Free F1**. If F1 isn't offered, try another region.
 2. On the **Deployment** tab, leave continuous deployment off (the GitHub workflow deploys), and set **Basic authentication** to **Enable**, since the publish profile needs it.
 3. After it's created, note the app's URL from **Overview** (`https://<something>.azurewebsites.net`, sometimes with a region suffix). You need it for the settings below and for `VITE_API_BASE_URL`.
 4. Under **Settings → Environment variables → App settings**, add:
