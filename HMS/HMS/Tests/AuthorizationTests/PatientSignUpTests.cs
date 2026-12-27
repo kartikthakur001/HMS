@@ -195,7 +195,9 @@ namespace AuthorizationTests
 		public void Validator_RefusesAFutureOrMissingDateOfBirth()
 		{
 			Assert.False(Validator().Validate(Command(dateOfBirth: new DateOnly(2027, 1, 1))).IsValid);
-			Assert.False(Validator().Validate(Command(dateOfBirth: default)).IsValid);
+			// "dateOfBirth: default" would be a null DateOnly? and fall back to the helper's date, so set it directly.
+			var missing = new RegisterPatientCommand { Name = "Asha", Email = "asha@test.com", Password = Password, Gender = "female", ContactNumber = "7018000000" };
+			Assert.False(Validator().Validate(missing).IsValid);
 			Assert.False(Validator().Validate(Command(dateOfBirth: new DateOnly(1890, 1, 1))).IsValid);
 		}
 
