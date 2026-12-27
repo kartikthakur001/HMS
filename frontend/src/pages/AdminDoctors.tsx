@@ -254,7 +254,7 @@ export function AdminDoctors() {
       )}
       {state.kind === 'ready' && rows.length > 0 && (
         <div className="table-wrap">
-          <table className="table">
+          <table className="table table-cards">
             <thead>
               <tr>
                 <th scope="col">Name</th>
@@ -339,13 +339,13 @@ function DoctorTableRow({
   return (
     <>
       <tr>
-        <td>
+        <td className="cell-primary">
           <span className="strong">{doctor.name}</span>
           {status.kind !== 'no-login' && status.kind !== 'removed' && <span className="sub">{status.login.email}</span>}
         </td>
-        <td>{specializationLabel(doctor.specialization)}</td>
-        <td>{doctor.hospitalAffiliation}</td>
-        <td>
+        <td data-label="Specialization">{specializationLabel(doctor.specialization)}</td>
+        <td data-label="Hospital">{doctor.hospitalAffiliation}</td>
+        <td data-label="Status">
           {status.kind === 'active' && <span className="pill pill-ok">Active</span>}
           {status.kind === 'disabled' && (
             <span className="pill pill-bad" title={`Removed on ${formatDate(status.disabledAt)}`}>
@@ -355,7 +355,7 @@ function DoctorTableRow({
           {status.kind === 'no-login' && <span className="pill pill-muted">No login yet</span>}
           {status.kind === 'removed' && <span className="pill pill-muted">Deleted</span>}
         </td>
-        <td>
+        <td className="cell-actions">
           <div className="row-actions">
             {status.kind === 'active' && (
               <button type="button" className="btn btn-row" onClick={() => onAsk('disable')} disabled={busy}>
