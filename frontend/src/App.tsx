@@ -3,6 +3,7 @@ import { AuthProvider } from './auth/AuthContext'
 import { useAuth } from './auth/useAuth'
 import { HOME_BY_ROLE } from './auth/session'
 import { AppShell } from './layout/AppShell'
+import { AdminDoctors } from './pages/AdminDoctors'
 import { AdminUsers } from './pages/AdminUsers'
 import { Login } from './pages/Login'
 import { Placeholder } from './pages/Placeholder'
@@ -40,7 +41,7 @@ export default function App() {
           <Route element={<RequireRole role="Admin" />}>
             <Route path="/admin" element={<AppShell />}>
               <Route index element={<Placeholder title="Overview" summary="Counts of doctors, patients and today's appointments, and the deletion grace period from app config." api="The three GetAll endpoints" />} />
-              <Route path="doctors" element={<Placeholder title="Doctors" summary="All doctors with status. Add a doctor, or remove one (disabled first, deleted after the grace period)." api="GET /Doctors/GetAllDoctorsAsync, POST /Doctors/CreateDoctorRecordAsync, POST /Auth/{id}/DisableAsync, POST /Auth/{id}/EnableAsync" />} />
+              <Route path="doctors" element={<AdminDoctors />} />
               <Route path="patients" element={<Placeholder title="Patients" summary="All patients with status, with remove and reactivate." api="GET /Patients/GetAllPatientsDataAsync, POST /Auth/{id}/DisableAsync, POST /Auth/{id}/EnableAsync" />} />
               <Route path="appointments" element={<Placeholder title="All appointments" summary="Every appointment across doctors, view only." api="GET /Appointments/GetAllAppointmentsAsync" />} />
               <Route path="activity" element={<Placeholder title="Activity log" summary="Who did what and when, including role changes and impersonation sessions." api="Not built yet: the backend logs these, but has no endpoint to read them" />} />
