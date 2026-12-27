@@ -48,7 +48,7 @@ namespace AppointmentMicroservice.Commands
 				{
 					throw ValidationCodes.ValidationException("DoctorNotAvailable", ValidationCodes.DoctorNotAvailable);
 				}
-				var existingAppointment = await _AppointmentRepository.GetByAppointmentIdAsync(request.AppointmentID);
+				var existingAppointment = await _AppointmentRepository.FindForUpdateAsync(request.AppointmentID, cancellationToken);
 
 				if (existingAppointment is not null)
 				{

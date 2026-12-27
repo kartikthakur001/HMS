@@ -45,6 +45,14 @@ namespace AppointmentMicroservice.Entities
 
 				// Configure the AppointmentID property to be generated on add
 				entity.Property(p => p.AppointmentID).ValueGeneratedOnAdd();
+
+				// The outbox travels inside the appointment document (embedded array), so a status change and its
+				// event are one atomic write. HasPendingEvents is a plain field so the dispatcher can filter on it.
+				entity.OwnsMany(p => p.PendingEvents);
+				entity.Navigation(p => p.PendingEvents).UsePropertyAccessMode(PropertyAccessMode.Field);
+
+				// Saves carry the document's ETag, so the outbox dispatcher can't overwrite an edit made meanwhile.
+				entity.UseETagConcurrency();
 			});
 		}
 	}

@@ -4,6 +4,7 @@ using Common.Authorization;
 using Common.Caching;
 using Common.ClientService;
 using Common.Hosting;
+using Common.Notifications;
 using DoctorClient;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
@@ -65,6 +66,17 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
         options.MapInboundClaims = false;
         options.Events = new JwtBearerEvents
         {
+            // Browsers can't set headers on a WebSocket, so the SignalR client sends the token as ?access_token=.
+            // Accepted on the hub path only, so tokens don't end up in query strings (and logs) anywhere else.
+            OnMessageReceived = context =>
+            {
+                var accessToken = context.Request.Query["access_token"];
+                if (!string.IsNullOrEmpty(accessToken) && context.HttpContext.Request.Path.StartsWithSegments(NotificationsHub.Path))
+                {
+                    context.Token = accessToken;
+                }
+                return Task.CompletedTask;
+            },
             // Refuse a valid-looking token whose account was disabled, deleted or re-roled after it was issued.
             OnTokenValidated = async context =>
             {
@@ -113,6 +125,9 @@ builder.Services.AddCosmosContexts(CosmosDbSettings.FromConfiguration(builder.Co
 // Only when Cors:AllowedOrigins is set, for a frontend hosted on another origin.
 var corsEnabled = builder.Services.AddFrontendCors(builder.Configuration);
 
+// Events between services (RabbitMQ when EventBus:RabbitMQ:ConnectionString is set, otherwise in-process) and SignalR.
+var eventBusTransport = builder.Services.AddHmsEventing(builder.Configuration);
+
 builder.Services.AddAuthService();
 builder.Services.AddPatientService();
 builder.Services.AddAppointmentService();
@@ -143,6 +158,7 @@ else
 }
 
 var app = builder.Build();
+app.Logger.LogInformation("Event bus transport: {Transport}.", eventBusTransport);
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
@@ -161,5 +177,6 @@ app.UseMiddleware<AdminAuditMiddleware>();
 app.UseAuthorization();
 
 app.MapControllers();
+app.MapHub<NotificationsHub>(NotificationsHub.Path);
 
 await app.RunAsync();

@@ -3,6 +3,7 @@ using AppointmentMicroservice.Controllers;
 using AppointmentMicroservice.Entities;
 using AppointmentMicroservice.Queries;
 using Common.Authorization;
+using Common.IntegrationEvents;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using Moq;
@@ -100,5 +101,31 @@ namespace AuthorizationTests
 			ReasonforVisit = "Checkup",
 			AppointmentDateTime = DateTime.UtcNow.AddDays(1),
 		};
+	
+		[Fact]
+		public async Task Cancel_WhoCancelledComesFromTheToken_AndStrangersAreForbidden()
+		{
+			_mediator.Setup(m => m.Send(It.IsAny<CancelAppointmentCommand>(), It.IsAny<CancellationToken>()))
+				.ReturnsAsync(CancelAppointmentResult.Cancelled);
+
+			Assert.IsType<ForbidResult>(await Controller().As(TestPrincipals.Patient(PatientB)).CancelAppointmentAsync(AwithX.AppointmentID, null));
+			Assert.IsType<ForbidResult>(await Controller().As(TestPrincipals.Doctor(DoctorY)).CancelAppointmentAsync(AwithX.AppointmentID, null));
+			Assert.IsType<ForbidResult>(await Controller().As(TestPrincipals.Admin()).CancelAppointmentAsync(AwithX.AppointmentID, null));
+
+			Assert.IsType<OkObjectResult>(await Controller().As(TestPrincipals.Doctor(DoctorX)).CancelAppointmentAsync(AwithX.AppointmentID, new CancelAppointmentRequest { Note = "Unwell" }));
+			_mediator.Verify(m => m.Send(It.Is<CancelAppointmentCommand>(c => c.CancelledBy == CancelledBy.Doctor && c.Note == "Unwell"), It.IsAny<CancellationToken>()), Times.Once);
+
+			Assert.IsType<OkObjectResult>(await Controller().As(TestPrincipals.Patient(PatientA)).CancelAppointmentAsync(AwithX.AppointmentID, null));
+			_mediator.Verify(m => m.Send(It.Is<CancelAppointmentCommand>(c => c.CancelledBy == CancelledBy.Patient), It.IsAny<CancellationToken>()), Times.Once);
+		}
+
+		[Fact]
+		public async Task Cancel_PastAppointmentIsABadRequest()
+		{
+			_mediator.Setup(m => m.Send(It.IsAny<CancelAppointmentCommand>(), It.IsAny<CancellationToken>()))
+				.ReturnsAsync(CancelAppointmentResult.NotCancellable);
+
+			Assert.IsType<BadRequestObjectResult>(await Controller().As(TestPrincipals.Patient(PatientA)).CancelAppointmentAsync(AwithX.AppointmentID, null));
+		}
 	}
 }

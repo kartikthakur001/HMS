@@ -33,6 +33,7 @@ namespace AuthorizationTests
 			{ typeof(AppointmentController), nameof(AppointmentController.GetAppointmentByIdAsync), Roles(AppRoles.All) },
 			{ typeof(AppointmentController), nameof(AppointmentController.UpdateAppointmentAsync), Roles(AppRoles.Doctor) },
 			{ typeof(AppointmentController), nameof(AppointmentController.DeleteAppointmentAsync), Roles(AppRoles.PatientOrDoctor) },
+			{ typeof(AppointmentController), nameof(AppointmentController.CancelAppointmentAsync), Roles(AppRoles.PatientOrDoctor) },
 
 			{ typeof(PatientController), nameof(PatientController.RegisterPatientAsync), Roles(AppRoles.Patient) },
 			{ typeof(PatientController), nameof(PatientController.GetAllPatientsDataAsync), Roles(AppRoles.AdminOrDoctor) },
@@ -82,6 +83,7 @@ namespace AuthorizationTests
 				(typeof(AppointmentController), nameof(AppointmentController.FixAppointmentAsync)),
 				(typeof(AppointmentController), nameof(AppointmentController.UpdateAppointmentAsync)),
 				(typeof(AppointmentController), nameof(AppointmentController.DeleteAppointmentAsync)),
+				(typeof(AppointmentController), nameof(AppointmentController.CancelAppointmentAsync)),
 				(typeof(PatientController), nameof(PatientController.RegisterPatientAsync)),
 				(typeof(PatientController), nameof(PatientController.UpdatePatientRegistrationAsync)),
 				(typeof(PatientController), nameof(PatientController.AddMedicalRecordAsync)),
