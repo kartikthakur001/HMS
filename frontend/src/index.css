@@ -100,3 +100,79 @@ h2 { margin: 0; font-size: 18px; }
 .inline-form { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-start; }
 .inline-form label { flex: 1 1 200px; }
 .inline-form .form-actions { padding-top: 22px; }
+
+/* ---- Phones and small tablets ----
+   Desktop rules above stay as they were. Below 800px the side menu becomes a drawer behind a
+   menu button, a top bar keeps name, role and Sign out in view, and every tap target is at least
+   44px. Keep 799px in step with the comment in layout/AppShell.tsx. */
+.topbar, .scrim { display: none; }
+.api-note { overflow-wrap: anywhere; }
+
+@media (max-width: 799px) {
+  .shell { display: block; }
+  .topbar {
+    display: flex; align-items: center; gap: 10px; position: sticky; top: 0; z-index: 30;
+    padding: 8px 12px; background: #fff; border-bottom: 1px solid var(--line);
+  }
+  .menu-btn {
+    display: inline-grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0;
+    border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; cursor: pointer;
+  }
+  .menu-icon, .menu-icon::before, .menu-icon::after {
+    display: block; width: 18px; height: 2px; border-radius: 2px; background: var(--ink); content: '';
+  }
+  .menu-icon { position: relative; }
+  .menu-icon::before { position: absolute; top: -6px; }
+  .menu-icon::after { position: absolute; top: 6px; }
+  .topbar .logo { flex: none; }
+  .topbar-who { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; }
+  .topbar-who .user-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .topbar-who .role-chip { margin-left: 0; flex: none; }
+  .topbar .btn { flex: none; }
+
+  .scrim { display: block; position: fixed; inset: 0; z-index: 40; background: rgb(15 23 42 / 0.4); }
+  .sidebar {
+    position: fixed; top: 0; bottom: 0; left: 0; z-index: 50; width: min(280px, 85vw); max-width: none;
+    overflow-y: auto; border-right: 1px solid var(--line); box-shadow: 0 0 24px rgb(0 0 0 / 0.15);
+    transform: translateX(-100%); visibility: hidden; transition: transform 0.2s ease, visibility 0.2s;
+  }
+  .menu-open .sidebar { transform: none; visibility: visible; }
+  .nav-link { min-height: 44px; }
+
+  .content { padding: 16px; gap: 16px; }
+  h1 { font-size: 22px; }
+
+  .btn, .menu-btn { min-height: 44px; }
+  .toast .toast-close { min-width: 44px; min-height: 44px; margin: -12px -14px -12px auto; }
+  .form-card input, .form-card select, .inline-form input { height: 44px; }
+  .banner .btn { margin-left: 0; width: 100%; }
+  .confirm-actions { margin-left: 0; width: 100%; }
+  .confirm-actions .btn { flex: 1; min-height: 44px; }
+  .form-actions { flex-wrap: wrap; }
+  .inline-form .form-actions { padding-top: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar { transition: none; }
+}
+
+/* Tables become one card per row once the columns no longer fit. */
+@media (max-width: 640px) {
+  .table-cards, .table-cards tbody, .table-cards tr, .table-cards td { display: block; width: 100%; }
+  .table-cards { border: 0; background: transparent; overflow: visible; }
+  .table-cards thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .table-cards tbody { display: flex; flex-direction: column; gap: 12px; }
+  .table-cards tr { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 6px 0; }
+  .table-cards td { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 6px 14px; border-bottom: 0; text-align: right; overflow-wrap: anywhere; }
+  .table-cards td[data-label]::before { content: attr(data-label); flex: none; text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .table-cards td.cell-primary { display: block; text-align: left; padding-top: 10px; font-weight: 600; }
+  .table-cards td.cell-actions { display: block; padding-top: 10px; padding-bottom: 10px; }
+  .table-cards td.cell-actions:empty, .table-cards td.cell-actions:has(> .row-actions:empty) { display: none; }
+  .table-cards .row-actions { justify-content: flex-start; }
+  .table-cards .row-form td { display: block; text-align: left; }
+  .table-cards tr.row-form { margin-top: -6px; }
+}
+
+@media (max-width: 480px) {
+  .login-card { padding: 24px 20px; }
+}
