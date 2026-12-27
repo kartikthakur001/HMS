@@ -77,9 +77,10 @@ Each signed-in API request costs about one or two Redis commands, plus the clien
    | `ClientServiceSettings__Apis__PatientMicroservice__BaseUrl` | `https://<your-app-url>/Patients/` |
    | `Cors__AllowedOrigins__0` | `https://<your-pages-project>.pages.dev` (from step 4, no trailing slash) |
    | `WEBSITE_WEBDEPLOY_USE_SCM` | `true` (Azure asks for this on Linux before you download the publish profile) |
+   | `EventBus__RabbitMQ__ConnectionString` | Optional. The broker's `amqps://` URL (see [Events and live notifications](#events-and-live-notifications)). Leave it out to use the in-process bus. |
 
    The two `ClientServiceSettings` URLs matter because the Mono host calls its own Doctors and Patients endpoints over HTTP. Left at their `localhost` defaults, those calls fail.
-5. Under **Settings → Configuration → General settings**, set **Startup Command** to `dotnet Mono.dll` and turn **HTTPS Only** on. The Mono host references the other service projects, so the publish folder can hold more than one `.runtimeconfig.json`, and naming the entry point avoids App Service picking the wrong one.
+5. Under **Settings → Configuration → General settings**, set **Startup Command** to `dotnet Mono.dll` and turn **HTTPS Only** and **Web sockets** on. Web sockets is off by default; without it live notifications fall back to slower transports. The Mono host references the other service projects, so the publish folder can hold more than one `.runtimeconfig.json`, and naming the entry point avoids App Service picking the wrong one.
 6. Save. Then, on **Overview**, choose **Download publish profile** and keep the file for step 5.
 
 ## 4. Cloudflare Pages
@@ -116,6 +117,25 @@ In the repo, open **Settings → Secrets and variables → Actions**.
 2. The API run ends with a smoke test that expects HTTP 400 or 401 from the login endpoint. The first start creates the containers and can take a minute.
 3. Open `https://<project-name>.pages.dev` and sign in with `Admin__Email` and `Admin__Password`.
 
+## Events and live notifications
+
+The services talk to each other through events: when a doctor cancels an appointment, the Appointment service saves the cancellation and an `AppointmentCancelledIntegrationEvent` in the same Cosmos DB document, a background dispatcher publishes it, and the Patient service pushes a live notice to the patient over SignalR. A patient who cancels notifies the doctor the same way.
+
+| Setting | Effect |
+| --- | --- |
+| `EventBus__RabbitMQ__ConnectionString` set | Events go through RabbitMQ: durable queue `hms.mono`, failed messages retried once and then kept in `hms.mono.dead`. Any AMQP 0-9-1 broker works, for example a hosted instance such as CloudAMQP; paste its `amqps://` URL. It holds a password, so it belongs in App settings, never in `appsettings.json`. |
+| Not set | Events stay in the process (in-memory bus). Fine for local development and this one-instance demo. A notice accepted by the in-memory bus but not yet delivered is lost if the app restarts. |
+
+The API starts either way. With RabbitMQ configured but unreachable, it still starts; events wait in their documents and go out once the broker is back.
+
+**Free tier limits for live notifications**
+
+| Limit | What it means | Confidence |
+| --- | --- | --- |
+| App Service F1: 5 concurrent WebSocket connections per instance (Linux and Windows) | Each signed-in browser tab of a patient or doctor holds one. Beyond 5, new tabs fall back to slower transports or fail to connect; the appointment pages still show the cancellation on reload. | High (Azure limits page) |
+| Step up: Azure SignalR Service Free tier | 20 concurrent connections and 20,000 messages a day, with clients connecting to the service instead of the app. Needs the `Microsoft.Azure.SignalR` package and one line (`AddAzureSignalR()`); not wired in yet. | High for the limits |
+| Outbox polling, every 2 seconds while the app is awake | One filtered query per poll, roughly 3 RU each, so about 0.15% of the free 1000 RU/s. Change `EventBus__Outbox__PollInterval` (for example `00:00:05`) to trade notice delay for RU. | RU per query: estimate, not measured |
+
 ## What to expect on the free tiers
 
 These figures come from each provider's documentation as of December 2026 unless marked otherwise.
@@ -139,6 +159,8 @@ These figures come from each provider's documentation as of December 2026 unless
 | App won't start, Cosmos error about throughput | The `HMS` database wasn't created with shared throughput before the first start (step 1.3) |
 | Browser console shows a CORS error | `Cors__AllowedOrigins__0` doesn't exactly match the Pages URL (scheme, no trailing slash) |
 | Login works, but doctor or patient pages fail | The `ClientServiceSettings__Apis__*__BaseUrl` settings still point at `localhost` |
+| App won't start, log mentions `EventBus:RabbitMQ:ConnectionString` | The value isn't an `amqp://` or `amqps://` URI |
+| Cancellations save, but nobody gets a live notice | **Web sockets** is off, or more than 5 tabs are connected (F1 limit). With RabbitMQ, check `hms.mono.dead` in the broker's console for failed handlers |
 | Deploy step fails with 401 | Basic authentication is off, or the publish profile was downloaded before `WEBSITE_WEBDEPLOY_USE_SCM` was set; download it again |
 
 The app's **Log stream** in the Azure portal shows startup errors.
