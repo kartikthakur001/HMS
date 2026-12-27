@@ -111,7 +111,7 @@ Each signed-in API request costs about one or two Redis commands, plus the clien
    Local development keeps working as before: `appsettings.json` sets the emulator's key, and whenever `CosmosdbSettings:Key` is set the API uses it instead of a managed identity.
 8. Let GitHub deploy without a secret (OpenID Connect):
    1. Create a **Managed Identity** (user-assigned) in the same resource group, for example `hms-demo-deploy`. It's free.
-   2. On it, open **Settings → Federated credentials → Add credential**. Scenario **GitHub Actions deploying Azure resources**, organization `<your GitHub user>`, repository `<repo>`, entity **Branch**, branch `main`. The subject it builds is `repo:<user>/<repo>:ref:refs/heads/main`, so only workflow runs on `main` of that one repo can sign in as it.
+   2. On it, open **Settings → Federated credentials → Add credential**. Scenario **GitHub Actions deploying Azure resources**, organization `<your GitHub user>`, repository `<repo>`, entity **Branch**, branch `main`. The portal now builds GitHub's immutable subject, `repo:<user>@<userId>/<repo>@<repoId>:ref:refs/heads/main`, so only workflow runs on `main` of that one repo can sign in as it, even if the repo is later renamed. Repos created before July 15, 2026 still send the name-only subject `repo:<user>/<repo>:ref:refs/heads/main` until you opt in to immutable subjects in the repo's Actions settings. If the first deploy fails with `AADSTS700213`, either opt in there or add a second credential with the name-only subject.
    3. On the **web app** (not the resource group), open **Access control (IAM) → Add role assignment**, pick **Website Contributor**, then **Managed identity** and the identity from step 8.1. Scoped to the app, it can deploy to and restart that app and nothing else.
    4. From the identity's **Overview**, copy the **Client ID**, and the **Tenant ID** and **Subscription ID** shown on it or on the subscription. None of the three is a secret.
 
@@ -196,7 +196,7 @@ These figures come from each provider's documentation as of December 2026 unless
 | Login works, but doctor or patient pages fail | The `ClientServiceSettings__Apis__*__BaseUrl` settings still point at `localhost` |
 | App won't start, log mentions `EventBus:RabbitMQ:ConnectionString` | The value isn't an `amqp://` or `amqps://` URI |
 | Cancellations save, but nobody gets a live notice | **Web sockets** is off, or more than 5 tabs are connected (F1 limit). With RabbitMQ, check `hms.mono.dead` in the broker's console for failed handlers |
-| Azure sign-in step fails with `AADSTS700213` or "no matching federated identity record" | The run isn't on `main`, or the federated credential's repo or branch doesn't match exactly |
+| Azure sign-in step fails with `AADSTS700213` or "no matching federated identity record" | The run isn't on `main`, the credential's repo or branch doesn't match, or the repo sends the name-only subject while the credential expects the immutable one (see step 8.2) |
 | Deploy step fails with 403 | The deploy identity has no **Website Contributor** role on the app, or it's still applying |
 
 The app's **Log stream** in the Azure portal shows startup errors.
