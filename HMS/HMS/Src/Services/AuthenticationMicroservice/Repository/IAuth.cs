@@ -7,6 +7,15 @@ namespace AuthenticationMicroservice.Repository
 		/// <summary>Creates a Patient account. Throws if the email is already registered.</summary>
 		Task<Guid> RegistorUser(string name, string email, string password);
 
+		/// <summary>True if a login already uses this email, compared case-insensitively.</summary>
+		Task<bool> IsEmailRegistered(string email);
+
+		/// <summary>
+		/// Patient self sign-up: creates a Patient login linked to <paramref name="patientId"/> and returns a signed JWT.
+		/// Throws <see cref="EmailAlreadyRegisteredException"/> if the email is taken.
+		/// </summary>
+		Task<string> RegisterLinkedPatient(string name, string email, string password, Guid patientId);
+
 		/// <summary>Returns a signed JWT, or throws <see cref="ArgumentException"/> for bad credentials.</summary>
 		Task<string> Login(LoginRequest loginRequest);
 

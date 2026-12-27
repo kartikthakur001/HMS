@@ -6,6 +6,7 @@ using Common.Authorization;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace AuthenticationMicroservice.Controllers
 {
@@ -43,8 +44,35 @@ namespace AuthenticationMicroservice.Controllers
 			}
 		}
 
-		// Self-registration. Always creates a Patient account.
+		// Patient sign-up from the login page: creates the patient record and a linked Patient login, and returns a
+		// JWT so the patient is signed in straight away. Never accepts a role. Rate-limited per client IP.
 		[AllowAnonymous]
+		[EnableRateLimiting(SignUpRateLimit.PolicyName)]
+		[HttpPost("SignUpPatientAsync")]
+		[ProducesResponseType(typeof(string), StatusCodes.Status200OK)]
+		[ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
+		[ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
+		[ProducesResponseType(StatusCodes.Status429TooManyRequests)]
+		public async Task<ActionResult<string>> SignUpPatientAsync([FromBody] RegisterPatientCommand command)
+		{
+			try
+			{
+				return await _mediator.Send(command);
+			}
+			catch (EmailAlreadyRegisteredException)
+			{
+				return Conflict(new ProblemDetails
+				{
+					Status = StatusCodes.Status409Conflict,
+					Title = EmailAlreadyRegisteredException.PublicMessage,
+				});
+			}
+		}
+
+		// Creates a bare Patient login with no linked record. The admin uses it to create doctor logins (then assigns
+		// the Doctor role). Anonymous callers share the sign-up rate limit; the admin is not limited.
+		[AllowAnonymous]
+		[EnableRateLimiting(SignUpRateLimit.PolicyName)]
 		[HttpPost("RegistorUserAsync")]
 		public async Task<Guid> RegistorUserAsync([FromBody] RegistorUserCommand user)
 		{
