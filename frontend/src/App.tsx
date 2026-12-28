@@ -6,6 +6,7 @@ import { AppShell } from './layout/AppShell'
 import { AdminDoctors } from './pages/AdminDoctors'
 import { AdminPatients } from './pages/AdminPatients'
 import { AdminUsers } from './pages/AdminUsers'
+import { DoctorSchedule } from './pages/DoctorSchedule'
 import { Login } from './pages/Login'
 import { Placeholder } from './pages/Placeholder'
 import { SignUp } from './pages/SignUp'
@@ -37,7 +38,7 @@ export default function App() {
             <Route path="/doctor" element={<AppShell />}>
               <Route index element={<Placeholder title="Today" summary="Today's appointments with status, a link to each patient's record, and cancel for booked ones." api="GET /Appointments/GetAllAppointmentsAsync, PUT /Appointments/UpdateAppointmentAsync, POST /Appointments/{id}/CancelAsync (notifies the patient live)" />} />
               <Route path="patients" element={<Placeholder title="My patients" summary="Patients you care for, each opening their record to add a medical record or prescription." api="GET /Patients/GetAllPatientsDataAsync, PUT /Patients/AddMedicalRecordAsync, PUT /Patients/AddPrescriptionAsync" />} />
-              <Route path="schedule" element={<Placeholder title="My schedule" summary="Your slots, which are booked, and add, edit or remove free ones." api="POST /Doctors/AddSchedulesAsync, PUT /Doctors/UpdateSchedulesAsync, DELETE /Doctors/DeleteScheduleAsync" />} />
+              <Route path="schedule" element={<DoctorSchedule />} />
             </Route>
           </Route>
 
