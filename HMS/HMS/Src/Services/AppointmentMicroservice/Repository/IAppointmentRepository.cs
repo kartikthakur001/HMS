@@ -11,6 +11,9 @@ namespace AppointmentMicroservice.Repository
 
 		Task<List<Appointment>?> GetAllAppointmentsAsync();
 
+		/// <summary>One doctor's appointments, read from the database and never the cache. Not tracked.</summary>
+		Task<List<Appointment>> GetByDoctorFromDatabaseAsync(Guid doctorId, CancellationToken cancellationToken = default);
+
 		Task DeleteAsync(Guid id);
 
 		Task<bool> UpdateEntitiesAsync(Appointment appointment, CancellationToken cancellationToken = default);
