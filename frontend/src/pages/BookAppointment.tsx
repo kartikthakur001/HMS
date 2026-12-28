@@ -4,8 +4,10 @@ import { bookAppointment, listBookedTimes } from '../api/appointments'
 import { listDoctors, type DoctorSummary } from '../api/client'
 import type { Slot } from '../api/schedule'
 import { useAuth } from '../auth/useAuth'
-import { freeSlots, groupBySpecialization } from '../patient/booking'
+import { freeSlots, groupBySpecialization, type SpecializationGroup } from '../patient/booking'
+import { usePatientOrigin, type PatientOriginState } from '../patient/usePatientOrigin'
 import { formatDay } from '../shared/format'
+import { formatDistance, hospitalLocation } from '../shared/geo'
 import { Empty, ErrorText, Loaded, PageHead } from '../shared/ui'
 import { useAction } from '../shared/useAction'
 import { useLoad } from '../shared/useLoad'
@@ -16,25 +18,31 @@ export function BookAppointment() {
   const load = useCallback(() => listDoctors(token), [token])
   const { state } = useLoad(load, 'Could not load the doctors')
   const [doctor, setDoctor] = useState<DoctorSummary | null>(null)
+  const anyHospitalLocated = state.kind === 'ready' && state.data.some((d) => hospitalLocation(d) !== null)
+  const patient = usePatientOrigin(state.kind === 'ready', anyHospitalLocated, session?.patientId, token)
 
   return (
     <section className="page">
       <PageHead title="Book an appointment" />
       <Loaded state={state}>
-        {(doctors) =>
-          doctors.length === 0 ? (
-            <Empty title="No doctors are taking bookings yet." />
-          ) : (
+        {(doctors) => {
+          if (doctors.length === 0) return <Empty title="No doctors are taking bookings yet." />
+          const groups = groupBySpecialization(doctors, patient.origin)
+          return (
             <>
               <h2>1. Choose a doctor</h2>
-              {groupBySpecialization(doctors).map((group) => (
+              <OrderNote patient={patient} groups={groups} />
+              {groups.map((group) => (
                 <section key={group.label} className="stack" aria-label={group.label}>
                   <h3 className="eyebrow">{group.label}</h3>
                   <div className="card-grid">
-                    {group.doctors.map((d) => (
+                    {group.doctors.map(({ doctor: d, distanceKm }) => (
                       <button key={d.doctorID} type="button" className="choice" aria-pressed={doctor?.doctorID === d.doctorID} onClick={() => setDoctor(d)}>
                         <strong>{d.name}</strong>
-                        <span className="muted">{d.hospitalAffiliation}</span>
+                        <span className="muted">
+                          {d.hospitalAffiliation}
+                          {distanceKm !== null && ` · ${formatDistance(distanceKm)}`}
+                        </span>
                       </button>
                     ))}
                   </div>
@@ -43,10 +51,27 @@ export function BookAppointment() {
               {doctor && <SlotPicker key={doctor.doctorID} doctor={doctor} />}
             </>
           )
-        }
+        }}
       </Loaded>
     </section>
   )
+}
+
+// Says what the order is based on. Says nothing when the list is simply by name.
+function orderNote({ asking, origin }: PatientOriginState, groups: SpecializationGroup<DoctorSummary>[]): string | null {
+  if (asking) return 'Allow location access to see the nearest hospitals first.'
+  if (origin?.kind === 'position') return 'Nearest hospital first, by straight-line distance. Your location stays in this browser.'
+  const matched = groups.some((group) => group.doctors.some((entry) => entry.addressMatch !== null))
+  return matched ? 'Ordered by the PIN code and city in your saved address, so this is approximate.' : null
+}
+
+function OrderNote({ patient, groups }: Readonly<{ patient: PatientOriginState; groups: SpecializationGroup<DoctorSummary>[] }>) {
+  const note = orderNote(patient, groups)
+  return note ? (
+    <p className="muted" role="status">
+      {note}
+    </p>
+  ) : null
 }
 
 function SlotPicker({ doctor }: Readonly<{ doctor: DoctorSummary }>) {

@@ -13,6 +13,7 @@ namespace DoctorMicroservice.Controllers
     //   list / view       any signed-in user (patients need to pick a doctor); doctors whose login is
     //                     disabled are hidden from everyone but Admin
     //   update profile    the Doctor linked to the record
+    //   hospital location Admin (AppPolicies.ManageDirectory)
     //   remove            nobody over HTTP (AppPolicies.HardDelete); admin disables the login instead
     //   schedules         the Doctor linked to the record
     [Authorize]
@@ -95,6 +96,17 @@ namespace DoctorMicroservice.Controllers
             command.SetDoctorId(id);
             var result = await _mediator.Send(command);
             return Ok(result);
+        }
+
+        /// <summary>
+        /// Saves or clears where a doctor's hospital is, used to list the nearest doctors first.
+        /// </summary>
+        [Authorize(Policy = AppPolicies.ManageDirectory)]
+        [HttpPut("SetHospitalLocationAsync")]
+        public async Task<IActionResult> SetHospitalLocationAsync(Guid id, SetHospitalLocationCommand command)
+        {
+            command.SetDoctorId(id);
+            return await _mediator.Send(command) ? Ok(true) : NotFound();
         }
 
         /// <summary>

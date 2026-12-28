@@ -1,5 +1,6 @@
 ﻿using System.Text.Json;
 using Common.Caching;
+using DoctorMicroservice.Commands;
 using DoctorMicroservice.Entities;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
@@ -70,6 +71,18 @@ namespace DoctorMicroservice.Repository
 			var serializedData = JsonSerializer.Serialize(data);
 			await _cacheService.SetCacheDataAsync<String>(cacheKey, serializedData);
 			return data;
+		}
+
+		public async Task<bool> SetHospitalLocationAsync(SetHospitalLocationCommand location, CancellationToken cancellationToken = default)
+		{
+			// Reads the database, not the cache, so the write keeps the ETag check and can't restore stale data.
+			var doctor = await _dbContext.Doctors.FindAsync(new object[] { location.DoctorID }, cancellationToken);
+			if (doctor is null) return false;
+
+			doctor.SetHospitalLocation(location.Latitude, location.Longitude, location.City, location.PinCode);
+			await _dbContext.SaveChangesAsync(cancellationToken);
+			_cacheService.ClearCache("doctor", location.DoctorID);
+			return true;
 		}
 
 		public async Task<bool> UpdateEntitiesAsync(Doctor doctor, CancellationToken cancellationToken = default)
