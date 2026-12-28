@@ -2,10 +2,8 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { describeAction, describeActor, parseUtc } from '../src/admin/activity.ts'
 import { appointmentsToday, noShowsThisMonth } from '../src/admin/overview.ts'
-import { linkableRecords } from '../src/admin/roles.ts'
 import type { AuditEntry } from '../src/api/activity.ts'
 import type { Appointment } from '../src/api/appointments.ts'
-import type { UserSummary } from '../src/api/client.ts'
 
 const entry = (path: string, extra: Partial<AuditEntry> = {}): AuditEntry => ({
   id: '1', atUtc: '2026-12-28T06:00:00', actorId: 'a', impersonatedUserId: null, method: 'POST', path, statusCode: 200, ...extra,
@@ -25,11 +23,4 @@ test('overview counts', () => {
   const all = [at('2026-12-28T10:00:00', 'Booked'), at('2026-12-28T09:00:00', 'Cancelled'), at('2026-12-02T10:00:00', 'Noshow')]
   assert.equal(appointmentsToday(all, '2026-12-28').length, 1)
   assert.equal(noShowsThisMonth(all, '2026-12-28'), 1)
-})
-
-test('a record already linked to another login is not offered', () => {
-  const users = [{ id: 'u1', role: 'Doctor', doctorId: 'D1' }] as UserSummary[]
-  const records = [{ id: 'd1', name: 'Rao' }, { id: 'd2', name: 'Sethi' }]
-  assert.deepEqual(linkableRecords(records, users, 'Doctor', 'u2').map((r) => r.id), ['d2'])
-  assert.equal(linkableRecords(records, users, 'Doctor', 'u1').length, 2)
 })

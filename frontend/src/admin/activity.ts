@@ -4,7 +4,7 @@ import type { AuditEntry } from '../api/activity'
 
 // Actions on one account, where the id in the path names whose.
 const ACCOUNT_ACTIONS: Readonly<Record<string, (name: string) => string>> = {
-  RoleAsync: (name) => `Changed the role of ${name}`,
+  RoleAsync: (name) => `Linked ${name} to a doctor record`,
   DisableAsync: (name) => `Disabled ${name}`,
   EnableAsync: (name) => `Re-enabled ${name}`,
   ImpersonateAsync: (name) => `Started acting as ${name}`,

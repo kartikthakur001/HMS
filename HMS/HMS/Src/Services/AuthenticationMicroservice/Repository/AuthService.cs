@@ -163,6 +163,16 @@ namespace AuthenticationMicroservice.Repository
 				throw new InvalidOperationException("An admin's role can't be changed here.");
 			}
 
+			// Roles don't change once in use. The one step left is how the admin adds a doctor: a new login,
+			// which starts as a Patient with no record, is linked to the doctor record.
+			var isNewDoctorLogin = role == AppRoles.Doctor && doctorId is not null && patientId is null
+				&& oldRole == AppRoles.Patient && user.PatientId is null;
+			if (!isNewDoctorLogin)
+			{
+				_logger.LogWarning("Refused role change: user {ActorId} tried to change user {TargetId} from {OldRole} to {NewRole}", actingUserId, targetUserId, oldRole, role);
+				throw new InvalidOperationException("Roles can't be changed. Only a new login can be linked to a doctor record.");
+			}
+
 			user.AssignRole(role, patientId, doctorId);
 			await _context.SaveChangesAsync();
 			await _statusCache.InvalidateAsync(user.Id);
