@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import { ApiError, setPassword as submitNewPassword } from '../api/client'
 import { readInviteToken, validateNewPassword, type NewPasswordErrors } from '../auth/inviteLink'
 import { useAuth } from '../auth/useAuth'
+import { Logo } from '../shared/Logo'
 
 function failureMessage(err: unknown): string {
   if (!(err instanceof ApiError)) return 'Can\u2019t reach the server. Check your connection and try again.'
@@ -50,7 +51,7 @@ export function SetPassword() {
     <div className="login-page">
       <form className="card login-card" onSubmit={submit} noValidate>
         <div className="brand">
-          <span className="logo" aria-hidden="true">+</span>
+          <Logo />
           <span>HMS</span>
         </div>
         <div>
