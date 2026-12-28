@@ -99,6 +99,7 @@ h2 { margin: 0; font-size: 18px; }
 .form-actions { display: flex; gap: 8px; justify-content: flex-end; align-items: flex-end; }
 .inline-form { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-start; }
 .inline-form label { flex: 1 1 200px; }
+.inline-form .form-grid { flex: 1 1 100%; }
 .inline-form .form-actions { padding-top: 22px; }
 
 /* ---- Phones and small tablets ----

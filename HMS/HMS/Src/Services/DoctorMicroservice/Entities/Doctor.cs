@@ -1,4 +1,5 @@
-﻿using Common.Enums;
+﻿using System.Text.Json.Serialization;
+using Common.Enums;
 
 namespace DoctorMicroservice.Entities
 {
@@ -10,6 +11,16 @@ namespace DoctorMicroservice.Entities
 		public string? LicenseNumber { get; private set; }
 		public string? ContactInfo { get; private set; }
 		public string? HospitalAffiliation { get; private set; }
+		// Where the affiliated hospital is, set by the admin; all null until then.
+		// JsonInclude: the repository caches doctors as JSON, which would otherwise drop private setters.
+		[JsonInclude]
+		public double? HospitalLatitude { get; private set; }
+		[JsonInclude]
+		public double? HospitalLongitude { get; private set; }
+		[JsonInclude]
+		public string? HospitalCity { get; private set; }
+		[JsonInclude]
+		public string? HospitalPinCode { get; private set; }
 		public List<Schedule> Schedules { get;  set; } = new List<Schedule>();
 
 		private Doctor() { }
@@ -27,12 +38,22 @@ namespace DoctorMicroservice.Entities
 		public void Update(string name, Specialization specialization,
 				  string licenseNumber, string contactInfo, string hospitalAffiliation)
 		{
+			// A saved location belongs to the old hospital, so a change of hospital drops it.
+			if (hospitalAffiliation != HospitalAffiliation) SetHospitalLocation(null, null, null, null);
 			Name = name;
 			Specialization = specialization;
 			LicenseNumber = licenseNumber;
 			ContactInfo = contactInfo;
 			HospitalAffiliation = hospitalAffiliation;
 		}
+		public void SetHospitalLocation(double? latitude, double? longitude, string? city, string? pinCode)
+		{
+			HospitalCity = string.IsNullOrWhiteSpace(city) ? null : city.Trim();
+			HospitalPinCode = string.IsNullOrWhiteSpace(pinCode) ? null : pinCode.Trim();
+			HospitalLatitude = latitude;
+			HospitalLongitude = longitude;
+		}
+
 		public void SetId(Guid id)
 		{
 			DoctorID = id;

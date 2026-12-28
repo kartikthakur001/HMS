@@ -3,7 +3,8 @@
 //   UpsertDoctorCommandValidator (doctor record) and RegistorUserCommandValidator (login).
 // The API still validates everything; this only saves a round trip and gives clearer wording.
 
-import type { DoctorSummary, UserSummary } from '../api/client'
+import type { DoctorSummary, HospitalLocation, UserSummary } from '../api/client'
+import { parseCoordinates } from '../shared/geo.ts'
 
 // Names of Common.Enums.Specialization, which the API parses case-insensitively.
 export const SPECIALIZATIONS: ReadonlyArray<{ value: string; label: string }> = [
@@ -20,7 +21,14 @@ export function specializationLabel(value: string): string {
   return SPECIALIZATIONS.find((s) => s.value.toLowerCase() === value.toLowerCase())?.label ?? value
 }
 
-export interface DoctorForm {
+// The three optional inputs that say where a hospital is.
+export interface LocationForm {
+  coordinates: string
+  city: string
+  pinCode: string
+}
+
+export interface DoctorForm extends LocationForm {
   name: string
   specialization: string
   licenseNumber: string
@@ -36,6 +44,9 @@ export const EMPTY_FORM: DoctorForm = {
   licenseNumber: '',
   contactInfo: '',
   hospitalAffiliation: '',
+  coordinates: '',
+  city: '',
+  pinCode: '',
   email: '',
 }
 
@@ -61,8 +72,36 @@ export function validateLogin(rawEmail: string, existingEmails: ReadonlySet<stri
   return errors
 }
 
+export function validateLocation(form: LocationForm): Partial<Record<keyof LocationForm, string>> {
+  const errors: Partial<Record<keyof LocationForm, string>> = {}
+  if (form.coordinates.trim() && !parseCoordinates(form.coordinates)) errors.coordinates = 'Enter latitude, longitude, like 30.7333, 76.7794.'
+  if (form.city.trim().length > 50) errors.city = 'City must be 50 characters or fewer.'
+  if (form.pinCode.trim() && !/^\d{6}$/.test(form.pinCode.trim())) errors.pinCode = 'PIN code must be 6 digits.'
+  return errors
+}
+
+// Call after validateLocation: an empty or unreadable value is saved as null.
+export function toHospitalLocation(form: LocationForm): HospitalLocation {
+  const point = parseCoordinates(form.coordinates)
+  return {
+    latitude: point?.latitude ?? null,
+    longitude: point?.longitude ?? null,
+    city: form.city.trim() || null,
+    pinCode: form.pinCode.trim() || null,
+  }
+}
+
+export function locationFormOf(doctor: DoctorSummary): LocationForm {
+  const { hospitalLatitude: latitude, hospitalLongitude: longitude } = doctor
+  return {
+    coordinates: latitude == null || longitude == null ? '' : `${latitude}, ${longitude}`,
+    city: doctor.hospitalCity ?? '',
+    pinCode: doctor.hospitalPinCode ?? '',
+  }
+}
+
 export function validateDoctorForm(form: DoctorForm, existingEmails: ReadonlySet<string>): FormErrors {
-  const errors: FormErrors = {}
+  const errors: FormErrors = { ...validateLocation(form) }
   const name = form.name.trim()
   if (!name) errors.name = 'Enter the doctor\u2019s name.'
   else if (name.length > 20) errors.name = 'Name must be 20 characters or fewer.'

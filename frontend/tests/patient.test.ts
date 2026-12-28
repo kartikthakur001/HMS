@@ -3,6 +3,7 @@ import { test } from 'node:test'
 import type { Appointment } from '../src/api/appointments.ts'
 import type { Slot } from '../src/api/schedule.ts'
 import { freeSlots, groupBySpecialization } from '../src/patient/booking.ts'
+import { parseCoordinates } from '../src/shared/geo.ts'
 import { validateDetails, type DetailsForm } from '../src/patient/profile.ts'
 import { canCancel, splitByTime } from '../src/shared/appointments.ts'
 
@@ -45,17 +46,54 @@ test('profile rules match the API validator', () => {
   assert.deepEqual(Object.keys(validateDetails({ ...good, address: '', contactNumber: '12' })), ['address', 'contactNumber'])
 })
 
-test('doctors are grouped by specialization, both levels alphabetical', () => {
-  const groups = groupBySpecialization([
-    { name: 'Zed', specialization: 'Cardiology' },
-    { name: 'Uma', specialization: 'ObstetricsandGynecology' },
-    { name: 'Asha', specialization: 'cardiology' },
-  ])
-  assert.deepEqual(
-    groups.map((g) => [g.label, g.doctors.map((d) => d.name)]),
+const listed = (groups: ReturnType<typeof groupBySpecialization>) =>
+  groups.map((g) => [g.label, g.doctors.map((entry) => entry.doctor.name)])
+
+const hospital = (name: string, latitude: number | null, longitude: number | null, pin: string | null, city: string | null) => ({
+  name,
+  specialization: 'Cardiology',
+  hospitalLatitude: latitude,
+  hospitalLongitude: longitude,
+  hospitalPinCode: pin,
+  hospitalCity: city,
+})
+
+const DOCTORS = [
+  hospital('Asha', 28.6139, 77.209, '110001', 'Delhi'),
+  hospital('Bela', 30.7046, 76.7179, '160055', 'Mohali'),
+  hospital('Chand', 30.7333, 76.7794, '160017', 'Chandigarh'),
+  hospital('Dev', null, null, null, null),
+]
+
+test('doctors are grouped by specialization, by name when the patient has no origin', () => {
+  const groups = groupBySpecialization(
     [
-      ['Cardiology', ['Asha', 'Zed']],
-      ['Obstetrics and gynecology', ['Uma']],
+      { name: 'Zed', specialization: 'Cardiology' },
+      { name: 'Uma', specialization: 'ObstetricsandGynecology' },
+      { name: 'Asha', specialization: 'cardiology' },
     ],
+    null,
   )
+  assert.deepEqual(listed(groups), [
+    ['Cardiology', ['Asha', 'Zed']],
+    ['Obstetrics and gynecology', ['Uma']],
+  ])
+})
+
+test('a position orders by distance to the hospital, unlocated hospitals last', () => {
+  const origin = { kind: 'position', coordinates: { latitude: 30.7333, longitude: 76.78 } } as const
+  assert.deepEqual(listed(groupBySpecialization(DOCTORS, origin)), [['Cardiology', ['Chand', 'Bela', 'Asha', 'Dev']]])
+})
+
+test('an address orders by PIN code, then PIN area, then city', () => {
+  const byPin = groupBySpecialization(DOCTORS, { kind: 'address', address: 'House 4, Mohali 160055' })
+  assert.deepEqual(listed(byPin), [['Cardiology', ['Bela', 'Chand', 'Asha', 'Dev']]])
+
+  const byCity = groupBySpecialization(DOCTORS, { kind: 'address', address: '12 Mall Road, delhi' })
+  assert.deepEqual(listed(byCity), [['Cardiology', ['Asha', 'Bela', 'Chand', 'Dev']]])
+})
+
+test('coordinates are read from the text that map sites copy', () => {
+  assert.deepEqual(parseCoordinates(' 30.7333, 76.7794 '), { latitude: 30.7333, longitude: 76.7794 })
+  for (const bad of ['', '30.7', '91, 0', '0, 181', 'a, b', '1, 2, 3']) assert.equal(parseCoordinates(bad), null, bad)
 })
