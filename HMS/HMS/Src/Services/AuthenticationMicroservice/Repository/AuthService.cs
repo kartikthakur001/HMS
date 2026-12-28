@@ -1,8 +1,8 @@
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
-using System.Text;
 using AuthenticationMicroservice.Entities;
 using Common.Authorization;
+using Common.Security;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 
@@ -31,9 +31,9 @@ namespace AuthenticationMicroservice.Repository
 			_logger = logger;
 		}
 
-		public async Task<Guid> RegistorUser(string name, string email, string password)
+		public async Task<Guid> RegistorUser(string name, string email, string password, CancellationToken cancellationToken = default)
 		{
-			if (await FindByEmail(email) is not null)
+			if (await FindByEmail(email, cancellationToken) is not null)
 			{
 				throw new InvalidOperationException("This email is already registered.");
 			}
@@ -43,19 +43,19 @@ namespace AuthenticationMicroservice.Repository
 			_passwords.SetPassword(user, password);
 
 			var addedUser = _context.Users.Add(user);
-			await _context.SaveChangesAsync();
+			await _context.SaveChangesAsync(cancellationToken);
 			return addedUser.Entity.Id;
 		}
 
-		public async Task<bool> IsEmailRegistered(string email)
+		public async Task<bool> IsEmailRegistered(string email, CancellationToken cancellationToken = default)
 		{
-			return await FindByEmail(email) is not null;
+			return await FindByEmail(email, cancellationToken) is not null;
 		}
 
-		public async Task<string> RegisterLinkedPatient(string name, string email, string password, Guid patientId)
+		public async Task<string> RegisterLinkedPatient(string name, string email, string password, Guid patientId, CancellationToken cancellationToken = default)
 		{
 			var normalizedEmail = NormalizeEmail(email);
-			if (await FindByEmail(normalizedEmail) is not null)
+			if (await FindByEmail(normalizedEmail, cancellationToken) is not null)
 			{
 				throw new EmailAlreadyRegisteredException();
 			}
@@ -65,7 +65,7 @@ namespace AuthenticationMicroservice.Repository
 			_passwords.SetPassword(user, password);
 
 			_context.Users.Add(user);
-			await _context.SaveChangesAsync();
+			await _context.SaveChangesAsync(cancellationToken);
 
 			return CreateToken(user, impersonatorId: null, TokenLifetime);
 		}
@@ -73,24 +73,24 @@ namespace AuthenticationMicroservice.Repository
 		/// <summary>Emails are stored trimmed and lower-case by sign-up, and compared case-insensitively everywhere.</summary>
 		public static string NormalizeEmail(string email) => email.Trim().ToLowerInvariant();
 
-		public async Task<User?> GetUserById(Guid Id)
+		public async Task<User?> GetUserById(Guid Id, CancellationToken cancellationToken = default)
 		{
-			return await _context.Users.FindAsync(Id);
+			return await _context.Users.FindAsync(new object[] { Id }, cancellationToken);
 		}
 
-		public async Task<IReadOnlyList<User>> GetUsers()
+		public async Task<IReadOnlyList<User>> GetUsers(CancellationToken cancellationToken = default)
 		{
-			return await _context.Users.ToListAsync();
+			return await _context.Users.ToListAsync(cancellationToken);
 		}
 
-		public async Task<string> Login(LoginRequest loginRequest)
+		public async Task<string> Login(LoginRequest loginRequest, CancellationToken cancellationToken = default)
 		{
 			if (string.IsNullOrEmpty(loginRequest.Email) || string.IsNullOrEmpty(loginRequest.Password))
 			{
 				throw new InvalidCredentialsException("email or password missing");
 			}
 
-			var user = await FindByEmail(loginRequest.Email);
+			var user = await FindByEmail(loginRequest.Email, cancellationToken);
 			var check = user is null ? PasswordCheck.Failed : _passwords.Check(user, loginRequest.Password);
 
 			if (user is null || check == PasswordCheck.Failed)
@@ -114,21 +114,21 @@ namespace AuthenticationMicroservice.Repository
 			{
 				// Replaces a legacy plain-text password (or an outdated hash) the first time its owner signs in.
 				_passwords.SetPassword(user, loginRequest.Password);
-				await _context.SaveChangesAsync();
+				await _context.SaveChangesAsync(cancellationToken);
 				_logger.LogInformation("Upgraded stored password to the current hash format for user {UserId}", user.Id);
 			}
 
 			return CreateToken(user, impersonatorId: null, TokenLifetime);
 		}
 
-		public async Task<string> Impersonate(Guid adminUserId, Guid targetUserId)
+		public async Task<string> Impersonate(Guid adminUserId, Guid targetUserId, CancellationToken cancellationToken = default)
 		{
 			if (adminUserId == targetUserId)
 			{
 				throw new InvalidOperationException("You can't impersonate yourself.");
 			}
 
-			var target = await _context.Users.FindAsync(targetUserId)
+			var target = await _context.Users.FindAsync(new object[] { targetUserId }, cancellationToken)
 				?? throw new KeyNotFoundException($"User {targetUserId} was not found.");
 
 			if (target.GetEffectiveRole() == AppRoles.Admin)
@@ -144,7 +144,7 @@ namespace AuthenticationMicroservice.Repository
 			return CreateToken(target, adminUserId, ImpersonationTokenLifetime);
 		}
 
-		public async Task<User> AssignRole(Guid actingUserId, Guid targetUserId, string role, Guid? patientId, Guid? doctorId)
+		public async Task<User> AssignRole(Guid actingUserId, Guid targetUserId, string role, Guid? patientId, Guid? doctorId, CancellationToken cancellationToken = default)
 		{
 			if (actingUserId == targetUserId)
 			{
@@ -158,7 +158,7 @@ namespace AuthenticationMicroservice.Repository
 				throw new InvalidOperationException("The Admin role is set from configuration and can't be granted here.");
 			}
 
-			var user = await _context.Users.FindAsync(targetUserId)
+			var user = await _context.Users.FindAsync(new object[] { targetUserId }, cancellationToken)
 				?? throw new KeyNotFoundException($"User {targetUserId} was not found.");
 
 			var oldRole = user.GetEffectiveRole();
@@ -179,7 +179,7 @@ namespace AuthenticationMicroservice.Repository
 			}
 
 			user.AssignRole(role, patientId, doctorId);
-			await _context.SaveChangesAsync();
+			await _context.SaveChangesAsync(cancellationToken);
 			await _statusCache.InvalidateAsync(user.Id);
 
 			_logger.LogInformation(
@@ -189,9 +189,9 @@ namespace AuthenticationMicroservice.Repository
 			return user;
 		}
 
-		public async Task<bool> EnsureAdmin(string name, string email, string password)
+		public async Task<bool> EnsureAdmin(string name, string email, string password, CancellationToken cancellationToken = default)
 		{
-			var existing = await FindByEmail(email);
+			var existing = await FindByEmail(email, cancellationToken);
 			if (existing is not null)
 			{
 				if (existing.GetEffectiveRole() != AppRoles.Admin)
@@ -205,17 +205,17 @@ namespace AuthenticationMicroservice.Repository
 			var admin = new User(name, email, AppRoles.Admin);
 			_passwords.SetPassword(admin, password);
 			_context.Users.Add(admin);
-			await _context.SaveChangesAsync();
+			await _context.SaveChangesAsync(cancellationToken);
 
 			_logger.LogInformation("Admin bootstrap created admin account {UserId}", admin.Id);
 			return true;
 		}
 
-		public async Task<User> Disable(Guid actingUserId, Guid targetUserId)
+		public async Task<User> Disable(Guid actingUserId, Guid targetUserId, CancellationToken cancellationToken = default)
 		{
-			var user = await FindForAdminChange(actingUserId, targetUserId, "disable");
+			var user = await FindForAdminChange(actingUserId, targetUserId, "disable", cancellationToken);
 			user.Disable(DateTime.UtcNow);
-			await _context.SaveChangesAsync();
+			await _context.SaveChangesAsync(cancellationToken);
 			await _statusCache.InvalidateAsync(user.Id);
 
 			_logger.LogWarning("Account disabled: user {ActorId} disabled user {TargetId} ({Role}) at {DisabledAt:o}",
@@ -223,11 +223,11 @@ namespace AuthenticationMicroservice.Repository
 			return user;
 		}
 
-		public async Task<User> Enable(Guid actingUserId, Guid targetUserId)
+		public async Task<User> Enable(Guid actingUserId, Guid targetUserId, CancellationToken cancellationToken = default)
 		{
-			var user = await FindForAdminChange(actingUserId, targetUserId, "enable");
+			var user = await FindForAdminChange(actingUserId, targetUserId, "enable", cancellationToken);
 			user.Enable();
-			await _context.SaveChangesAsync();
+			await _context.SaveChangesAsync(cancellationToken);
 			await _statusCache.InvalidateAsync(user.Id);
 
 			_logger.LogWarning("Account enabled: user {ActorId} re-enabled user {TargetId} ({Role})",
@@ -235,29 +235,29 @@ namespace AuthenticationMicroservice.Repository
 			return user;
 		}
 
-		public async Task<IReadOnlyList<User>> GetUsersDisabledBefore(DateTime cutoffUtc)
+		public async Task<IReadOnlyList<User>> GetUsersDisabledBefore(DateTime cutoffUtc, CancellationToken cancellationToken = default)
 		{
 			return await _context.Users
 				.Where(u => u.DisabledAt != null && u.DisabledAt <= cutoffUtc)
-				.ToListAsync();
+				.ToListAsync(cancellationToken);
 		}
 
-		public async Task<IReadOnlySet<Guid>> GetDisabledDoctorIds()
+		public async Task<IReadOnlySet<Guid>> GetDisabledDoctorIds(CancellationToken cancellationToken = default)
 		{
 			var disabledDoctors = await _context.Users
 				.Where(u => u.DisabledAt != null && u.DoctorId != null)
-				.ToListAsync();
+				.ToListAsync(cancellationToken);
 			return disabledDoctors.Select(u => u.DoctorId!.Value).ToHashSet();
 		}
 
-		private async Task<User> FindForAdminChange(Guid actingUserId, Guid targetUserId, string action)
+		private async Task<User> FindForAdminChange(Guid actingUserId, Guid targetUserId, string action, CancellationToken cancellationToken)
 		{
 			if (actingUserId == targetUserId)
 			{
 				throw new InvalidOperationException($"You can't {action} your own account.");
 			}
 
-			var user = await _context.Users.FindAsync(targetUserId)
+			var user = await _context.Users.FindAsync(new object[] { targetUserId }, cancellationToken)
 				?? throw new KeyNotFoundException($"User {targetUserId} was not found.");
 
 			if (user.GetEffectiveRole() == AppRoles.Admin)
@@ -268,9 +268,9 @@ namespace AuthenticationMicroservice.Repository
 			return user;
 		}
 
-		public async Task RemoveUser(Guid Id)
+		public async Task RemoveUser(Guid Id, CancellationToken cancellationToken = default)
 		{
-			var user = await _context.Users.FindAsync(Id);
+			var user = await _context.Users.FindAsync(new object[] { Id }, cancellationToken);
 			if (user is not null)
 			{
 				if (user.GetEffectiveRole() == AppRoles.Admin)
@@ -279,7 +279,7 @@ namespace AuthenticationMicroservice.Repository
 				}
 
 				_context.Users.Remove(user);
-				await _context.SaveChangesAsync();
+				await _context.SaveChangesAsync(cancellationToken);
 				await _statusCache.InvalidateAsync(Id);
 			}
 			else
@@ -291,10 +291,10 @@ namespace AuthenticationMicroservice.Repository
 		// Case-insensitive, so Asha@Test.com and asha@test.com are one account. Older logins may be stored with capitals,
 		// so both sides are lowered. Cosmos runs this as LOWER(c.Email) = @email, a scan of the Users container: fine at
 		// demo size (a few RU), but worth a stored normalized-email field if the container grows to many thousands.
-		private Task<User?> FindByEmail(string email)
+		private Task<User?> FindByEmail(string email, CancellationToken cancellationToken)
 		{
 			var normalized = NormalizeEmail(email);
-			return _context.Users.FirstOrDefaultAsync(u => u.Email.ToLower() == normalized);
+			return _context.Users.FirstOrDefaultAsync(u => u.Email.ToLower() == normalized, cancellationToken);
 		}
 
 		// The one place token claims are decided; the frontend reads "role", "PatientId" and "DoctorId".
@@ -323,9 +323,7 @@ namespace AuthenticationMicroservice.Repository
 				claims.Add(new Claim(AppClaims.ImpersonatorId, adminId.ToString()));
 			}
 
-			var jwtKey = _configuration["Jwt:Key"] ?? throw new InvalidOperationException("Jwt:Key is missing");
-			var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey));
-			var signIn = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
+			var signIn = new SigningCredentials(JwtSigningKey.Load(_configuration), SecurityAlgorithms.HmacSha256);
 
 			var token = new JwtSecurityToken(
 				_configuration["Jwt:Issuer"],

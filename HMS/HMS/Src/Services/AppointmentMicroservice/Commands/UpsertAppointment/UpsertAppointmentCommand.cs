@@ -24,6 +24,7 @@ namespace AppointmentMicroservice.Commands
 		/// <summary>
 		/// the date and time of the appointment.
 		/// </summary>
+		[JsonRequired]
 		public DateTime AppointmentDateTime { get; set; }
 
 		/// <summary>

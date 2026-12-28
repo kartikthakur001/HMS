@@ -12,7 +12,7 @@ namespace DoctorMicroservice.Commands
             RuleFor(s => s.EndTime).NotEmpty();
             RuleFor(s => s.EndTime).GreaterThan(s => s.StartTime).WithMessage("End time must be later than the start time");
         }
-        private bool BeInTheFuture(DateOnly date)
+        private static bool BeInTheFuture(DateOnly date)
         {
             return date.ToDateTime(TimeOnly.MinValue) > DateTime.Now;
         }

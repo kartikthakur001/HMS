@@ -38,7 +38,7 @@ namespace AuthenticationMicroservice.Repository
 				throw new ArgumentOutOfRangeException(nameof(gracePeriod), "The grace period must be positive.");
 			}
 
-			var due = await _auth.GetUsersDisabledBefore(utcNow - gracePeriod);
+			var due = await _auth.GetUsersDisabledBefore(utcNow - gracePeriod, cancellationToken);
 			var purged = 0;
 
 			foreach (var user in due)
@@ -72,7 +72,7 @@ namespace AuthenticationMicroservice.Repository
 			}
 
 			// Login last: if anonymizing fails, the disabled login stays and the next run tries again.
-			await _auth.RemoveUser(user.Id);
+			await _auth.RemoveUser(user.Id, cancellationToken);
 
 			_logger.LogWarning(
 				"Account purged: user {UserId} ({Role}), disabled at {DisabledAt:o}; patient record {PatientId} and doctor record {DoctorId} anonymized",

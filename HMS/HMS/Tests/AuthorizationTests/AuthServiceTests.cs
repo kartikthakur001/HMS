@@ -29,7 +29,7 @@ namespace AuthorizationTests
 		{
 			var config = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
 			{
-				["Jwt:Key"] = new string('k', 48),
+				["Jwt:Key"] = Convert.ToBase64String(System.Security.Cryptography.RandomNumberGenerator.GetBytes(48)),
 				["Jwt:Issuer"] = "test-issuer",
 				["Jwt:Audience"] = "test-audience",
 				["Jwt:Subject"] = "test-subject",

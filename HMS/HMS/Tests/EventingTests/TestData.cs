@@ -9,7 +9,7 @@ namespace EventingTests
 		public static readonly DateTime Now = new(2026, 12, 27, 9, 0, 0, DateTimeKind.Utc);
 
 		public static Appointment Booked(Status status = Status.Booked) =>
-			new(Guid.NewGuid(), "Asha Patel", Guid.NewGuid(), "Mehta", "Follow-up", new DateTime(2027, 1, 5, 10, 30, 0), status)
+			new(Guid.NewGuid(), "Asha Patel", Guid.NewGuid(), "Mehta", "Follow-up", new DateTime(2027, 1, 5, 10, 30, 0, DateTimeKind.Utc), status)
 			{
 				AppointmentID = Guid.NewGuid(),
 			};

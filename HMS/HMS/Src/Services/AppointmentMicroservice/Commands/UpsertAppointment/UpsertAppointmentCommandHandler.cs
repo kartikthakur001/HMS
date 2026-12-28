@@ -31,16 +31,16 @@ namespace AppointmentMicroservice.Commands
 		{
 			try
 			{
-				var d = _doctorServiceClient.GetDoctorByIdAsync(request.DoctorID, cancellationToken);
+				var doctor = await _doctorServiceClient.GetDoctorByIdAsync(request.DoctorID, cancellationToken);
 
-				if (d.Result is null)
+				if (doctor is null)
 				{
 					throw ValidationCodes.ValidationException("Doctor", ValidationCodes.Doctor);
 				}
 
-				var p = _patientServiceClient.GetPatientDataByIdAsync(request.PatientID, cancellationToken);
+				var patient = await _patientServiceClient.GetPatientDataByIdAsync(request.PatientID, cancellationToken);
 
-				if (p.Result is null)
+				if (patient is null)
 				{
 					throw ValidationCodes.ValidationException("Patient", ValidationCodes.Patient);
 				}
@@ -55,26 +55,27 @@ namespace AppointmentMicroservice.Commands
 
 				if (takesASlot && HoldsSlot(request.StatusType))
 				{
-					await ReserveSlotAsync(d.Result.Schedules, request, appointmentId, cancellationToken);
+					await ReserveSlotAsync(doctor.Schedules, request, appointmentId, cancellationToken);
 				}
 
+				// The slot may now be held, so the save that uses it must finish even if the caller has gone.
 				if (existingAppointment is not null)
 				{
-					existingAppointment.Update(request.PatientID, p.Result.Name, request.DoctorID, d.Result.Name, request.ReasonforVisit, request.AppointmentDateTime, request.StatusType);
+					existingAppointment.Update(request.PatientID, patient.Name, request.DoctorID, doctor.Name, request.ReasonforVisit, request.AppointmentDateTime, request.StatusType);
 
-					await _AppointmentRepository.UpdateEntitiesAsync(existingAppointment);
+					await _AppointmentRepository.UpdateEntitiesAsync(existingAppointment, CancellationToken.None);
 
 					return existingAppointment.AppointmentID;
 				}
 
 				else if (request.AppointmentID == Guid.Empty)
 				{
-					var Appointments = new Appointment(request.PatientID, p.Result.Name, request.DoctorID, d.Result.Name, request.ReasonforVisit, request.AppointmentDateTime, request.StatusType)
+					var Appointments = new Appointment(request.PatientID, patient.Name, request.DoctorID, doctor.Name, request.ReasonforVisit, request.AppointmentDateTime, request.StatusType)
 					{
 						AppointmentID = appointmentId,
 					};
 
-					await _AppointmentRepository.AddEntitiesAsync(Appointments);
+					await _AppointmentRepository.AddEntitiesAsync(Appointments, CancellationToken.None);
 
 					return Appointments.AppointmentID;
 				}
@@ -84,7 +85,7 @@ namespace AppointmentMicroservice.Commands
 					throw ValidationCodes.ValidationException("Appointment", ValidationCodes.Appointment);
 				}
 			}
-			catch (Exception ex) when (ex is not SlotTakenException)
+			catch (Exception ex) when (ex is not (SlotTakenException or OperationCanceledException))
 			{
 				throw new ArgumentNullException(ex.Message);
 			}

@@ -25,7 +25,7 @@ namespace Hms.Hosting
 
 		public async Task<IReadOnlySet<Guid>> GetPatientIdsForDoctorAsync(Guid doctorId, CancellationToken cancellationToken = default)
 		{
-			var appointments = await _appointments.GetAllAppointmentsAsync();
+			var appointments = await _appointments.GetAllAppointmentsAsync(cancellationToken);
 			return (appointments ?? new List<AppointmentMicroservice.Entities.Appointment>())
 				.Where(a => a.DoctorID == doctorId)
 				.Select(a => a.PatientID)
@@ -43,6 +43,6 @@ namespace Hms.Hosting
 			_auth = auth;
 		}
 
-		public Task<IReadOnlySet<Guid>> GetDisabledDoctorIdsAsync(CancellationToken cancellationToken = default) => _auth.GetDisabledDoctorIds();
+		public Task<IReadOnlySet<Guid>> GetDisabledDoctorIdsAsync(CancellationToken cancellationToken = default) => _auth.GetDisabledDoctorIds(cancellationToken);
 	}
 }

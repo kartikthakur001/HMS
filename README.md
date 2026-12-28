@@ -78,7 +78,7 @@ npm install
 npm run dev
 ```
 
-The JWT key must be at least 32 bytes, and the app does not start without one. Outside Development, use environment variables (`Jwt__Key`, `Admin__Email`, `Admin__Password`). If neither admin email nor password is set, no admin is created; if only one is set, the app refuses to start.
+The JWT key must be at least 32 bytes, and the app does not start without one. It also refuses to start if the key is written in an `appsettings*.json` file. Outside Development, use environment variables (`Jwt__Key`, `Admin__Email`, `Admin__Password`). If neither admin email nor password is set, no admin is created; if only one is set, the app refuses to start.
 
 Doctor invites also need `Gmail:Address`, `Gmail:AppPassword` and `Invites:FrontendUrl`; see [docs/DEPLOY.md](docs/DEPLOY.md#doctor-invite-emails).
 

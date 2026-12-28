@@ -37,7 +37,7 @@ namespace AuthorizationTests
 		{
 			var config = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
 			{
-				["Jwt:Key"] = new string('k', 48),
+				["Jwt:Key"] = Convert.ToBase64String(System.Security.Cryptography.RandomNumberGenerator.GetBytes(48)),
 				["Jwt:Issuer"] = "test-issuer",
 				["Jwt:Audience"] = "test-audience",
 				["Jwt:Subject"] = "test-subject",
@@ -259,7 +259,7 @@ namespace AuthorizationTests
 			var attribute = typeof(AuthController).GetMethod(action)!.GetCustomAttribute<EnableRateLimitingAttribute>();
 
 			Assert.NotNull(attribute);
-			Assert.Equal(SignUpRateLimit.PolicyName, attribute!.PolicyName);
+			Assert.Equal(SignUpRateLimit.PolicyName, attribute.PolicyName);
 		}
 
 		// ---- Rate limit ----

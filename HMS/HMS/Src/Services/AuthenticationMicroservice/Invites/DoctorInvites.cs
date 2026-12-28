@@ -53,7 +53,7 @@ namespace AuthenticationMicroservice.Invites
 				RequirePending(user);
 			}
 
-			if (user?.Email != address && await _auth.IsEmailRegistered(address))
+			if (user?.Email != address && await _auth.IsEmailRegistered(address, cancellationToken))
 			{
 				throw new EmailAlreadyRegisteredException();
 			}
@@ -146,8 +146,9 @@ namespace AuthenticationMicroservice.Invites
 			user.SetInvite(InviteToken.Hash(token), _clock.GetUtcNow().UtcDateTime.Add(LinkLifetime));
 			await _context.SaveChangesAsync(cancellationToken);
 
+			// The link is already saved, so the email goes out even if the admin has left the page (the sender has its own timeout).
 			// The token goes after '#', which browsers never send to a server, so it stays out of access logs.
-			var sent = await _email.TrySendAsync(Compose(user, $"{page}#token={token}"), cancellationToken);
+			var sent = await _email.TrySendAsync(Compose(user, $"{page}#token={token}"), CancellationToken.None);
 			if (sent)
 			{
 				_logger.LogInformation("Invite sent to user {UserId}", user.Id);

@@ -19,7 +19,7 @@ namespace DoctorMicroservice.Queries
 
 		public async Task<DoctorDto> Handle(GetDoctorQuery request, CancellationToken cancellationToken)
 		{
-			var doctor = await _doctorRepository.GetByDoctorIdAsync(request.DoctorId) ?? throw ValidationCodes.ValidationException("Doctor", ValidationCodes.Doctor);
+			var doctor = await _doctorRepository.GetByDoctorIdAsync(request.DoctorId, cancellationToken) ?? throw ValidationCodes.ValidationException("Doctor", ValidationCodes.Doctor);
             return _mapper.Map<DoctorDto>(doctor);
 		}
 	}

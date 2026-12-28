@@ -16,7 +16,7 @@ namespace AuthenticationMicroservice.Queries
 
 		public async Task<List<UserSummaryDto>> Handle(GetUsersQuery request, CancellationToken cancellationToken)
 		{
-			var users = await _auth.GetUsers();
+			var users = await _auth.GetUsers(cancellationToken);
 			return users.Select(UserSummaryDto.From).ToList();
 		}
 	}

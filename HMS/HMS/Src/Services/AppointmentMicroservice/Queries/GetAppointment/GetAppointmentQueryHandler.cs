@@ -19,7 +19,7 @@ namespace AppointmentMicroservice.Queries
 
 		public async Task<AppointmentDto> Handle(GetAppointmentQuery request, CancellationToken cancellationToken)
 		{
-			var appointment = await _patientRepository.GetByAppointmentIdAsync(request.AppointmentId) ?? throw ValidationCodes.ValidationException("Appointment", ValidationCodes.Appointment);
+			var appointment = await _patientRepository.GetByAppointmentIdAsync(request.AppointmentId, cancellationToken) ?? throw ValidationCodes.ValidationException("Appointment", ValidationCodes.Appointment);
             return _mapper.Map<AppointmentDto>(appointment);
 		}
 	

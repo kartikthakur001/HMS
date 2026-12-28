@@ -49,11 +49,11 @@ export function Login() {
           <p className="muted">One login for patients, doctors and admins. Your role decides what you see.</p>
         </div>
         <label>
-          Email
+          Email{' '}
           <input type="email" autoComplete="username" required value={email} onChange={(e) => setEmail(e.target.value)} />
         </label>
         <label>
-          Password
+          Password{' '}
           <input type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
         </label>
         {error && (

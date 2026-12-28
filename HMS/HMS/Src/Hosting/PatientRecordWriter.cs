@@ -37,7 +37,7 @@ namespace Hms.Hosting
 
 		public Task DeleteAsync(Guid patientId, CancellationToken cancellationToken)
 		{
-			return _patients.DeleteAsync(patientId);
+			return _patients.DeleteAsync(patientId, cancellationToken);
 		}
 	}
 }

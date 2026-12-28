@@ -51,7 +51,7 @@ namespace Hms.Hosting
 
 			using var scope = _serviceProvider.CreateScope();
 			var auth = scope.ServiceProvider.GetRequiredService<IAuth>();
-			await auth.EnsureAdmin(name, email, password);
+			await auth.EnsureAdmin(name, email, password, cancellationToken);
 		}
 
 		public Task StopAsync(CancellationToken cancellationToken) => Task.CompletedTask;

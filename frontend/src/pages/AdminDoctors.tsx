@@ -523,12 +523,12 @@ function AddDoctorForm({
       <h2>Add doctor</h2>
       <div className="form-grid">
         <label htmlFor="doctor-name">
-          Name
+          Name{' '}
           <input {...field('name')} maxLength={20} autoComplete="off" placeholder="Dr. Ananya Rao" />
           <FieldError id="doctor-name-error" message={errors.name} />
         </label>
         <label htmlFor="doctor-specialization">
-          Specialization
+          Specialization{' '}
           <select {...field('specialization')}>
             <option value="">Pick one</option>
             {SPECIALIZATIONS.map((s) => (
@@ -540,17 +540,17 @@ function AddDoctorForm({
           <FieldError id="doctor-specialization-error" message={errors.specialization} />
         </label>
         <label htmlFor="doctor-licenseNumber">
-          Licence number
+          Licence number{' '}
           <input {...field('licenseNumber')} maxLength={20} autoComplete="off" />
           <FieldError id="doctor-licenseNumber-error" message={errors.licenseNumber} />
         </label>
         <label htmlFor="doctor-contactInfo">
-          Phone
+          Phone{' '}
           <input {...field('contactInfo')} inputMode="tel" autoComplete="off" placeholder="98765 43210" />
           <FieldError id="doctor-contactInfo-error" message={errors.contactInfo} />
         </label>
         <label htmlFor="doctor-hospitalAffiliation" className="span-2">
-          Hospital
+          Hospital{' '}
           <input {...field('hospitalAffiliation')} maxLength={50} autoComplete="off" />
           <FieldError id="doctor-hospitalAffiliation-error" message={errors.hospitalAffiliation} />
         </label>

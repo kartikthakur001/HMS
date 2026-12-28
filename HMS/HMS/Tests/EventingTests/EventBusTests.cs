@@ -15,7 +15,7 @@ namespace EventingTests
 
 	public sealed class RecordingHandler : IIntegrationEventHandler<SomethingHappened>
 	{
-		public static readonly List<SomethingHappened> Received = new();
+		internal static readonly List<SomethingHappened> Received = new();
 		public static TaskCompletionSource Delivered = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
 		public Task HandleAsync(SomethingHappened integrationEvent, CancellationToken cancellationToken)

@@ -23,7 +23,7 @@ namespace DoctorMicroservice.Commands
 		public async Task<ScheduleDto?> Handle(UpsertScheduleCommand request, CancellationToken cancellationToken)
 		{
 			// Retrieve the doctor by ID
-			var doctor = await _DoctorRepository.GetByDoctorIdAsync(request.DoctorId) ?? throw ValidationCodes.ValidationException("Doctor", ValidationCodes.Doctor);
+			var doctor = await _DoctorRepository.GetByDoctorIdAsync(request.DoctorId, cancellationToken) ?? throw ValidationCodes.ValidationException("Doctor", ValidationCodes.Doctor);
             var newStartTime = request.StartTime;
 			var newEndTime = request.EndTime;
 			var newDate = request.Date;
@@ -62,7 +62,7 @@ namespace DoctorMicroservice.Commands
 
 			}
 			// Save changes to the repository
-			await _DoctorRepository.UpdateEntitiesAsync(doctor);
+			await _DoctorRepository.UpdateEntitiesAsync(doctor, cancellationToken);
 
 			// Return the added schedule
 			return _mapper.Map<ScheduleDto>(schedule);

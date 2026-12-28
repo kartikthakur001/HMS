@@ -37,10 +37,10 @@ namespace DoctorMicroservice.Controllers
         [Authorize(Policy = AppPolicies.ManageDirectory)]
         [HttpPost("CreateDoctorRecordAsync")]
         public async Task<IActionResult> CreateDoctorRecordAsync(
-            [FromBody] UpsertDoctorCommand command
+            [FromBody] UpsertDoctorCommand command, CancellationToken cancellationToken = default
         )
         {
-            var result = await _mediator.Send(command);
+            var result = await _mediator.Send(command, cancellationToken);
             return Ok(result);
         }
 
@@ -49,15 +49,15 @@ namespace DoctorMicroservice.Controllers
         /// </summary>
         [Authorize(Roles = AppRoles.All)]
         [HttpGet("GetAllDoctorsAsync")]
-        public async Task<List<DoctorDto>> GetAllDoctorsAsync()
+        public async Task<List<DoctorDto>> GetAllDoctorsAsync(CancellationToken cancellationToken = default)
         {
-            var doctors = await _mediator.Send(new GetAllDoctorsQuery());
+            var doctors = await _mediator.Send(new GetAllDoctorsQuery(), cancellationToken);
             if (User.IsAdmin())
             {
                 return doctors;
             }
 
-            var disabled = await _disabledRecords.GetDisabledDoctorIdsAsync(HttpContext.RequestAborted);
+            var disabled = await _disabledRecords.GetDisabledDoctorIdsAsync(cancellationToken);
             return doctors.Where(d => !disabled.Contains(d.DoctorID)).ToList();
         }
 
@@ -67,15 +67,15 @@ namespace DoctorMicroservice.Controllers
         /// <param name="id">doctor id</param>
         [Authorize(Roles = AppRoles.All)]
         [HttpGet("{id}/GetDoctorByIdAsync")]
-        public async Task<DoctorDto?> GetDoctorByIdAsync(Guid id)
+        public async Task<DoctorDto?> GetDoctorByIdAsync(Guid id, CancellationToken cancellationToken = default)
         {
-            if (!User.IsAdmin() && (await _disabledRecords.GetDisabledDoctorIdsAsync(HttpContext.RequestAborted)).Contains(id))
+            if (!User.IsAdmin() && (await _disabledRecords.GetDisabledDoctorIdsAsync(cancellationToken)).Contains(id))
             {
                 // Same answer as an unknown doctor, so booking through the appointment service fails too.
                 return null;
             }
 
-            var doctor = await _mediator.Send(new GetDoctorQuery(id));
+            var doctor = await _mediator.Send(new GetDoctorQuery(id), cancellationToken);
             return doctor == null ? null : doctor;
         }
 
@@ -86,7 +86,7 @@ namespace DoctorMicroservice.Controllers
         /// <param name="command">Doctor Details.</param>
         [Authorize(Roles = AppRoles.Doctor)]
         [HttpPut("UpdateDoctorAsync")]
-        public async Task<IActionResult> UpdateDoctorAsync(Guid id, UpsertDoctorCommand command)
+        public async Task<IActionResult> UpdateDoctorAsync(Guid id, UpsertDoctorCommand command, CancellationToken cancellationToken = default)
         {
             if (!User.IsDoctorFor(id))
             {
@@ -94,7 +94,7 @@ namespace DoctorMicroservice.Controllers
             }
 
             command.SetDoctorId(id);
-            var result = await _mediator.Send(command);
+            var result = await _mediator.Send(command, cancellationToken);
             return Ok(result);
         }
 
@@ -103,10 +103,10 @@ namespace DoctorMicroservice.Controllers
         /// </summary>
         [Authorize(Policy = AppPolicies.ManageDirectory)]
         [HttpPut("SetHospitalLocationAsync")]
-        public async Task<IActionResult> SetHospitalLocationAsync(Guid id, SetHospitalLocationCommand command)
+        public async Task<IActionResult> SetHospitalLocationAsync(Guid id, SetHospitalLocationCommand command, CancellationToken cancellationToken = default)
         {
             command.SetDoctorId(id);
-            return await _mediator.Send(command) ? Ok(true) : NotFound();
+            return await _mediator.Send(command, cancellationToken) ? Ok(true) : NotFound();
         }
 
         /// <summary>
@@ -115,28 +115,28 @@ namespace DoctorMicroservice.Controllers
         /// <param name="id">doctor id</param>
         [Authorize(Policy = AppPolicies.HardDelete)]
         [HttpDelete("{id}/DeleteDoctorAsync")]
-        public async Task<IActionResult> DeleteDoctorAsync(Guid id)
+        public async Task<IActionResult> DeleteDoctorAsync(Guid id, CancellationToken cancellationToken = default)
         {
-            await _mediator.Send(new DeleteDoctorCommand { DoctorId = id });
+            await _mediator.Send(new DeleteDoctorCommand { DoctorId = id }, cancellationToken);
             return Ok("Deleted");
         }
 
         [Authorize(Roles = AppRoles.Doctor)]
         [HttpPost("AddSchedulesAsync")]
-        public async Task<IActionResult> AddSchedulesAsync([FromBody] UpsertScheduleCommand command)
+        public async Task<IActionResult> AddSchedulesAsync([FromBody] UpsertScheduleCommand command, CancellationToken cancellationToken = default)
         {
             if (!User.IsDoctorFor(command.DoctorId))
             {
                 return Forbid();
             }
 
-            var result = await _mediator.Send(command);
+            var result = await _mediator.Send(command, cancellationToken);
             return result == null ? NotFound() : Ok(result);
         }
 
         [Authorize(Roles = AppRoles.Doctor)]
         [HttpPut("UpdateSchedulesAsync")]
-        public async Task<IActionResult> UpdateSchedulesAsync(Guid ScheduleId, UpsertScheduleCommand command)
+        public async Task<IActionResult> UpdateSchedulesAsync(Guid ScheduleId, UpsertScheduleCommand command, CancellationToken cancellationToken = default)
         {
             // The handler only looks up ScheduleId inside this doctor's own schedule list.
             if (!User.IsDoctorFor(command.DoctorId))
@@ -145,20 +145,20 @@ namespace DoctorMicroservice.Controllers
             }
 
             command.SetScheduleId(ScheduleId);
-            var result = await _mediator.Send(command);
+            var result = await _mediator.Send(command, cancellationToken);
             return result == null ? NotFound() : Ok(result);
         }
 
         [Authorize(Roles = AppRoles.Doctor)]
         [HttpDelete("DeleteScheduleAsync")]
-        public async Task<IActionResult> DeleteScheduleAsync(Guid ScheduleId, Guid DoctorId)
+        public async Task<IActionResult> DeleteScheduleAsync(Guid ScheduleId, Guid DoctorId, CancellationToken cancellationToken = default)
         {
             if (!User.IsDoctorFor(DoctorId))
             {
                 return Forbid();
             }
 
-            await _mediator.Send(new DeleteScheduleCommand { ScheduleId = ScheduleId, DoctorId = DoctorId });
+            await _mediator.Send(new DeleteScheduleCommand { ScheduleId = ScheduleId, DoctorId = DoctorId }, cancellationToken);
             return Ok("Deleted");
         }
     }

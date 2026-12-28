@@ -36,14 +36,14 @@ namespace PatientMicroservice.Controllers
 		/// <param name="command">PatientDetails.</param>
 		[Authorize(Roles = AppRoles.Patient)]
 		[HttpPost("RegisterPatientAsync")]
-		public async Task<IActionResult> RegisterPatientAsync([FromBody] UpsertPatientCommand command)
+		public async Task<IActionResult> RegisterPatientAsync([FromBody] UpsertPatientCommand command, CancellationToken cancellationToken = default)
 		{
 			if (User.GetPatientId() is not null)
 			{
 				return Forbid();
 			}
 
-			var result = await _mediator.Send(command);
+			var result = await _mediator.Send(command, cancellationToken);
 			return Ok(result);
 		}
 
@@ -52,9 +52,9 @@ namespace PatientMicroservice.Controllers
 		/// </summary>
 		[Authorize(Roles = AppRoles.AdminOrDoctor)]
 		[HttpGet("GetAllPatientsDataAsync")]
-		public async Task<List<PatientDto>> GetAllPatientsDataAsync()
+		public async Task<List<PatientDto>> GetAllPatientsDataAsync(CancellationToken cancellationToken = default)
 		{
-			var patients = await _mediator.Send(new GetAllPatientsQuery());
+			var patients = await _mediator.Send(new GetAllPatientsQuery(), cancellationToken);
 			if (User.IsAdmin())
 			{
 				return patients;
@@ -65,7 +65,7 @@ namespace PatientMicroservice.Controllers
 				return [];
 			}
 
-			var own = await _careRelationships.GetPatientIdsForDoctorAsync(doctorId, HttpContext.RequestAborted);
+			var own = await _careRelationships.GetPatientIdsForDoctorAsync(doctorId, cancellationToken);
 			return patients.Where(p => own.Contains(p.PatientId)).ToList();
 		}
 
@@ -75,14 +75,14 @@ namespace PatientMicroservice.Controllers
 		/// <param name="id">patient id</param>
 		[Authorize(Roles = AppRoles.All)]
 		[HttpGet("{id}/GetPatientDataByIdAsync")]
-		public async Task<ActionResult<PatientDto?>> GetPatientDataByIdAsync(Guid id)
+		public async Task<ActionResult<PatientDto?>> GetPatientDataByIdAsync(Guid id, CancellationToken cancellationToken = default)
 		{
-			if (!User.IsAdmin() && !User.IsPatientFor(id) && !await IsOwnPatientOfCallingDoctor(id))
+			if (!User.IsAdmin() && !User.IsPatientFor(id) && !await IsOwnPatientOfCallingDoctor(id, cancellationToken))
 			{
 				return Forbid();
 			}
 
-			var patient = await _mediator.Send(new GetPatientQuery { PatientId = id });
+			var patient = await _mediator.Send(new GetPatientQuery { PatientId = id }, cancellationToken);
 			return patient;
 		}
 
@@ -93,7 +93,7 @@ namespace PatientMicroservice.Controllers
 		/// <param name="command">Patient Details.</param>
 		[Authorize(Roles = AppRoles.Patient)]
 		[HttpPut("UpdatePatientRegistrationAsync")]
-		public async Task<IActionResult> UpdatePatientRegistrationAsync(Guid id, UpsertPatientCommand command)
+		public async Task<IActionResult> UpdatePatientRegistrationAsync(Guid id, UpsertPatientCommand command, CancellationToken cancellationToken = default)
 		{
 			if (!User.IsPatientFor(id))
 			{
@@ -101,7 +101,7 @@ namespace PatientMicroservice.Controllers
 			}
 
 			command.SetId(id);
-			var result = await _mediator.Send(command);
+			var result = await _mediator.Send(command, cancellationToken);
 			return Ok(result);
 		}
 
@@ -111,42 +111,42 @@ namespace PatientMicroservice.Controllers
 		/// <param name="id">patient id</param>
 		[Authorize(Policy = AppPolicies.HardDelete)]
 		[HttpDelete("{id}/RemovePatientRegistrationAsync")]
-		public async Task<IActionResult> RemovePatientRegistrationAsync(Guid id)
+		public async Task<IActionResult> RemovePatientRegistrationAsync(Guid id, CancellationToken cancellationToken = default)
 		{
-			await _mediator.Send(new DeletePatientCommand { PatientId = id });
+			await _mediator.Send(new DeletePatientCommand { PatientId = id }, cancellationToken);
 			return Ok("Deleted");
 		}
 
 		[Authorize(Roles = AppRoles.Doctor)]
 		[HttpPut("AddMedicalRecordAsync")]
-		public async Task<IActionResult> AddMedicalRecordAsync([FromBody] AddMedicalRecordCommand command)
+		public async Task<IActionResult> AddMedicalRecordAsync([FromBody] AddMedicalRecordCommand command, CancellationToken cancellationToken = default)
 		{
-			if (!Guid.TryParse(command.PatientID, out var patientId) || !await IsOwnPatientOfCallingDoctor(patientId))
+			if (!Guid.TryParse(command.PatientID, out var patientId) || !await IsOwnPatientOfCallingDoctor(patientId, cancellationToken))
 			{
 				return Forbid();
 			}
 
-			var result = await _mediator.Send(command);
+			var result = await _mediator.Send(command, cancellationToken);
 			return result == null ? NotFound() : Ok(result);
 		}
 
 		[Authorize(Roles = AppRoles.Doctor)]
 		[HttpPut("AddPrescriptionAsync")]
-		public async Task<IActionResult> AddPrescriptionAsync([FromBody] AddPrescriptionCommand command)
+		public async Task<IActionResult> AddPrescriptionAsync([FromBody] AddPrescriptionCommand command, CancellationToken cancellationToken = default)
 		{
 			// A doctor can only issue prescriptions in their own name.
-			if (!User.IsDoctorFor(command.DoctorId) || !await IsOwnPatientOfCallingDoctor(command.PatientID))
+			if (!User.IsDoctorFor(command.DoctorId) || !await IsOwnPatientOfCallingDoctor(command.PatientID, cancellationToken))
 			{
 				return Forbid();
 			}
 
-			var result = await _mediator.Send(command);
+			var result = await _mediator.Send(command, cancellationToken);
 			return result == null ? NotFound() : Ok(result);
 		}
 
-		private async Task<bool> IsOwnPatientOfCallingDoctor(Guid patientId) =>
+		private async Task<bool> IsOwnPatientOfCallingDoctor(Guid patientId, CancellationToken cancellationToken) =>
 			User.IsInRole(AppRoles.Doctor)
 			&& User.GetDoctorId() is Guid doctorId
-			&& await _careRelationships.IsDoctorsPatientAsync(doctorId, patientId, HttpContext.RequestAborted);
+			&& await _careRelationships.IsDoctorsPatientAsync(doctorId, patientId, cancellationToken);
 	}
 }
