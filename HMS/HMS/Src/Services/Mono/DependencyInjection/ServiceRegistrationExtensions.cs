@@ -1,6 +1,7 @@
 ﻿using AppointmentMicroservice.Commands;
 using AppointmentMicroservice.Repository;
 using AuthenticationMicroservice.Commands;
+using AuthenticationMicroservice.Invites;
 using AuthenticationMicroservice.Repository;
 using Common.Caching;
 using DoctorClient;
@@ -49,6 +50,11 @@ namespace Mono.DependencyInjection
 			services.AddSingleton(TimeProvider.System);
 			services.AddSingleton<AccountStatusCache>();
 			services.AddScoped<AccountStatusService>();
+			// Doctor invite emails. Missing Gmail settings don't stop the app; the admin is told nothing was sent.
+			services.AddOptions<GmailOptions>().BindConfiguration(GmailOptions.SectionName);
+			services.AddOptions<InviteOptions>().BindConfiguration(InviteOptions.SectionName);
+			services.AddSingleton<IEmailSender, GmailEmailSender>();
+			services.AddScoped<DoctorInvites>();
 			services.AddSingleton<IHostedService, DbStarterService>();
 			services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(AuthService).Assembly));
 			services.AddControllers().AddApplicationPart(typeof(AuthenticationMicroservice.Controllers.AuthController).Assembly);

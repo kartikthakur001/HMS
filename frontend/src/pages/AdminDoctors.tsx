@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
 import {
-  assignRole,
   createDoctor,
+  inviteDoctor,
   listDoctors,
   listUsers,
-  registerUser,
+  resendInvite,
   setAccountEnabled,
   type DoctorSummary,
+  type InviteResult,
   type UserSummary,
 } from '../api/client'
 import { useAuth } from '../auth/useAuth'
@@ -35,17 +36,14 @@ type LoadState =
 // A row action waiting for the admin to confirm it.
 type Pending = { action: 'disable' | 'enable'; row: DoctorRow & { status: { login: UserSummary } } }
 
-// A login that was created but not yet linked to its doctor record (the second request failed).
-// Kept so "Link login" retries only the link, instead of registering the same email again.
-type UnlinkedLogin = { userId: string; doctorId: string; email: string }
+// Turns an invite result into the success message, or throws so that "nothing was sent" shows as an error.
+function sentMessage(result: InviteResult, name: string, lead = ''): string {
+  if (!result.emailSent) throw new Error(`${lead}${result.problem ?? 'The invite wasn\u2019t sent.'}`)
+  return `${lead}An invite was emailed to ${result.email}. ${name} sets their password from it within 48 hours.`
+}
 
 function messageOf(err: unknown, fallback: string): string {
   return err instanceof Error && err.message ? err.message : fallback
-}
-
-// For a message placed mid-sentence: drops the API's own closing full stop.
-function clause(err: unknown): string {
-  return messageOf(err, 'unknown error').replace(/\.+$/, '')
 }
 
 function formatDate(date: Date): string {
@@ -62,7 +60,6 @@ export function AdminDoctors() {
   const [pending, setPending] = useState<Pending | null>(null)
   const [showAdd, setShowAdd] = useState(false)
   const [loginFor, setLoginFor] = useState<string | null>(null)
-  const [unlinked, setUnlinked] = useState<UnlinkedLogin | null>(null)
 
   const load = useCallback(async (authToken: string) => {
     const [doctors, users] = await Promise.all([listDoctors(authToken), listUsers(authToken)])
@@ -106,31 +103,6 @@ export function AdminDoctors() {
         setActionError(messageOf(err, 'Could not refresh the list'))
       }
       setBusy(false)
-    }
-  }
-
-  // Creates the login (always a Patient on the API), then makes it this doctor's login. Each failure message
-  // says which step failed and what to press next. `lead` is put in front, e.g. "Dr. Rao is added. ".
-  const createAndLinkLogin = async (
-    authToken: string,
-    doctor: { id: string; name: string },
-    login: { email: string; password: string },
-    lead: string,
-  ) => {
-    let userId: string
-    try {
-      userId = await registerUser({ name: doctor.name, email: login.email, password: login.password }, authToken)
-    } catch (err) {
-      throw new Error(`${lead}The login wasn\u2019t created: ${clause(err)}. Use Create login on their row to try again.`)
-    }
-    try {
-      await assignRole(userId, { role: 'Doctor', doctorId: doctor.id }, authToken)
-      setUnlinked(null)
-    } catch (err) {
-      setUnlinked({ userId, doctorId: doctor.id, email: login.email })
-      throw new Error(
-        `${lead}The login ${login.email} was created but isn\u2019t linked to ${doctor.name} yet: ${clause(err)}. Use Link login on their row to try again.`,
-      )
     }
   }
 
@@ -198,10 +170,15 @@ export function AdminDoctors() {
                 authToken,
               )
               recordCreated = true
-              if (!wantsLogin(form)) return `${name} is added. Create a login on their row so they can sign in.`
-              const email = form.email.trim()
-              await createAndLinkLogin(authToken, { id, name }, { email, password: form.password }, `${name} is added. `)
-              return `${name} is added and can sign in as ${email}.`
+              if (!wantsLogin(form.email)) return `${name} is added. Use Invite on their row so they can sign in.`
+              const lead = `${name} is added. `
+              let result: InviteResult
+              try {
+                result = await inviteDoctor({ doctorId: id, name, email: form.email.trim() }, authToken)
+              } catch (err) {
+                throw new Error(`${lead}The invite failed: ${messageOf(err, 'unknown error')} Use Invite on their row to try again.`)
+              }
+              return sentMessage(result, name, lead)
             })
             if (ok || recordCreated) setShowAdd(false)
           }}
@@ -272,32 +249,25 @@ export function AdminDoctors() {
                   key={row.doctor.doctorID}
                   row={row}
                   busy={busy}
-                  unlinked={unlinked?.doctorId === row.doctor.doctorID ? unlinked : null}
                   loginOpen={loginFor === row.doctor.doctorID}
                   existingEmails={existingEmails}
                   onAsk={(action) => {
-                    if (row.status.kind === 'active' || row.status.kind === 'disabled') {
+                    if (row.status.kind === 'active' || row.status.kind === 'invited' || row.status.kind === 'disabled') {
                       setNotice(null)
                       setPending({ action, row: { doctor: row.doctor, status: row.status } })
                     }
                   }}
                   onToggleLogin={(open) => setLoginFor(open ? row.doctor.doctorID : null)}
-                  onCreateLogin={async (email, password) => {
+                  onInvite={async (email) => {
                     const ok = await run(async (authToken) => {
-                      await createAndLinkLogin(authToken, { id: row.doctor.doctorID, name: row.doctor.name }, { email, password }, '')
-                      return `${row.doctor.name} can now sign in as ${email}.`
+                      const invite = { doctorId: row.doctor.doctorID, name: row.doctor.name, email }
+                      return sentMessage(await inviteDoctor(invite, authToken), row.doctor.name)
                     })
-                    // Close either way: after a partial failure the retry is the Link login button, not this form.
+                    // Close either way: if only the email failed, the row now offers Resend invite.
                     setLoginFor(null)
                     return ok
                   }}
-                  onRetryLink={(retry) =>
-                    run(async (authToken) => {
-                      await assignRole(retry.userId, { role: 'Doctor', doctorId: retry.doctorId }, authToken)
-                      setUnlinked(null)
-                      return `${row.doctor.name} can now sign in as ${retry.email}.`
-                    })
-                  }
+                  onResend={(userId) => run(async (authToken) => sentMessage(await resendInvite(userId, authToken), row.doctor.name))}
                 />
               ))}
             </tbody>
@@ -307,7 +277,7 @@ export function AdminDoctors() {
 
       <p className="api-note">
         <strong>API:</strong> GET /Doctors/GetAllDoctorsAsync, GET /Auth/UsersAsync, POST /Doctors/CreateDoctorRecordAsync, POST
-        /Auth/RegistorUserAsync then PUT /Auth/&#123;id&#125;/RoleAsync for the login, POST /Auth/&#123;id&#125;/DisableAsync and
+        /Auth/InviteDoctorAsync and /Auth/&#123;id&#125;/ResendInviteAsync for the login, POST /Auth/&#123;id&#125;/DisableAsync and
         EnableAsync. Removed doctors are deleted {GRACE_DAYS} days after removal.
       </p>
     </section>
@@ -317,25 +287,25 @@ export function AdminDoctors() {
 function DoctorTableRow({
   row,
   busy,
-  unlinked,
   loginOpen,
   existingEmails,
   onAsk,
   onToggleLogin,
-  onCreateLogin,
-  onRetryLink,
+  onInvite,
+  onResend,
 }: Readonly<{
   row: DoctorRow
   busy: boolean
-  unlinked: UnlinkedLogin | null
   loginOpen: boolean
   existingEmails: ReadonlySet<string>
   onAsk: (action: 'disable' | 'enable') => void
   onToggleLogin: (open: boolean) => void
-  onCreateLogin: (email: string, password: string) => Promise<boolean>
-  onRetryLink: (retry: UnlinkedLogin) => Promise<boolean>
+  onInvite: (email: string) => Promise<boolean>
+  onResend: (userId: string) => Promise<boolean>
 }>) {
   const { doctor, status } = row
+  // The invite form also corrects the email of a login that hasn't been accepted yet.
+  const canInvite = status.kind === 'no-login' || status.kind === 'invited'
   return (
     <>
       <tr>
@@ -347,6 +317,7 @@ function DoctorTableRow({
         <td data-label="Hospital">{doctor.hospitalAffiliation}</td>
         <td data-label="Status">
           {status.kind === 'active' && <span className="pill pill-ok">Active</span>}
+          {status.kind === 'invited' && <span className="pill pill-muted">Invited, no password yet</span>}
           {status.kind === 'disabled' && (
             <span className="pill pill-bad" title={`Removed on ${formatDate(status.disabledAt)}`}>
               Removed, deleted after {formatDate(status.purgeAfter)}
@@ -357,7 +328,17 @@ function DoctorTableRow({
         </td>
         <td className="cell-actions">
           <div className="row-actions">
-            {status.kind === 'active' && (
+            {status.kind === 'invited' && (
+              <>
+                <button type="button" className="btn btn-soft" onClick={() => onResend(status.login.id)} disabled={busy}>
+                  Resend invite
+                </button>
+                <button type="button" className="btn btn-row" onClick={() => onToggleLogin(true)} disabled={busy}>
+                  Change email
+                </button>
+              </>
+            )}
+            {(status.kind === 'active' || status.kind === 'invited') && (
               <button type="button" className="btn btn-row" onClick={() => onAsk('disable')} disabled={busy}>
                 Remove
               </button>
@@ -367,28 +348,23 @@ function DoctorTableRow({
                 Reactivate
               </button>
             )}
-            {status.kind === 'no-login' && unlinked && (
-              <button type="button" className="btn btn-soft" onClick={() => onRetryLink(unlinked)} disabled={busy}>
-                Link login
-              </button>
-            )}
-            {status.kind === 'no-login' && !unlinked && !loginOpen && (
+            {status.kind === 'no-login' && !loginOpen && (
               <button type="button" className="btn btn-row" onClick={() => onToggleLogin(true)} disabled={busy}>
-                Create login
+                Invite
               </button>
             )}
           </div>
         </td>
       </tr>
-      {loginOpen && status.kind === 'no-login' && (
+      {loginOpen && canInvite && (
         <tr className="row-form">
           <td colSpan={5}>
-            <CreateLoginForm
+            <InviteForm
               doctorName={doctor.name}
               busy={busy}
               existingEmails={existingEmails}
               onCancel={() => onToggleLogin(false)}
-              onSubmit={onCreateLogin}
+              onSubmit={onInvite}
             />
           </td>
         </tr>
@@ -474,19 +450,14 @@ function AddDoctorForm({
 
       <fieldset className="form-grid">
         <legend>
-          Login <span className="muted">(optional, so they can sign in; you can add it later)</span>
+          Login <span className="muted">(optional; you can invite them later)</span>
         </legend>
-        <label htmlFor="doctor-email">
+        <label htmlFor="doctor-email" className="span-2">
           Email
-          <input {...field('email')} type="email" autoComplete="off" />
+          <input {...field('email')} type="email" maxLength={100} autoComplete="off" />
           <FieldError id="doctor-email-error" message={errors.email} />
         </label>
-        <label htmlFor="doctor-password">
-          Temporary password
-          <input {...field('password')} type="password" autoComplete="new-password" />
-          <FieldError id="doctor-password-error" message={errors.password} />
-        </label>
-        <p className="muted span-2">Give the doctor this password yourself. There&rsquo;s no way to change it in the app yet.</p>
+        <p className="muted span-2">We email them a link to set their own password. It works once and expires in 48 hours.</p>
       </fieldset>
 
       <div className="form-actions">
@@ -501,7 +472,7 @@ function AddDoctorForm({
   )
 }
 
-function CreateLoginForm({
+function InviteForm({
   doctorName,
   busy,
   existingEmails,
@@ -512,26 +483,26 @@ function CreateLoginForm({
   busy: boolean
   existingEmails: ReadonlySet<string>
   onCancel: () => void
-  onSubmit: (email: string, password: string) => Promise<boolean>
+  onSubmit: (email: string) => Promise<boolean>
 }>) {
   const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
   const [errors, setErrors] = useState<FormErrors>({})
 
   const submit = async (e: FormEvent) => {
     e.preventDefault()
-    const found = validateLogin({ email, password }, existingEmails)
+    const found = validateLogin(email, existingEmails)
     setErrors(found)
-    if (Object.keys(found).length === 0) await onSubmit(email.trim(), password)
+    if (Object.keys(found).length === 0) await onSubmit(email.trim())
   }
 
   return (
-    <form className="inline-form" onSubmit={submit} noValidate aria-label={`Create a login for ${doctorName}`}>
+    <form className="inline-form" onSubmit={submit} noValidate aria-label={`Invite ${doctorName}`}>
       <label htmlFor="login-email">
         Email for {doctorName}
         <input
           id="login-email"
           type="email"
+          maxLength={100}
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           autoComplete="off"
@@ -540,25 +511,12 @@ function CreateLoginForm({
         />
         <FieldError id="login-email-error" message={errors.email} />
       </label>
-      <label htmlFor="login-password">
-        Temporary password
-        <input
-          id="login-password"
-          type="password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          autoComplete="new-password"
-          aria-invalid={errors.password ? true : undefined}
-          aria-describedby={errors.password ? 'login-password-error' : undefined}
-        />
-        <FieldError id="login-password-error" message={errors.password} />
-      </label>
       <div className="form-actions">
         <button type="button" className="btn btn-outline" onClick={onCancel} disabled={busy}>
           Cancel
         </button>
         <button type="submit" className="btn btn-primary btn-sm" disabled={busy}>
-          {busy ? 'Creating…' : 'Create login'}
+          {busy ? 'Sending\u2026' : 'Send invite'}
         </button>
       </div>
     </form>

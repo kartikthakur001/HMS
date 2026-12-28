@@ -26,9 +26,8 @@ export interface DoctorForm {
   licenseNumber: string
   contactInfo: string
   hospitalAffiliation: string
-  // Optional login. Both empty means "record only"; the login can be added later from the list.
+  // Optional. Empty means "record only"; the doctor can be invited later from the list.
   email: string
-  password: string
 }
 
 export const EMPTY_FORM: DoctorForm = {
@@ -38,7 +37,6 @@ export const EMPTY_FORM: DoctorForm = {
   contactInfo: '',
   hospitalAffiliation: '',
   email: '',
-  password: '',
 }
 
 export type FormErrors = Partial<Record<keyof DoctorForm, string>>
@@ -48,24 +46,18 @@ const PHONE = /^\(?\d{3}\)?[-\s]?\d{3}[-\s]?\d{4}$/
 // Deliberately loose; the API's EmailAddress rule only checks for one @ with text on both sides.
 const EMAIL = /^[^\s@]+@[^\s@]+$/
 
-export function wantsLogin(form: Pick<DoctorForm, 'email' | 'password'>): boolean {
-  return form.email.trim() !== '' || form.password !== ''
+export function wantsLogin(email: string): boolean {
+  return email.trim() !== ''
 }
 
-// Login rules, shared by the Add doctor form and the Create login form on a row.
-export function validateLogin(
-  form: Pick<DoctorForm, 'email' | 'password'>,
-  existingEmails: ReadonlySet<string>,
-): FormErrors {
+// Invite email rules, shared by the Add doctor form and the invite form on a row. Matches InviteDoctorCommandValidator.
+export function validateLogin(rawEmail: string, existingEmails: ReadonlySet<string>): FormErrors {
   const errors: FormErrors = {}
-  const email = form.email.trim()
+  const email = rawEmail.trim()
   if (!email) errors.email = 'Enter the email the doctor will sign in with.'
-  else if (email.length < 5 || email.length > 30) errors.email = 'Email must be 5 to 30 characters.'
+  else if (email.length > 100) errors.email = 'Email must be 100 characters or fewer.'
   else if (!EMAIL.test(email)) errors.email = 'Enter a valid email address.'
   else if (existingEmails.has(email.toLowerCase())) errors.email = 'Another login already uses this email.'
-
-  if (form.password.length < 7) errors.password = 'Password must be at least 7 characters.'
-  else if (form.password.length > 128) errors.password = 'Password must be at most 128 characters.'
   return errors
 }
 
@@ -87,7 +79,7 @@ export function validateDoctorForm(form: DoctorForm, existingEmails: ReadonlySet
   if (!hospital) errors.hospitalAffiliation = 'Enter the hospital.'
   else if (hospital.length > 50) errors.hospitalAffiliation = 'Hospital must be 50 characters or fewer.'
 
-  return wantsLogin(form) ? { ...errors, ...validateLogin(form, existingEmails) } : errors
+  return wantsLogin(form.email) ? { ...errors, ...validateLogin(form.email, existingEmails) } : errors
 }
 
 // The API's phone pattern allows one space or dash between groups only; "98765 43210" is 5+5,
@@ -99,6 +91,8 @@ export function normalisePhone(value: string): string {
 
 export type DoctorStatus =
   | { kind: 'active'; login: UserSummary }
+  // Emailed a link, or waiting for one, and has no password yet.
+  | { kind: 'invited'; login: UserSummary }
   | { kind: 'disabled'; login: UserSummary; disabledAt: Date; purgeAfter: Date }
   | { kind: 'no-login' }
   // Purged: the API wiped the name and deleted the login, keeping the record for past appointments.
@@ -127,7 +121,7 @@ export function buildRows(doctors: DoctorSummary[], users: UserSummary[], graceD
       const login = loginByDoctor.get(doctor.doctorID.toLowerCase())
       if (!login && doctor.name === REMOVED_DOCTOR_NAME) return { doctor, status: { kind: 'removed' } }
       if (!login) return { doctor, status: { kind: 'no-login' } }
-      if (!login.disabledAt) return { doctor, status: { kind: 'active', login } }
+      if (!login.disabledAt) return { doctor, status: { kind: login.invitePending ? 'invited' : 'active', login } }
       const disabledAt = new Date(login.disabledAt)
       return { doctor, status: { kind: 'disabled', login, disabledAt, purgeAfter: new Date(disabledAt.getTime() + graceDays * DAY_MS) } }
     })
