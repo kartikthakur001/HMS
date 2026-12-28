@@ -108,10 +108,10 @@ export function setAccountEnabled(userId: string, enabled: boolean, token: strin
   return sendJson<UserSummary>('POST', `/Auth/${encodeURIComponent(userId)}/${action}`, undefined, token)
 }
 
-// Admin: make a login a Doctor linked to a doctor record (or a Patient linked to a patient record).
+// Admin: link a new login to a doctor record, making it a Doctor. The API refuses any other role change.
 export function assignRole(
   userId: string,
-  change: { role: 'Doctor'; doctorId: string } | { role: 'Patient'; patientId: string | null },
+  change: { role: 'Doctor'; doctorId: string },
   token: string,
 ): Promise<UserSummary> {
   return sendJson<UserSummary>('PUT', `/Auth/${encodeURIComponent(userId)}/RoleAsync`, change, token)

@@ -1,90 +1,111 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useState } from 'react'
 import { useNavigate } from 'react-router'
-import { listUsers, type UserSummary } from '../api/client'
+import { listUsers, setAccountEnabled, type UserSummary } from '../api/client'
 import { useAuth } from '../auth/useAuth'
 import { HOME_BY_ROLE } from '../auth/session'
-
-type LoadState = { kind: 'loading' } | { kind: 'error'; message: string } | { kind: 'ready'; users: UserSummary[] }
+import { Confirm, ErrorText, Loaded, PageHead } from '../shared/ui'
+import { useAction } from '../shared/useAction'
+import { messageOf, useLoad } from '../shared/useLoad'
 
 export function AdminUsers() {
   const { session, startImpersonation } = useAuth()
   const navigate = useNavigate()
-  const [state, setState] = useState<LoadState>({ kind: 'loading' })
-  const [actionError, setActionError] = useState<string | null>(null)
-  const token = session?.token
-
-  useEffect(() => {
-    if (!token) return
-    let cancelled = false
-    listUsers(token)
-      .then((users) => !cancelled && setState({ kind: 'ready', users }))
-      .catch((err: unknown) => !cancelled && setState({ kind: 'error', message: err instanceof Error ? err.message : 'Could not load users' }))
-    return () => {
-      cancelled = true
-    }
-  }, [token])
+  const token = session?.token ?? ''
+  const load = useCallback(() => listUsers(token), [token])
+  const { state, reload } = useLoad(load, 'Could not load users')
+  const { busy, notice, error, run, clear } = useAction(reload)
+  const [disabling, setDisabling] = useState<UserSummary | null>(null)
+  const [actAsError, setActAsError] = useState<string | null>(null)
 
   const actAs = async (user: UserSummary) => {
-    setActionError(null)
+    setActAsError(null)
     try {
       const next = await startImpersonation(user.id)
       navigate(HOME_BY_ROLE[next.role], { replace: true })
     } catch (err) {
-      setActionError(err instanceof Error ? err.message : 'Could not start the session')
+      setActAsError(messageOf(err, 'Could not start the session'))
     }
+  }
+
+  const setEnabled = async (user: UserSummary, enabled: boolean) => {
+    await run(async () => {
+      await setAccountEnabled(user.id, enabled, token)
+      return `${user.name} is ${enabled ? 'active again' : 'disabled'}`
+    })
+    setDisabling(null)
   }
 
   return (
     <section className="page">
-      <h1>Users and roles</h1>
-      {actionError && (
-        <p className="error" role="alert">
-          {actionError}
-        </p>
+      <PageHead title="Users and roles" notice={notice} />
+      <ErrorText message={error ?? actAsError} />
+      {disabling && (
+        <Confirm
+          question={`Disable ${disabling.name}?`}
+          detail="They can’t sign in. After the grace period their personal details are deleted permanently."
+          confirmLabel="Disable"
+          busy={busy}
+          onConfirm={() => setEnabled(disabling, false)}
+          onCancel={() => setDisabling(null)}
+        />
       )}
-      {state.kind === 'loading' && <p className="muted">Loading users…</p>}
-      {state.kind === 'error' && (
-        <p className="error" role="alert">
-          {state.message}
-        </p>
-      )}
-      {state.kind === 'ready' && (
-        <div className="table-wrap">
-          <table className="table table-cards">
-            <thead>
-              <tr>
-                <th scope="col">Name</th>
-                <th scope="col">Email</th>
-                <th scope="col">Role</th>
-                <th scope="col">Status</th>
-                <th scope="col">
-                  <span className="sr-only">Actions</span>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {state.users.map((user) => (
-                <tr key={user.id}>
-                  <td className="cell-primary">{user.name}</td>
-                  <td data-label="Email">{user.email}</td>
-                  <td data-label="Role">{user.role}</td>
-                  <td data-label="Status">{user.disabledAt ? `Disabled since ${new Date(user.disabledAt).toLocaleDateString()}` : 'Active'}</td>
-                  <td className="cell-actions">
-                    {user.role !== 'Admin' && !user.disabledAt && (
-                      <button type="button" className="btn btn-soft" onClick={() => actAs(user)}>
-                        Impersonate
-                      </button>
-                    )}
-                  </td>
+      <Loaded state={state}>
+        {(users) => (
+          <div className="table-wrap">
+            <table className="table table-cards">
+              <thead>
+                <tr>
+                  <th scope="col">Name</th>
+                  <th scope="col">Email</th>
+                  <th scope="col">Role</th>
+                  <th scope="col">Status</th>
+                  <th scope="col">
+                    <span className="sr-only">Actions</span>
+                  </th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-      <p className="api-note">
-        <strong>API:</strong> GET /Auth/UsersAsync, POST /Auth/&#123;id&#125;/ImpersonateAsync. Changing roles and disabling accounts come in the next PR.
-      </p>
+              </thead>
+              <tbody>
+                {users.map((user) => (
+                  <tr key={user.id}>
+                    <td className="cell-primary">{user.name}</td>
+                    <td data-label="Email">{user.email}</td>
+                    <td data-label="Role">{user.role}</td>
+                    <td data-label="Status">{user.disabledAt ? `Disabled since ${new Date(user.disabledAt).toLocaleDateString()}` : 'Active'}</td>
+                    <td className="cell-actions">
+                      {user.role !== 'Admin' && (
+                        <div className="row-actions">
+                          {user.disabledAt ? (
+                            <button type="button" className="btn btn-row" disabled={busy} onClick={() => setEnabled(user, true)}>
+                              Enable
+                            </button>
+                          ) : (
+                            <>
+                              <button
+                                type="button"
+                                className="btn btn-row"
+                                disabled={busy}
+                                onClick={() => {
+                                  clear()
+                                  setDisabling(user)
+                                }}
+                              >
+                                Disable
+                              </button>
+                              <button type="button" className="btn btn-soft" onClick={() => actAs(user)}>
+                                Impersonate
+                              </button>
+                            </>
+                          )}
+                        </div>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </Loaded>
     </section>
   )
 }

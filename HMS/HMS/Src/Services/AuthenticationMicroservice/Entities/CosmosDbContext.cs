@@ -6,6 +6,8 @@ namespace AuthenticationMicroservice.Entities
 	{
 		public DbSet<User> Users { get; set; }
 
+		public DbSet<AuditEntry> AuditEntries { get; set; }
+
 		public CosmosDbContext() { }
 
 		// Lets tests supply another provider; at runtime OnConfiguring still selects Cosmos DB.
@@ -32,6 +34,12 @@ namespace AuthenticationMicroservice.Entities
 		// Configure the model builder to map entities to Cosmos DB containers
 		protected override void OnModelCreating(ModelBuilder modelBuilder)
 		{
+			modelBuilder.Entity<AuditEntry>(entity =>
+			{
+				entity.ToContainer("Users");
+				entity.HasKey(e => e.Id);
+			});
+
 			// Configure the User entity
 			modelBuilder.Entity<User>(entity =>
 			{

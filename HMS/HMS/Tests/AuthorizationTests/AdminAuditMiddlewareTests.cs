@@ -1,3 +1,4 @@
+using Common.Auditing;
 using Common.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Configuration;
@@ -55,6 +56,23 @@ namespace AuthorizationTests
 
 			await middleware.InvokeAsync(Request("POST", TestPrincipals.Patient(Guid.NewGuid())));
 			VerifyLogged(LogLevel.Warning, Times.Once());
+		}
+
+		[Fact]
+		public async Task AdminAndImpersonatedWrites_AreStored_AndAStoreFailureDoesNotBreakTheRequest()
+		{
+			var store = new Mock<IAuditLog>();
+			store.Setup(s => s.RecordAsync(It.IsAny<AuditRecord>(), It.IsAny<CancellationToken>())).ThrowsAsync(new InvalidOperationException("down"));
+			var services = new Mock<IServiceProvider>();
+			services.Setup(s => s.GetService(typeof(IAuditLog))).Returns(store.Object);
+			var (middleware, nextCalled) = Build(allowWrites: null);
+			var context = Request("PUT", TestPrincipals.Admin());
+			context.RequestServices = services.Object;
+
+			await middleware.InvokeAsync(context);
+
+			Assert.True(nextCalled());
+			store.Verify(s => s.RecordAsync(It.Is<AuditRecord>(r => r.Method == "PUT" && r.Path == "/test"), It.IsAny<CancellationToken>()), Times.Once);
 		}
 
 		private (AdminAuditMiddleware, Func<bool>) Build(string? allowWrites)
