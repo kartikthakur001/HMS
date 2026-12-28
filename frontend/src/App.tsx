@@ -4,6 +4,7 @@ import { useAuth } from './auth/useAuth'
 import { HOME_BY_ROLE } from './auth/session'
 import { AppShell } from './layout/AppShell'
 import { AdminDoctors } from './pages/AdminDoctors'
+import { AdminPatients } from './pages/AdminPatients'
 import { AdminUsers } from './pages/AdminUsers'
 import { Login } from './pages/Login'
 import { Placeholder } from './pages/Placeholder'
@@ -44,7 +45,7 @@ export default function App() {
             <Route path="/admin" element={<AppShell />}>
               <Route index element={<Placeholder title="Overview" summary="Counts of doctors, patients and today's appointments, and the deletion grace period from app config." api="The three GetAll endpoints" />} />
               <Route path="doctors" element={<AdminDoctors />} />
-              <Route path="patients" element={<Placeholder title="Patients" summary="All patients with status, with remove and reactivate." api="GET /Patients/GetAllPatientsDataAsync, POST /Auth/{id}/DisableAsync, POST /Auth/{id}/EnableAsync" />} />
+              <Route path="patients" element={<AdminPatients />} />
               <Route path="appointments" element={<Placeholder title="All appointments" summary="Every appointment across doctors, view only." api="GET /Appointments/GetAllAppointmentsAsync" />} />
               <Route path="activity" element={<Placeholder title="Activity log" summary="Who did what and when, including role changes and impersonation sessions." api="Not built yet: the backend logs these, but has no endpoint to read them" />} />
               <Route path="users" element={<AdminUsers />} />
