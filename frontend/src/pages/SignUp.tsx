@@ -4,6 +4,7 @@ import { ApiError } from '../api/client'
 import { useAuth } from '../auth/useAuth'
 import { HOME_BY_ROLE } from '../auth/session'
 import { EMPTY_SIGNUP, MAX_NAME_LENGTH, MIN_PASSWORD_LENGTH, toSignUpRequest, todayIso, validateSignUp, type SignUpErrors, type SignUpForm } from '../auth/signupForm'
+import { Logo } from '../shared/Logo'
 
 // Patient sign-up. Doctors don't sign up here: the admin adds them, which is the check that they really are doctors.
 export function SignUp() {
@@ -49,7 +50,7 @@ export function SignUp() {
     <div className="login-page">
       <form className="card login-card" onSubmit={submit} noValidate>
         <div className="brand">
-          <span className="logo" aria-hidden="true">+</span>
+          <Logo />
           <span>HMS</span>
         </div>
         <div>

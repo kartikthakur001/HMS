@@ -3,6 +3,7 @@ import { Link, Navigate, useNavigate } from 'react-router'
 import { ApiError } from '../api/client'
 import { useAuth } from '../auth/useAuth'
 import { HOME_BY_ROLE } from '../auth/session'
+import { Logo } from '../shared/Logo'
 
 export function Login() {
   const { session, login } = useAuth()
@@ -34,7 +35,7 @@ export function Login() {
     <div className="login-page">
       <form className="card login-card" onSubmit={submit}>
         <div className="brand">
-          <span className="logo" aria-hidden="true">+</span>
+          <Logo />
           <span>HMS</span>
         </div>
         <div>
