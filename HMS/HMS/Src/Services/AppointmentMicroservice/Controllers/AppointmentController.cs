@@ -72,6 +72,14 @@ namespace AppointmentMicroservice.Controllers
 		}
 
 		/// <summary>
+		/// Start times already booked with a doctor. Times only: no patient is named.
+		/// </summary>
+		/// <param name="doctorId">doctor id</param>
+		[Authorize(Roles = AppRoles.Patient)]
+		[HttpGet("BookedTimesAsync")]
+		public Task<List<DateTime>> BookedTimesAsync(Guid doctorId) => _mediator.Send(new GetBookedTimesQuery(doctorId));
+
+		/// <summary>
 		/// Get Details of a appointment
 		/// </summary>
 		/// <param name="id">appointment id</param>
