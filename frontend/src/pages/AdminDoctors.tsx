@@ -274,12 +274,6 @@ export function AdminDoctors() {
           </table>
         </div>
       )}
-
-      <p className="api-note">
-        <strong>API:</strong> GET /Doctors/GetAllDoctorsAsync, GET /Auth/UsersAsync, POST /Doctors/CreateDoctorRecordAsync, POST
-        /Auth/InviteDoctorAsync and /Auth/&#123;id&#125;/ResendInviteAsync for the login, POST /Auth/&#123;id&#125;/DisableAsync and
-        EnableAsync. Removed doctors are deleted {GRACE_DAYS} days after removal.
-      </p>
     </section>
   )
 }

@@ -208,11 +208,6 @@ export function DoctorSchedule() {
           </table>
         </div>
       )}
-
-      <p className="api-note">
-        <strong>API:</strong> GET /Doctors/&#123;id&#125;/GetDoctorByIdAsync, GET /Appointments/GetAllAppointmentsAsync, POST
-        /Doctors/AddSchedulesAsync, PUT /Doctors/UpdateSchedulesAsync, DELETE /Doctors/DeleteScheduleAsync.
-      </p>
     </section>
   )
 }
