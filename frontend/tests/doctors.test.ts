@@ -33,14 +33,11 @@ test('phone numbers are normalised to a form the API accepts', () => {
   assert.ok(apiPattern.test(normalisePhone('98765 43210')))
 })
 
-test('the login is optional, but a half-filled one is an error', () => {
-  assert.ok(validateDoctorForm({ ...valid, email: 'ananya@hms.local' }, none).password)
-  assert.deepEqual(validateDoctorForm({ ...valid, email: 'ananya@hms.local', password: 'longenough' }, none), {})
-})
-
-test('a login email already in use is refused, ignoring case', () => {
-  assert.ok(validateLogin({ email: 'Ananya@hms.local', password: 'longenough' }, new Set(['ananya@hms.local'])).email)
-  assert.ok(validateLogin({ email: 'ananya@hms.local', password: 'short' }, none).password)
+test('the invite email is optional, checked when given, and may be longer than 30 characters', () => {
+  assert.deepEqual(validateDoctorForm({ ...valid, email: 'dr.ananya.rao@city-care-hospital.example' }, none), {})
+  assert.ok(validateDoctorForm({ ...valid, email: 'not-an-email' }, none).email)
+  assert.ok(validateLogin(`${'a'.repeat(95)}@hms.local`, none).email)
+  assert.ok(validateLogin('Ananya@hms.local', new Set(['ananya@hms.local'])).email)
 })
 
 const doctor = (doctorID: string, name: string): DoctorSummary => ({
@@ -94,4 +91,10 @@ test('grace days fall back to the API default', () => {
 test('specializations read as words', () => {
   assert.equal(specializationLabel('ObstetricsandGynecology'), 'Obstetrics and gynecology')
   assert.equal(specializationLabel('Unknown'), 'Unknown')
+})
+
+test('a doctor who has not set a password yet shows as invited', () => {
+  const doctor = { doctorID: 'D1', name: 'Dr. Rao' } as DoctorSummary
+  const login = { id: 'u1', role: 'Doctor', doctorId: 'd1', disabledAt: null, invitePending: true } as UserSummary
+  assert.equal(buildRows([doctor], [login], 10)[0].status.kind, 'invited')
 })

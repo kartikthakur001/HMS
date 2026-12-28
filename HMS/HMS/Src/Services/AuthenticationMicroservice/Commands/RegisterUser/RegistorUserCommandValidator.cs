@@ -9,7 +9,7 @@ namespace AuthenticationMicroservice.Commands
             RuleFor(v => v.Email)
                    .NotEmpty().WithMessage("Email can not be empty")
                    .MinimumLength(5).WithMessage("Email Length should be greater than 5 letters")
-                   .MaximumLength(30).WithMessage("Email should be under 30 letters")
+                   .MaximumLength(100).WithMessage("Email should be at most 100 characters")
                    .EmailAddress().WithMessage("Email should have a proper format");
 
             RuleFor(v => v.Name)
