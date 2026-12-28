@@ -1,23 +1,37 @@
-﻿using Common.Enums;
+﻿using System.Text.Json.Serialization;
+using Common.Enums;
 
 namespace PatientMicroservice.Entities
 {
 	public class Patient
 	{
 		public Guid PatientId { get; set; }
+		[JsonInclude]
 		public string? Name { get; private set; }
+		[JsonInclude]
 		public DateOnly DateOfBirth { get; private set; }
+		[JsonInclude]
 		public Gender Gender { get; private set; }
+		[JsonInclude]
 		public string? ContactNumber { get; private set; }
+		[JsonInclude]
 		public string? Email { get; private set; }
+		[JsonInclude]
 		public string? Address { get; private set; }
+		[JsonInclude]
 		public string? EmergencyContact { get; private set; }
+		[JsonInclude]
 		public string? MedicalHistory { get; private set; }
+		[JsonInclude]
 		public string? Allergies { get; private set; }
+		[JsonInclude]
 		public BloodType BloodType { get; private set; }
 		public Prescription? Prescription { get; set; }
 		public MedicalRecord? MedicalRecord { get; set; }
 
+		// The repository caches patients as JSON. The reader needs this constructor, and [JsonInclude] on each
+		// private setter; without them a cached patient cannot be read back.
+		[JsonConstructor]
 		private Patient()
 		{
 		}
