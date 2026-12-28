@@ -57,8 +57,8 @@ namespace AuthenticationMicroservice.Controllers
 			}
 			catch (InvalidCredentialsException ex)
 			{
-				_throttle.RecordFailure();
-				_logger.LogWarning("Sign-in failed for client {ClientIp}: {Reason}", clientIp, ex.Reason);
+				LoginThrottle.RecordFailure();
+				_logger.LogWarning(ex, "Sign-in failed for client {ClientIp}: {Reason}", clientIp, ex.Reason);
 				return Unauthorized(new ProblemDetails
 				{
 					Status = StatusCodes.Status401Unauthorized,

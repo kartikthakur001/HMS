@@ -52,7 +52,7 @@ namespace AuthenticationMicroservice.Repository
 			return false;
 		}
 
-		public void RecordFailure() => Failed.Add(1);
+		public static void RecordFailure() => Failed.Add(1);
 
 		public void Dispose() => _limiter.Dispose();
 
