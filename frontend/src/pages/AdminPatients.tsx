@@ -173,11 +173,6 @@ export function AdminPatients() {
           {unlisted === 1 ? 'it is' : 'they are'} only listed under Users and roles.
         </p>
       )}
-
-      <p className="api-note">
-        <strong>API:</strong> GET /Patients/GetAllPatientsDataAsync, GET /Auth/UsersAsync, POST /Auth/&#123;id&#125;/DisableAsync and
-        EnableAsync. Removed patients are deleted {GRACE_DAYS} days after removal.
-      </p>
     </section>
   )
 }
