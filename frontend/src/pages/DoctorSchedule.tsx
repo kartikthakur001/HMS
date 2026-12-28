@@ -120,9 +120,9 @@ export function DoctorSchedule() {
       <div className="page-head">
         <h1>My schedule</h1>
         {notice && (
-          <span className="notice" role="status">
+          <output className="notice">
             {notice}
-          </span>
+          </output>
         )}
         {state.kind === 'ready' && editor.kind === 'closed' && (
           <button type="button" className="btn btn-primary btn-head" onClick={() => open({ kind: 'add' })}>
@@ -310,17 +310,17 @@ function SlotEditor({
       <h2>{title}</h2>
       <div className="form-grid">
         <label htmlFor="slot-date">
-          Date
+          <span>Date</span>
           <input {...field('date')} type="date" min={localDate(new Date(), 1)} />
           {error('date')}
         </label>
         <label htmlFor="slot-start">
-          Start
+          <span>Start</span>
           <input {...field('start')} type="time" />
           {error('start')}
         </label>
         <label htmlFor="slot-end">
-          End
+          <span>End</span>
           <input {...field('end')} type="time" />
           {error('end')}
         </label>
