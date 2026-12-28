@@ -68,9 +68,9 @@ function orderNote({ asking, origin }: PatientOriginState, groups: Specializatio
 function OrderNote({ patient, groups }: Readonly<{ patient: PatientOriginState; groups: SpecializationGroup<DoctorSummary>[] }>) {
   const note = orderNote(patient, groups)
   return note ? (
-    <p className="muted" role="status">
+    <output className="muted">
       {note}
-    </p>
+    </output>
   ) : null
 }
 
