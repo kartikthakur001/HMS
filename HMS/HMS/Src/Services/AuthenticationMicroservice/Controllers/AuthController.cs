@@ -1,5 +1,6 @@
 using AuthenticationMicroservice.Commands;
 using AuthenticationMicroservice.Entities;
+using AuthenticationMicroservice.Entities;
 using AuthenticationMicroservice.Queries;
 using AuthenticationMicroservice.Repository;
 using Common.Authorization;
@@ -86,6 +87,11 @@ namespace AuthenticationMicroservice.Controllers
 		{
 			return await _mediator.Send(new GetUsersQuery());
 		}
+
+		// Admin: the latest writes made by the admin, directly or while impersonating.
+		[Authorize(Roles = AppRoles.Admin)]
+		[HttpGet("ActivityAsync")]
+		public Task<List<AuditEntry>> GetActivityAsync() => _mediator.Send(new GetActivityQuery());
 
 		// Admin: make a user a Patient or Doctor and link the record they act for. Every change is logged.
 		[Authorize(Policy = AppPolicies.ManageDirectory)]

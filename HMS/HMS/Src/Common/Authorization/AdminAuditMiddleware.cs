@@ -1,3 +1,4 @@
+using Common.Auditing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 
@@ -50,6 +51,7 @@ namespace Common.Authorization
 						"Admin audit: refused write by admin {AdminId} impersonating user {UserId} ({Role}): {Method} {Path}",
 						impersonatorId, userId, role, context.Request.Method, context.Request.Path);
 					context.Response.StatusCode = StatusCodes.Status403Forbidden;
+					await StoreAsync(context, impersonatorId, userId);
 					return;
 				}
 
@@ -58,6 +60,7 @@ namespace Common.Authorization
 				_logger.LogWarning(
 					"Admin audit: admin {AdminId} impersonating user {UserId} ({Role}): {Method} {Path} -> {StatusCode}",
 					impersonatorId, userId, role, context.Request.Method, context.Request.Path, context.Response.StatusCode);
+				await StoreAsync(context, impersonatorId, userId);
 				return;
 			}
 
@@ -68,6 +71,26 @@ namespace Common.Authorization
 				_logger.LogWarning(
 					"Admin audit: admin {AdminId}: {Method} {Path} -> {StatusCode}",
 					userId, context.Request.Method, context.Request.Path, context.Response.StatusCode);
+				await StoreAsync(context, userId, impersonatedUserId: null);
+			}
+		}
+
+		// The request has already happened, so a failure to store it is logged and never changes the response.
+		private async Task StoreAsync(HttpContext context, Guid? actorId, Guid? impersonatedUserId)
+		{
+			if (context.RequestServices?.GetService(typeof(IAuditLog)) is not IAuditLog auditLog)
+			{
+				return;
+			}
+
+			try
+			{
+				var record = new AuditRecord(actorId, impersonatedUserId, context.Request.Method, context.Request.Path.ToString(), context.Response.StatusCode);
+				await auditLog.RecordAsync(record, CancellationToken.None);
+			}
+			catch (Exception ex)
+			{
+				_logger.LogError(ex, "Admin audit: could not store the entry for {Method} {Path}", context.Request.Method, context.Request.Path);
 			}
 		}
 
