@@ -85,6 +85,17 @@ namespace DoctorMicroservice.Repository
 			return true;
 		}
 
+		public Task<Doctor?> FindForUpdateAsync(Guid id, CancellationToken cancellationToken = default) =>
+			_dbContext.Doctors.FirstOrDefaultAsync(d => d.DoctorID == id, cancellationToken);
+
+		public async Task SaveChangesAsync(Doctor doctor, CancellationToken cancellationToken = default)
+		{
+			// Changes to owned records alone would skip the ETag check on the doctor's document.
+			_dbContext.Entry(doctor).State = EntityState.Modified;
+			await _dbContext.SaveChangesAsync(cancellationToken);
+			_cacheService.ClearCache("doctor", doctor.DoctorID);
+		}
+
 		public async Task<bool> UpdateEntitiesAsync(Doctor doctor, CancellationToken cancellationToken = default)
 		{
 			_dbContext.Doctors.Update(doctor);

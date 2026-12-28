@@ -18,10 +18,12 @@ namespace AppointmentMicroservice.Commands
 		private readonly IDoctorServiceClient _doctorServiceClient;
 
 		private readonly ISlotReservations _slots;
+		private readonly TimeProvider _timeProvider;
 
-		public UpsertAppointmentCommandHandler(IMapper mapper, IAppointmentRepository AppointmentRepository, IPatientServiceClient patientServiceClient, IDoctorServiceClient doctorServiceClient, ISlotReservations slots)
+		public UpsertAppointmentCommandHandler(IMapper mapper, IAppointmentRepository AppointmentRepository, IPatientServiceClient patientServiceClient, IDoctorServiceClient doctorServiceClient, ISlotReservations slots, TimeProvider timeProvider)
 		{
 			_slots = slots;
+			_timeProvider = timeProvider;
 			_AppointmentRepository = AppointmentRepository;
 			_patientServiceClient = patientServiceClient;
 			_doctorServiceClient = doctorServiceClient;
@@ -48,20 +50,16 @@ namespace AppointmentMicroservice.Commands
 				var existingAppointment = await _AppointmentRepository.FindForUpdateAsync(request.AppointmentID, cancellationToken);
 				var appointmentId = existingAppointment?.AppointmentID ?? (request.AppointmentID == Guid.Empty ? Guid.NewGuid() : request.AppointmentID);
 
-				// A status change on an appointment that stays where it is needs no slot check.
-				var takesASlot = existingAppointment is null
-					|| existingAppointment.AppointmentDateTime != request.AppointmentDateTime
-					|| !HoldsSlot(existingAppointment.Status);
-
-				if (takesASlot && HoldsSlot(request.StatusType))
-				{
-					await ReserveSlotAsync(doctor.Schedules, request, appointmentId, cancellationToken);
-				}
+				var reservedMinutes = await ReserveIfNeededAsync(doctor, request, existingAppointment, appointmentId, cancellationToken);
 
 				// The slot may now be held, so the save that uses it must finish even if the caller has gone.
 				if (existingAppointment is not null)
 				{
 					existingAppointment.Update(request.PatientID, patient.Name, request.DoctorID, doctor.Name, request.ReasonforVisit, request.AppointmentDateTime, request.StatusType);
+					if (reservedMinutes is int movedMinutes)
+					{
+						existingAppointment.SetDuration(movedMinutes);
+					}
 
 					await _AppointmentRepository.UpdateEntitiesAsync(existingAppointment, CancellationToken.None);
 
@@ -74,6 +72,7 @@ namespace AppointmentMicroservice.Commands
 					{
 						AppointmentID = appointmentId,
 					};
+					SetLengthAndFee(Appointments, reservedMinutes, doctor);
 
 					await _AppointmentRepository.AddEntitiesAsync(Appointments, CancellationToken.None);
 
@@ -85,7 +84,7 @@ namespace AppointmentMicroservice.Commands
 					throw ValidationCodes.ValidationException("Appointment", ValidationCodes.Appointment);
 				}
 			}
-			catch (Exception ex) when (ex is not (SlotTakenException or OperationCanceledException))
+			catch (Exception ex) when (ex is not (BookingRefusedException or OperationCanceledException))
 			{
 				throw new ArgumentNullException(ex.Message);
 			}
@@ -93,34 +92,73 @@ namespace AppointmentMicroservice.Commands
 
 		private static bool HoldsSlot(Status status) => status is not (Status.Cancelled or Status.NotBooked);
 
-		// A time on the boundary between two slots belongs to the one that starts then.
-		private static ScheduleDto? SlotAt(IReadOnlyCollection<ScheduleDto> schedules, DateTime when)
+		// Only a new booking is priced, from the stored doctor, never from the caller.
+		private static void SetLengthAndFee(Appointment appointment, int? minutes, DoctorDto doctor)
 		{
-			var date = DateOnly.FromDateTime(when);
-			var time = TimeOnly.FromDateTime(when);
-			return schedules.FirstOrDefault(s => s.Date == date && s.StartTime <= time && time < s.EndTime)
-				?? schedules.FirstOrDefault(s => s.Date == date && s.StartTime <= time && time == s.EndTime);
+			if (minutes is not int booked) return;
+
+			appointment.SetDuration(booked);
+			appointment.SetFee(booked == SlotPlanner.LongVisitMinutes ? doctor.Fee40Minutes : doctor.Fee20Minutes);
 		}
 
-		private async Task ReserveSlotAsync(IReadOnlyCollection<ScheduleDto> schedules, UpsertAppointmentCommand request, Guid appointmentId, CancellationToken cancellationToken)
+		/// <returns>The length of the visit reserved, or null when the appointment keeps the time it has.</returns>
+		private async Task<int?> ReserveIfNeededAsync(DoctorDto doctor, UpsertAppointmentCommand request, Appointment? existing, Guid appointmentId, CancellationToken cancellationToken)
 		{
-			var slot = SlotAt(schedules, request.AppointmentDateTime);
-			if (slot is null || !slot.IsAvailable)
+			// A status change on an appointment that stays where it is needs no slot check.
+			var keepsItsTime = existing is not null
+				&& existing.TakesTime
+				&& existing.AppointmentDateTime == request.AppointmentDateTime
+				&& (request.DurationMinutes ?? existing.DurationMinutes) == existing.DurationMinutes;
+			if (keepsItsTime || !HoldsSlot(request.StatusType))
+			{
+				return null;
+			}
+
+			// The cutoff is for new bookings; a doctor may still move one that exists.
+			if (existing is null)
+			{
+				RefuseIfTooSoon(request.AppointmentDateTime);
+			}
+
+			var minutes = request.DurationMinutes ?? existing?.DurationMinutes ?? SlotPlanner.DefaultVisitMinutes;
+			await ReserveSlotAsync(doctor, request, appointmentId, minutes, cancellationToken);
+			return minutes;
+		}
+
+		private void RefuseIfTooSoon(DateTime startsAt)
+		{
+			if (startsAt < ClinicClock.Now(_timeProvider) + SlotPlanner.BookingCutoff)
+			{
+				throw new BookingRefusedException("Book at least 1 hour before the visit starts.");
+			}
+		}
+
+		private async Task ReserveSlotAsync(DoctorDto doctor, UpsertAppointmentCommand request, Guid appointmentId, int minutes, CancellationToken cancellationToken)
+		{
+			var startsAt = request.AppointmentDateTime;
+			var working = doctor.Schedules.Where(s => s.IsAvailable).Select(s => new TimeRange(s.Date, s.StartTime, s.EndTime));
+			var blocked = doctor.BlockedTimes.Select(b => b.ToRange()).ToList();
+			if (!SlotPlanner.Starts(working, blocked, minutes).Contains(startsAt))
 			{
 				throw ValidationCodes.ValidationException("DoctorNotAvailable", ValidationCodes.DoctorNotAvailable);
 			}
 
-			bool InThisSlot(Appointment a) => HoldsSlot(a.Status) && SlotAt(schedules, a.AppointmentDateTime)?.ScheduleID == slot.ScheduleID;
-
-			// Appointments already saved, including any made before slots recorded who holds them.
-			var booked = await _AppointmentRepository.GetByDoctorFromDatabaseAsync(request.DoctorID, cancellationToken);
-			if (booked.Any(a => a.AppointmentID != appointmentId && InThisSlot(a)))
+			// Appointments already saved, including any made before holds were recorded.
+			var others = (await _AppointmentRepository.GetByDoctorFromDatabaseAsync(request.DoctorID, cancellationToken))
+				.Where(a => a.AppointmentID != appointmentId && a.TakesTime)
+				.ToList();
+			if (others.Any(a => SlotPlanner.Clashes(a.AppointmentDateTime, a.DurationMinutes ?? SlotPlanner.DefaultVisitMinutes, startsAt, minutes)))
 			{
 				throw new SlotTakenException();
 			}
 
-			// And the atomic part, for two requests that both passed the check above.
-			var held = await _slots.TryHoldAsync(request.DoctorID, slot.ScheduleID, appointmentId, async (holderId, token) =>
+			if (others.Any(a => a.PatientID == request.PatientID && a.AppointmentDateTime.Date == startsAt.Date))
+			{
+				throw AlreadyBookedThatDay();
+			}
+
+			// And the atomic part, for two requests that both passed the checks above.
+			var result = await _slots.TryHoldAsync(request.DoctorID, new SlotRequest(appointmentId, request.PatientID, startsAt, minutes), async (holderId, heldStart, token) =>
 			{
 				var current = await _AppointmentRepository.GetByDoctorFromDatabaseAsync(request.DoctorID, token);
 				var holder = current.FirstOrDefault(a => a.AppointmentID == holderId);
@@ -129,13 +167,16 @@ namespace AppointmentMicroservice.Commands
 					return SlotHolderState.Missing;
 				}
 
-				return InThisSlot(holder) ? SlotHolderState.Holding : SlotHolderState.Released;
+				return holder.TakesTime && holder.AppointmentDateTime == heldStart ? SlotHolderState.Holding : SlotHolderState.Released;
 			}, cancellationToken);
 
-			if (!held)
+			if (result != SlotHoldResult.Held)
 			{
-				throw new SlotTakenException();
+				throw result == SlotHoldResult.PatientAlreadyBooked ? AlreadyBookedThatDay() : new SlotTakenException();
 			}
 		}
+
+		private static BookingRefusedException AlreadyBookedThatDay() =>
+			new("Only one booking with a doctor per day. Cancel the other one first.");
 	}
 }

@@ -28,6 +28,11 @@ namespace AppointmentMicroservice.Commands
 		public DateTime AppointmentDateTime { get; set; }
 
 		/// <summary>
+		/// Visit length in minutes, 20 or 40. Left out, an appointment keeps its own length, or gets 20.
+		/// </summary>
+		public int? DurationMinutes { get; set; }
+
+		/// <summary>
 		/// the status of the appointment.
 		/// </summary>
 		public string Status { get; set; } = string.Empty;

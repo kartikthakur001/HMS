@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { addSlot, deleteSlot, listAppointments, listSlots, updateSlot, type AppointmentSummary, type Slot } from '../api/schedule'
 import { useAuth } from '../auth/useAuth'
 import { formatDay } from '../shared/format'
+import { DoctorAvailability } from './DoctorAvailability'
 import { buildSlotRows, localDate, validateSlot, type SlotErrors, type SlotForm, type SlotRow } from '../doctor/schedule'
 
 type LoadState =
@@ -174,7 +175,7 @@ export function DoctorSchedule() {
       {state.kind === 'ready' && rows.length === 0 && (
         <div className="card">
           <p>No upcoming slots.</p>
-          <p className="muted">Add one with Add slot. Patients can only book you inside a slot.</p>
+          <p className="muted">Add your working hours with Add slot. Patients book 20 or 40 minute visits inside them.</p>
         </div>
       )}
       {state.kind === 'ready' && rows.length > 0 && (
@@ -208,6 +209,8 @@ export function DoctorSchedule() {
           </table>
         </div>
       )}
+
+      <DoctorAvailability doctorId={doctorId} token={token} />
     </section>
   )
 }
@@ -229,7 +232,7 @@ function SlotTableRow({
       <td data-label="Status">
         {appointments.length > 0 && (
           <>
-            <span className="pill pill-bad">Booked</span>
+            <span className="pill pill-bad">{appointments.length} booked</span>
             <span className="sub">{appointments.map((a) => a.patientName).join(', ')}</span>
           </>
         )}

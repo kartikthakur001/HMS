@@ -6,7 +6,7 @@ import { nextSteps, type StatusStep } from '../doctor/clinical'
 import { localDate } from '../doctor/schedule'
 import { byTime, canCancel, splitByTime, STATUS_LABELS } from '../shared/appointments'
 import { AppointmentTable, type Column } from '../shared/AppointmentTable'
-import { formatDateTime } from '../shared/format'
+import { formatDateTime, formatVisit } from '../shared/format'
 import { Confirm, ErrorText, Loaded, PageHead } from '../shared/ui'
 import { useAction } from '../shared/useAction'
 import { useLoad } from '../shared/useLoad'
@@ -14,6 +14,7 @@ import { useLoad } from '../shared/useLoad'
 const COLUMNS: Column[] = [
   { label: 'Patient', value: (a) => <Link to={`/doctor/patients/${a.patientID}`}>{a.patientName}</Link> },
   { label: 'Reason', value: (a) => a.reasonforVisit },
+  { label: 'Visit', value: (a) => formatVisit(a.durationMinutes, a.fee) },
 ]
 
 export function DoctorToday() {

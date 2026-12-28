@@ -72,12 +72,27 @@ namespace AppointmentMicroservice.Controllers
 		}
 
 		/// <summary>
-		/// Start times already booked with a doctor. Times only: no patient is named.
+		/// A doctor's visits still open to book, by day, with taken ones marked. No patient is named.
 		/// </summary>
 		/// <param name="doctorId">doctor id</param>
+		/// <param name="patientId">the caller's own patient record, to mark days they've already booked</param>
 		[Authorize(Roles = AppRoles.Patient)]
-		[HttpGet("BookedTimesAsync")]
-		public Task<List<DateTime>> BookedTimesAsync(Guid doctorId, CancellationToken cancellationToken = default) => _mediator.Send(new GetBookedTimesQuery(doctorId), cancellationToken);
+		[HttpGet("SlotsAsync")]
+		public async Task<IActionResult> SlotsAsync(Guid doctorId, Guid patientId, CancellationToken cancellationToken = default)
+		{
+			if (!User.IsPatientFor(patientId))
+			{
+				return Forbid();
+			}
+
+			if ((await _disabledRecords.GetDisabledDoctorIdsAsync(cancellationToken)).Contains(doctorId))
+			{
+				return NotFound();
+			}
+
+			var days = await _mediator.Send(new GetDoctorSlotsQuery(doctorId, patientId), cancellationToken);
+			return days is null ? NotFound() : Ok(days);
+		}
 
 		/// <summary>
 		/// Get Details of a appointment
@@ -201,9 +216,9 @@ namespace AppointmentMicroservice.Controllers
 			{
 				return Ok(await _mediator.Send(command, cancellationToken));
 			}
-			catch (SlotTakenException)
+			catch (BookingRefusedException refused)
 			{
-				return Conflict(SlotTakenException.PublicMessage);
+				return Conflict(refused.Message);
 			}
 		}
 

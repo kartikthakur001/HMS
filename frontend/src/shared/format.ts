@@ -11,3 +11,13 @@ export function formatDay(date: string): string {
 export function formatDateTime(value: string): string {
   return `${formatDay(value)} · ${value.slice(11, 16)}`
 }
+
+export function formatFee(fee: number | null | undefined): string {
+  return fee === null || fee === undefined ? 'Price not set' : `₹${fee.toLocaleString('en-IN')}`
+}
+
+// Appointments made before visits had a length have neither a length nor a fee to show.
+export function formatVisit(durationMinutes: number | null | undefined, fee: number | null | undefined): string {
+  if (!durationMinutes) return '—'
+  return `${durationMinutes} min · ${formatFee(fee)}`
+}

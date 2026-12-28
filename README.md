@@ -95,6 +95,15 @@ The workflow in `.github/workflows/build.yml` builds and tests both on every pul
 
 The demo runs on Cloudflare Pages (web app), Azure App Service F1 (Mono host), Cosmos DB free tier and Upstash Redis. Pushes to `main` can deploy both parts. Follow [docs/DEPLOY.md](docs/DEPLOY.md).
 
+## Booking rules
+
+- A doctor adds working hours. Visits start every 25 minutes inside them.
+- A patient picks a 20 or 40 minute visit. A 40 minute one needs the whole time free.
+- 5 minutes stay free after every visit, and a visit can't be booked less than 1 hour ahead.
+- A patient can hold one booking per doctor per day. Cancelling frees the time.
+- A doctor can block part of a day or all of it, and sets the price of each length. Nothing takes payment.
+- Times are India time.
+
 ## Known limitations
 
 - The sign-in and sign-up rate limits are kept in memory, per instance.
@@ -124,7 +133,7 @@ Sign-in checks, authorization and the request pipeline come from `Src/Hosting`, 
 
 What standalone hosts still share, so plan for it before splitting a deployment:
 
-- **One database and one Redis.** Hosts read and write each other's Cosmos containers directly (for example, every host checks account status in the Users container, and booking holds a slot on the doctor record). Each host therefore ships all four service assemblies.
+- **One database and one Redis.** Hosts read and write each other's Cosmos containers directly (for example, every host checks account status in the Users container, and booking holds a time on the doctor record). Each host therefore ships all four service assemblies.
 - **One JWT key.** Every host needs the same `Jwt__Key`.
 - **RabbitMQ.** Outside Development, the Patient, Doctor and Appointment hosts refuse to start without `EventBus:RabbitMQ:ConnectionString`. Each consuming host has its own queue.
 - **Service URLs.** The Patient and Appointment hosts need `ClientServiceSettings` to point at the other hosts.
@@ -172,7 +181,7 @@ The admin comes from configuration (see Running locally). An existing account wi
 
 - The login is deleted.
 - The linked patient record keeps its clinical data (gender, medical history, allergies, blood type, prescription, medical record). Its name becomes "Removed patient", and its date of birth, phone, email, address and emergency contact are cleared.
-- The linked doctor record keeps its specialization and hospital affiliation. Its name becomes "Removed doctor", its licence number and contact info are cleared, and its schedule slots are removed.
+- The linked doctor record keeps its specialization and hospital affiliation. Its name becomes "Removed doctor", its licence number and contact info are cleared, and its working hours and blocked time are removed.
 - Appointments keep their ids and dates, with the stored names replaced the same way. A purged doctor's appointments that are still in the future are marked `NotBooked`.
 
 | Setting | Default | Meaning |

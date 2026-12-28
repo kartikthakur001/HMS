@@ -19,6 +19,13 @@ namespace DoctorMicroservice.Entities
 				entity.Property<DateTime>("CreatedAt");
 				entity.HasKey(p => p.DoctorID); // Primary key configuration
 				entity.OwnsMany(p => p.Schedules).HasKey(md => new { md.ScheduleID });
+				entity.OwnsMany(p => p.BlockedTimes).HasKey(b => new { b.BlockedTimeID });
+				// A hold's id is its appointment's, so it arrives already set.
+				entity.OwnsMany(p => p.Holds, hold =>
+				{
+					hold.HasKey(h => new { h.AppointmentID });
+					hold.Property(h => h.AppointmentID).ValueGeneratedNever();
+				});
 				entity.Property(p => p.DoctorID).ValueGeneratedOnAdd();
 				// Booking a slot writes to this document; the ETag makes two bookings at once conflict.
 				entity.UseETagConcurrency();
