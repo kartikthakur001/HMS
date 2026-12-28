@@ -50,6 +50,7 @@ namespace AuthorizationTests
 			{ typeof(PatientController), nameof(PatientController.AddPrescriptionAsync), Roles(AppRoles.Doctor) },
 
 			{ typeof(DoctorController), nameof(DoctorController.CreateDoctorRecordAsync), Policy(AppPolicies.ManageDirectory) },
+			{ typeof(DoctorController), nameof(DoctorController.SetHospitalLocationAsync), Policy(AppPolicies.ManageDirectory) },
 			{ typeof(DoctorController), nameof(DoctorController.GetAllDoctorsAsync), Roles(AppRoles.All) },
 			{ typeof(DoctorController), nameof(DoctorController.GetDoctorByIdAsync), Roles(AppRoles.All) },
 			{ typeof(DoctorController), nameof(DoctorController.UpdateDoctorAsync), Roles(AppRoles.Doctor) },

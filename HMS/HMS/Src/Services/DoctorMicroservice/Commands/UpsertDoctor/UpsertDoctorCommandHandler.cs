@@ -31,6 +31,8 @@ namespace DoctorMicroservice.Commands
 			{
 				var doctor = new Doctor(request.Name, request.SpecializationType, request.LicenseNumber, request.ContactInfo, request.HospitalAffiliation);
 
+				doctor.SetHospitalLocation(request.HospitalLatitude, request.HospitalLongitude, request.HospitalCity, request.HospitalPinCode);
+
 				await _doctorRepository.AddEntitiesAsync(doctor);
 
 				return doctor.DoctorID;

@@ -6,7 +6,9 @@ import {
   listUsers,
   resendInvite,
   setAccountEnabled,
+  setHospitalLocation,
   type DoctorSummary,
+  type HospitalLocation,
   type InviteResult,
   type UserSummary,
 } from '../api/client'
@@ -15,15 +17,19 @@ import {
   EMPTY_FORM,
   SPECIALIZATIONS,
   buildRows,
+  locationFormOf,
   normalisePhone,
   readGraceDays,
   specializationLabel,
+  toHospitalLocation,
   validateDoctorForm,
+  validateLocation,
   validateLogin,
   wantsLogin,
   type DoctorForm,
   type DoctorRow,
   type FormErrors,
+  type LocationForm,
 } from '../admin/doctors'
 
 const GRACE_DAYS = readGraceDays(import.meta.env.VITE_ACCOUNT_GRACE_DAYS)
@@ -60,6 +66,7 @@ export function AdminDoctors() {
   const [pending, setPending] = useState<Pending | null>(null)
   const [showAdd, setShowAdd] = useState(false)
   const [loginFor, setLoginFor] = useState<string | null>(null)
+  const [locationFor, setLocationFor] = useState<string | null>(null)
 
   const load = useCallback(async (authToken: string) => {
     const [doctors, users] = await Promise.all([listDoctors(authToken), listUsers(authToken)])
@@ -166,6 +173,7 @@ export function AdminDoctors() {
                   licenseNumber: form.licenseNumber.trim(),
                   contactInfo: normalisePhone(form.contactInfo),
                   hospitalAffiliation: form.hospitalAffiliation.trim(),
+                  ...newDoctorLocation(toHospitalLocation(form)),
                 },
                 authToken,
               )
@@ -258,6 +266,15 @@ export function AdminDoctors() {
                     }
                   }}
                   onToggleLogin={(open) => setLoginFor(open ? row.doctor.doctorID : null)}
+                  locationOpen={locationFor === row.doctor.doctorID}
+                  onToggleLocation={(open) => setLocationFor(open ? row.doctor.doctorID : null)}
+                  onSaveLocation={async (location) => {
+                    const ok = await run(async (authToken) => {
+                      await setHospitalLocation(row.doctor.doctorID, location, authToken)
+                      return `Hospital location saved for ${row.doctor.name}.`
+                    })
+                    if (ok) setLocationFor(null)
+                  }}
                   onInvite={async (email) => {
                     const ok = await run(async (authToken) => {
                       const invite = { doctorId: row.doctor.doctorID, name: row.doctor.name, email }
@@ -287,6 +304,9 @@ function DoctorTableRow({
   onToggleLogin,
   onInvite,
   onResend,
+  locationOpen,
+  onToggleLocation,
+  onSaveLocation,
 }: Readonly<{
   row: DoctorRow
   busy: boolean
@@ -296,6 +316,9 @@ function DoctorTableRow({
   onToggleLogin: (open: boolean) => void
   onInvite: (email: string) => Promise<boolean>
   onResend: (userId: string) => Promise<boolean>
+  locationOpen: boolean
+  onToggleLocation: (open: boolean) => void
+  onSaveLocation: (location: HospitalLocation) => Promise<void>
 }>) {
   const { doctor, status } = row
   // The invite form also corrects the email of a login that hasn't been accepted yet.
@@ -322,6 +345,11 @@ function DoctorTableRow({
         </td>
         <td className="cell-actions">
           <div className="row-actions">
+            {status.kind !== 'removed' && !locationOpen && (
+              <button type="button" className="btn btn-row" onClick={() => onToggleLocation(true)} disabled={busy}>
+                Location
+              </button>
+            )}
             {status.kind === 'invited' && (
               <>
                 <button type="button" className="btn btn-soft" onClick={() => onResend(status.login.id)} disabled={busy}>
@@ -350,6 +378,13 @@ function DoctorTableRow({
           </div>
         </td>
       </tr>
+      {locationOpen && (
+        <tr className="row-form">
+          <td colSpan={5}>
+            <LocationEditor doctor={doctor} busy={busy} onCancel={() => onToggleLocation(false)} onSubmit={onSaveLocation} />
+          </td>
+        </tr>
+      )}
       {loginOpen && canInvite && (
         <tr className="row-form">
           <td colSpan={5}>
@@ -373,6 +408,85 @@ function FieldError({ id, message }: Readonly<{ id: string; message?: string }>)
       {message}
     </span>
   ) : null
+}
+
+function newDoctorLocation({ latitude, longitude, city, pinCode }: HospitalLocation) {
+  return { hospitalLatitude: latitude, hospitalLongitude: longitude, hospitalCity: city, hospitalPinCode: pinCode }
+}
+
+function LocationFields({
+  form,
+  errors,
+  onChange,
+}: Readonly<{
+  form: LocationForm
+  errors: FormErrors
+  onChange: (key: keyof LocationForm, value: string) => void
+}>) {
+  const field = (key: keyof LocationForm) => ({
+    id: `hospital-${key}`,
+    value: form[key],
+    'aria-invalid': errors[key] ? true : undefined,
+    'aria-describedby': errors[key] ? `hospital-${key}-error` : undefined,
+    onChange: (e: { target: { value: string } }) => onChange(key, e.target.value),
+  })
+  return (
+    <>
+      <label htmlFor="hospital-coordinates" className="span-2">
+        Map coordinates{' '}
+        <input {...field('coordinates')} autoComplete="off" placeholder="30.7333, 76.7794" />
+        <FieldError id="hospital-coordinates-error" message={errors.coordinates} />
+      </label>
+      <label htmlFor="hospital-city">
+        City{' '}
+        <input {...field('city')} maxLength={50} autoComplete="off" />
+        <FieldError id="hospital-city-error" message={errors.city} />
+      </label>
+      <label htmlFor="hospital-pinCode">
+        PIN code{' '}
+        <input {...field('pinCode')} maxLength={6} inputMode="numeric" autoComplete="off" />
+        <FieldError id="hospital-pinCode-error" message={errors.pinCode} />
+      </label>
+    </>
+  )
+}
+
+function LocationEditor({
+  doctor,
+  busy,
+  onCancel,
+  onSubmit,
+}: Readonly<{
+  doctor: DoctorSummary
+  busy: boolean
+  onCancel: () => void
+  onSubmit: (location: HospitalLocation) => Promise<void>
+}>) {
+  const [form, setForm] = useState<LocationForm>(() => locationFormOf(doctor))
+  const [errors, setErrors] = useState<FormErrors>({})
+
+  const submit = async (e: FormEvent) => {
+    e.preventDefault()
+    const found = validateLocation(form)
+    setErrors(found)
+    if (Object.keys(found).length === 0) await onSubmit(toHospitalLocation(form))
+  }
+
+  return (
+    <form className="inline-form" onSubmit={submit} noValidate aria-label={`Hospital location for ${doctor.name}`}>
+      <div className="form-grid">
+        <LocationFields form={form} errors={errors} onChange={(key, value) => setForm((f) => ({ ...f, [key]: value }))} />
+      </div>
+      <div className="form-actions">
+        <button type="button" className="btn btn-outline" onClick={onCancel} disabled={busy}>
+          Cancel
+        </button>
+        <button type="submit" className="btn btn-primary btn-sm" disabled={busy}>
+          {busy ? 'Saving\u2026' : 'Save location'}
+        </button>
+      </div>
+    </form>
+  )
 }
 
 function AddDoctorForm({
@@ -441,6 +555,13 @@ function AddDoctorForm({
           <FieldError id="doctor-hospitalAffiliation-error" message={errors.hospitalAffiliation} />
         </label>
       </div>
+
+      <fieldset className="form-grid">
+        <legend>
+          Hospital location <span className="muted">(optional; lists the nearest doctors first)</span>
+        </legend>
+        <LocationFields form={form} errors={errors} onChange={(key, value) => setForm((f) => ({ ...f, [key]: value }))} />
+      </fieldset>
 
       <fieldset className="form-grid">
         <legend>
