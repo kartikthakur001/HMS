@@ -21,34 +21,25 @@ namespace PatientMicroservice.Entities
 		private Patient()
 		{
 		}
-		public Patient(string Name, DateOnly DateOfBirth, Gender Gender, string ContactNumber, string Email, string Address, string EmergencyContact, string MedicalHistory, string Allergies, BloodType BloodType)
+		public Patient(PatientDetails details)
 		{
-			this.Name = Name;
-			this.DateOfBirth = DateOfBirth;
-			this.Gender = Gender;
-			this.ContactNumber = ContactNumber;
-			this.Email = Email;
-			this.Address = Address;
-			this.EmergencyContact = EmergencyContact;
-			this.MedicalHistory = MedicalHistory;
-			this.Allergies = Allergies;
-			this.BloodType = BloodType;
+			Update(details);
 		}
 
-
-		public void Update(string Name, DateOnly DateOfBirth, Gender Gender, string ContactNumber, string Email, string Address, string EmergencyContact, string MedicalHistory, string Allergies, BloodType BloodType)
+		public void Update(PatientDetails details)
 		{
-			this.Name = Name;
-			this.DateOfBirth = DateOfBirth;
-			this.Gender = Gender;
-			this.ContactNumber = ContactNumber;
-			this.Email = Email;
-			this.Address = Address;
-			this.EmergencyContact = EmergencyContact;
-			this.MedicalHistory = MedicalHistory;
-			this.Allergies = Allergies;
-			this.BloodType = BloodType;
+			Name = details.Name;
+			DateOfBirth = details.DateOfBirth;
+			Gender = details.Gender;
+			ContactNumber = details.ContactNumber;
+			Email = details.Email;
+			Address = details.Address;
+			EmergencyContact = details.EmergencyContact;
+			MedicalHistory = details.MedicalHistory;
+			Allergies = details.Allergies;
+			BloodType = details.BloodType;
 		}
+
 		public void AddMedicalRecord(MedicalRecord MedicalRecord)
 		{
 			this.MedicalRecord = MedicalRecord;

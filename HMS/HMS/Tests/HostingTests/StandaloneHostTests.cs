@@ -91,8 +91,6 @@ namespace HostingTests
 			new WebApplicationFactory<TMarker>().WithWebHostBuilder(builder =>
 			{
 				builder.UseEnvironment(environment);
-				// A throwaway key, new on every run. No host has a signing key in a settings file.
-				builder.UseSetting("Jwt:Key", Convert.ToBase64String(System.Security.Cryptography.RandomNumberGenerator.GetBytes(48)));
 				builder.ConfigureTestServices(services =>
 				{
 					var background = services

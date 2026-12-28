@@ -8,25 +8,21 @@ namespace AuthorizationTests
 	{
 		private static string NewKey() => Convert.ToBase64String(RandomNumberGenerator.GetBytes(48));
 
-		private static IConfiguration FromMemory(string? value) => new ConfigurationBuilder()
-			.AddInMemoryCollection(new Dictionary<string, string?> { [JwtSigningKey.ConfigurationKey] = value })
-			.Build();
-
 		[Fact]
-		public void Load_WithAKeyFromASecretStore_ReturnsIt()
+		public void FromSecret_WithALongEnoughSecret_ReturnsTheKey()
 		{
-			var key = NewKey();
+			var secret = NewKey();
 
-			Assert.Equal(key.Length, JwtSigningKey.Load(FromMemory(key)).Key.Length);
+			Assert.Equal(secret.Length, JwtSigningKey.FromSecret(secret).Key.Length);
 		}
 
 		[Theory]
 		[InlineData(null)]
 		[InlineData("")]
 		[InlineData("too-short")]
-		public void Load_WithNoUsableKey_Fails(string? value)
+		public void FromSecret_WithNoUsableSecret_Fails(string? secret)
 		{
-			Assert.Throws<InvalidOperationException>(() => JwtSigningKey.Load(FromMemory(value)));
+			Assert.Throws<InvalidOperationException>(() => JwtSigningKey.FromSecret(secret));
 		}
 
 		[Fact]

@@ -37,7 +37,6 @@ namespace AuthorizationTests
 		{
 			var config = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
 			{
-				["Jwt:Key"] = Convert.ToBase64String(System.Security.Cryptography.RandomNumberGenerator.GetBytes(48)),
 				["Jwt:Issuer"] = "test-issuer",
 				["Jwt:Audience"] = "test-audience",
 				["Jwt:Subject"] = "test-subject",
@@ -117,7 +116,7 @@ namespace AuthorizationTests
 			var handler = new RegisterPatientCommandHandler(auth.Object, _records, NullLogger<RegisterPatientCommandHandler>.Instance);
 
 			var ex = await Assert.ThrowsAsync<InvalidOperationException>(() => handler.Handle(Command(), CancellationToken.None));
-			Assert.Equal("Cosmos DB unavailable", ex.Message);
+			Assert.Equal("Cosmos DB unavailable", ex.InnerException?.Message);
 		}
 
 		// ---- AuthService ----

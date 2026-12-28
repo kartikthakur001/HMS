@@ -48,12 +48,16 @@ namespace AuthenticationMicroservice.Commands
 				_logger.LogInformation("Patient self sign-up created a login linked to patient record {PatientId}", patientId);
 				return token;
 			}
-			catch
+			catch (EmailAlreadyRegisteredException)
 			{
-				// The exception carries on to the caller, which logs it; only the clean-up is noted here.
-				_logger.LogWarning("Patient sign-up failed after creating patient record {PatientId}; removing the record", patientId);
+				// Passed on as it is: the API answers it with 409.
 				await RemoveRecord(patientId);
 				throw;
+			}
+			catch (Exception ex)
+			{
+				await RemoveRecord(patientId);
+				throw new InvalidOperationException($"Creating the login for patient record {patientId} failed.", ex);
 			}
 		}
 

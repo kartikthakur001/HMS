@@ -19,14 +19,14 @@ function useMinutesLeft(expiresAt: number): number {
 function ImpersonationBanner({ name, expiresAt, onEnd }: Readonly<{ name: string; expiresAt: number; onEnd: () => void }>) {
   const minutes = useMinutesLeft(expiresAt)
   return (
-    <div className="banner" role="status">
+    <output className="banner">
       <span>
         <strong>Acting as {name}.</strong> Everything you do is logged under both names. Ends in {minutes} min.
       </span>
       <button type="button" className="btn btn-dark" onClick={onEnd}>
         End session
       </button>
-    </div>
+    </output>
   )
 }
 

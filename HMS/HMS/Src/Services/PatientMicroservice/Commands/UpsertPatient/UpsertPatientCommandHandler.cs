@@ -18,9 +18,23 @@ namespace PatientMicroservice.Commands
 		{
 			var existingPatient = await _patientRepository.GetByPatientIdAsync(request.PatientID, cancellationToken);
 
+			var details = new PatientDetails
+			{
+				Name = request.Name,
+				DateOfBirth = request.DateOfBirth,
+				Gender = request.GenderType,
+				ContactNumber = request.ContactNumber,
+				Email = request.Email,
+				Address = request.Address,
+				EmergencyContact = request.EmergencyContact,
+				MedicalHistory = request.MedicalHistory,
+				Allergies = request.Allergies,
+				BloodType = request.BloodGroupType,
+			};
+
 			if (existingPatient is not null)
 			{
-				existingPatient.Update(request.Name, request.DateOfBirth, request.GenderType, request.ContactNumber, request.Email, request.Address, request.EmergencyContact, request.MedicalHistory, request.Allergies, request.BloodGroupType);
+				existingPatient.Update(details);
 
 				await _patientRepository.UpdateEntitiesAsync(existingPatient, cancellationToken);
 
@@ -29,7 +43,7 @@ namespace PatientMicroservice.Commands
 
 			else if(request.PatientID == Guid.Empty)
 			{
-				var patient = new Patient(request.Name, request.DateOfBirth, request.GenderType, request.ContactNumber, request.Email, request.Address, request.EmergencyContact, request.MedicalHistory, request.Allergies, request.BloodGroupType);
+				var patient = new Patient(details);
 
 				await _patientRepository.AddEntitiesAsync(patient, cancellationToken);
 

@@ -130,9 +130,7 @@ export function AdminDoctors() {
       <div className="page-head">
         <h1>Doctors</h1>
         {notice && (
-          <span className="notice" role="status">
-            {notice}
-          </span>
+          <output className="notice">{notice}</output>
         )}
         {state.kind === 'ready' && !showAdd && (
           <button

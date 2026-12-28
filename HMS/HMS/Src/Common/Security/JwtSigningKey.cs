@@ -6,12 +6,14 @@ using Microsoft.IdentityModel.Tokens;
 namespace Common.Security
 {
 	/// <summary>
-	/// The one place the JWT signing key is read. It must come from a secret store: the environment variable
-	/// Jwt__Key, .NET user secrets or a vault. A key written into an appsettings file is refused.
+	/// The one place the JWT signing key is read. It comes only from the environment variable Jwt__Key, which on
+	/// App Service is an app setting (and can be a Key Vault reference). A key in an appsettings file is refused.
 	/// </summary>
 	public static class JwtSigningKey
 	{
 		public const string ConfigurationKey = "Jwt:Key";
+
+		public const string EnvironmentVariable = "Jwt__Key";
 
 		/// <summary>HMAC-SHA256 needs a key of at least 256 bits.</summary>
 		public const int MinimumBytes = 32;
@@ -20,18 +22,21 @@ namespace Common.Security
 		public static SymmetricSecurityKey Load(IConfiguration configuration)
 		{
 			RefuseAppSettingsFiles(configuration);
+			return FromSecret(Environment.GetEnvironmentVariable(EnvironmentVariable));
+		}
 
-			var value = configuration[ConfigurationKey];
-			if (string.IsNullOrWhiteSpace(value))
+		/// <exception cref="InvalidOperationException">The secret is missing or too short.</exception>
+		public static SymmetricSecurityKey FromSecret(string? secret)
+		{
+			if (string.IsNullOrWhiteSpace(secret))
 			{
-				throw new InvalidOperationException(
-					$"{ConfigurationKey} is missing. Set the environment variable Jwt__Key, or use 'dotnet user-secrets' locally.");
+				throw new InvalidOperationException($"The JWT signing key is missing. Set the environment variable {EnvironmentVariable}.");
 			}
 
-			var bytes = Encoding.UTF8.GetBytes(value);
+			var bytes = Encoding.UTF8.GetBytes(secret);
 			if (bytes.Length < MinimumBytes)
 			{
-				throw new InvalidOperationException($"{ConfigurationKey} must be at least {MinimumBytes} bytes.");
+				throw new InvalidOperationException($"{EnvironmentVariable} must be at least {MinimumBytes} bytes.");
 			}
 
 			return new SymmetricSecurityKey(bytes);
