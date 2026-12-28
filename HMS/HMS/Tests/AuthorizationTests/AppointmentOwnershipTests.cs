@@ -86,6 +86,15 @@ namespace AuthorizationTests
 		}
 
 		[Fact]
+		public async Task Update_CannotMoveTheAppointmentToAnotherPatient()
+		{
+			var result = await Controller().As(TestPrincipals.Doctor(DoctorX)).UpdateAppointmentAsync(AwithX.AppointmentID, NewBooking(PatientB, DoctorX));
+
+			Assert.IsType<ForbidResult>(result);
+			_mediator.Verify(m => m.Send(It.IsAny<UpsertAppointmentCommand>(), It.IsAny<CancellationToken>()), Times.Never);
+		}
+
+		[Fact]
 		public async Task Cancel_ByItsPatientOrDoctorOnly()
 		{
 			Assert.IsType<OkObjectResult>(await Controller().As(TestPrincipals.Patient(PatientA)).DeleteAppointmentAsync(AwithX.AppointmentID));

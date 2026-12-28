@@ -4,6 +4,14 @@ import { ApiError } from '../api/client'
 import { useAuth } from '../auth/useAuth'
 import { HOME_BY_ROLE } from '../auth/session'
 
+// Bad credentials and disabled accounts share one message, so the form doesn't reveal which accounts exist.
+function signInError(err: unknown): string {
+  if (!(err instanceof ApiError)) return 'Can\u2019t reach the server. Check that the API is running.'
+  // Too many attempts: the API's own sentence says to wait.
+  if (err.status === 429) return err.message
+  return 'Email or password is wrong, or the account is disabled.'
+}
+
 export function Login() {
   const { session, login } = useAuth()
   const navigate = useNavigate()
@@ -22,9 +30,7 @@ export function Login() {
       const next = await login(email, password)
       navigate(HOME_BY_ROLE[next.role], { replace: true })
     } catch (err) {
-      // Bad credentials and disabled accounts both come back as errors (today as HTTP 500, since the API has no
-      // exception mapping yet). One message for both, so the form doesn't reveal which accounts exist.
-      setError(err instanceof ApiError ? 'Email or password is wrong, or the account is disabled.' : 'Can\u2019t reach the server. Check that the API is running.')
+      setError(signInError(err))
     } finally {
       setBusy(false)
     }

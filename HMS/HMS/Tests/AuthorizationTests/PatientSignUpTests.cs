@@ -16,8 +16,8 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
+using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 
 namespace AuthorizationTests
@@ -230,7 +230,7 @@ namespace AuthorizationTests
 		{
 			var mediator = new Mock<IMediator>();
 			mediator.Setup(m => m.Send(It.IsAny<RegisterPatientCommand>(), It.IsAny<CancellationToken>())).ThrowsAsync(new EmailAlreadyRegisteredException());
-			var controller = new AuthController(mediator.Object);
+			var controller = new AuthController(mediator.Object, new LoginThrottle(), NullLogger<AuthController>.Instance);
 
 			var result = await controller.SignUpPatientAsync(Command());
 
@@ -246,7 +246,7 @@ namespace AuthorizationTests
 			var mediator = new Mock<IMediator>();
 			mediator.Setup(m => m.Send(It.IsAny<RegisterPatientCommand>(), It.IsAny<CancellationToken>())).ReturnsAsync("jwt");
 
-			var result = await new AuthController(mediator.Object).SignUpPatientAsync(Command());
+			var result = await new AuthController(mediator.Object, new LoginThrottle(), NullLogger<AuthController>.Instance).SignUpPatientAsync(Command());
 
 			Assert.Equal("jwt", result.Value);
 		}
