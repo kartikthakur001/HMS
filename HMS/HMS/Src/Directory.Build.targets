@@ -1,0 +1,10 @@
+<Project>
+  <!-- A host's publish output must hold only its own appsettings*.json. Referenced web projects bring theirs, and
+       publish then fails with NETSDK1152, or, with that check off, an arbitrary copy wins. -->
+  <Target Name="ExcludeReferencedAppSettingsFromPublish" AfterTargets="ComputeFilesToPublish" BeforeTargets="_HandleFileConflictsForPublish">
+    <ItemGroup>
+      <_ReferencedAppSettings Include="@(ResolvedFileToPublish)" Condition="$([System.String]::Copy('%(ResolvedFileToPublish.RelativePath)').StartsWith('appsettings')) And !$([System.String]::Copy('%(ResolvedFileToPublish.FullPath)').StartsWith('$(MSBuildProjectDirectory)'))" />
+      <ResolvedFileToPublish Remove="@(_ReferencedAppSettings)" />
+    </ItemGroup>
+  </Target>
+</Project>

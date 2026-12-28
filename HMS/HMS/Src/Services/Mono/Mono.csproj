@@ -8,28 +8,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-     <PackageReference Include="Swashbuckle.AspNetCore" Version="7.2.0" /> 
-     <PackageReference Include="MediatR" Version="12.4.1" />
-     <PackageReference Include="Microsoft.EntityFrameworkCore.Cosmos" Version="10.0.16" />
-     <PackageReference Include="Microsoft.Extensions.Caching.StackExchangeRedis" Version="10.0.16" />
-     <PackageReference Include="StackExchange.Redis" Version="2.8.24" />
+    <ProjectReference Include="..\..\Hosting\Hosting.csproj" />
   </ItemGroup>
-
-  <ItemGroup>
-    <ProjectReference Include="..\..\Common\Common.csproj" />
-    <ProjectReference Include="..\AuthenticationMicroservice\AuthenticationMicroservice.csproj" />
-    <ProjectReference Include="..\DoctorMicroservice\DoctorMicroservice.csproj" />
-    <ProjectReference Include="..\PatientMicroservice\PatientMicroservice.csproj" />
-    <ProjectReference Include="..\AppointmentMicroservice\AppointmentMicroservice.csproj" />
-  </ItemGroup>
-
-  <!-- The services Mono references are web projects with their own appsettings*.json. Only Mono's belong in its
-       publish output. Without this, publish fails with NETSDK1152, or, with that check off, an arbitrary copy wins. -->
-  <Target Name="ExcludeReferencedAppSettingsFromPublish" AfterTargets="ComputeFilesToPublish" BeforeTargets="_HandleFileConflictsForPublish">
-    <ItemGroup>
-      <_ReferencedAppSettings Include="@(ResolvedFileToPublish)" Condition="$([System.String]::Copy('%(ResolvedFileToPublish.RelativePath)').StartsWith('appsettings')) And !$([System.String]::Copy('%(ResolvedFileToPublish.FullPath)').StartsWith('$(MSBuildThisFileDirectory)'))" />
-      <ResolvedFileToPublish Remove="@(_ReferencedAppSettings)" />
-    </ItemGroup>
-  </Target>
 
 </Project>

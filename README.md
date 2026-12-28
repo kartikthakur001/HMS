@@ -116,6 +116,36 @@ In any other environment, set the environment variable `Jwt__Key` (for example f
 
 > The key that used to be in `appsettings.json` is still in this repository's git history, so treat it as exposed and never reuse it.
 
+### Running one service on its own
+
+Mono runs all four services in one process and is what the demo deploys. Each service can also run alone from `HMS/HMS/Src/Hosts`:
+
+| Host | Local port |
+| --- | --- |
+| `AuthenticationHost` | 5101 |
+| `PatientHost` | 5102 |
+| `DoctorHost` | 5103 |
+| `AppointmentHost` | 5104 |
+
+```bash
+cd HMS/HMS/Src/Hosts/PatientHost
+dotnet user-secrets set "Jwt:Key" "<the same key for every host>"
+dotnet run
+```
+
+Sign-in checks, authorization and the request pipeline come from `Src/Hosting`, shared with Mono. Each host serves only its own endpoints.
+
+What standalone hosts still share, so plan for it before splitting a deployment:
+
+- **One database and one Redis.** Hosts read and write each other's Cosmos containers directly (for example, every host checks account status in the Users container, and booking holds a slot on the doctor record). Each host therefore ships all four service assemblies.
+- **One JWT key.** Every host needs the same `Jwt:Key`.
+- **RabbitMQ.** Outside Development, the Patient, Doctor and Appointment hosts refuse to start without `EventBus:RabbitMQ:ConnectionString`. Each consuming host has its own queue.
+- **Service URLs.** The Patient and Appointment hosts need `ClientServiceSettings` to point at the other hosts.
+- **Live notifications.** Patient and Doctor hosts each serve their own `/hubs/notifications`, and the frontend connects to one URL. A split deployment needs a gateway or a SignalR backplane, plus routing by path for the API itself.
+- **The sign-up rate limit and CORS** are per host.
+
+Don't run the Appointment host next to Mono against the same database: both would publish the same pending events.
+
 ### Demo deployment
 
 To put HMS online for free (Cloudflare Pages, Azure App Service F1, Cosmos DB free tier, Upstash Redis), follow [docs/DEPLOY.md](docs/DEPLOY.md).

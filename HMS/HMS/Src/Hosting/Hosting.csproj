@@ -1,0 +1,42 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Composition shared by every API host (Mono and the four standalone ones). It references all four services
+       because some registrations cross service boundaries: each service shares one database with the others. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>Hms.Hosting</AssemblyName>
+    <RootNamespace>Hms.Hosting</RootNamespace>
+  </PropertyGroup>
+
+  <!-- What the Web SDK would import implicitly. -->
+  <ItemGroup>
+    <Using Include="Microsoft.AspNetCore.Http" />
+    <Using Include="Microsoft.Extensions.Configuration" />
+    <Using Include="Microsoft.Extensions.DependencyInjection" />
+    <Using Include="Microsoft.Extensions.Hosting" />
+    <Using Include="Microsoft.Extensions.Logging" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Swashbuckle.AspNetCore" Version="7.2.0" />
+    <PackageReference Include="MediatR" Version="12.4.1" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Cosmos" Version="10.0.16" />
+    <PackageReference Include="Microsoft.Extensions.Caching.StackExchangeRedis" Version="10.0.16" />
+    <PackageReference Include="StackExchange.Redis" Version="2.8.24" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Common\Common.csproj" />
+    <ProjectReference Include="..\Services\AuthenticationMicroservice\AuthenticationMicroservice.csproj" />
+    <ProjectReference Include="..\Services\DoctorMicroservice\DoctorMicroservice.csproj" />
+    <ProjectReference Include="..\Services\PatientMicroservice\PatientMicroservice.csproj" />
+    <ProjectReference Include="..\Services\AppointmentMicroservice\AppointmentMicroservice.csproj" />
+  </ItemGroup>
+
+</Project>
