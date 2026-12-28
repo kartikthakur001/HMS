@@ -29,7 +29,7 @@ export function formatDistance(km: number): string {
 // Reads the "latitude, longitude" text that map sites copy. Returns null if it isn't a valid pair.
 export function parseCoordinates(text: string): Coordinates | null {
   const parts = text.split(',').map((part) => part.trim())
-  if (parts.length !== 2 || parts.some((part) => part === '')) return null
+  if (parts.length !== 2 || parts.includes('')) return null
   const [latitude, longitude] = parts.map(Number)
   const inRange = Math.abs(latitude) <= 90 && Math.abs(longitude) <= 180
   return inRange ? { latitude, longitude } : null

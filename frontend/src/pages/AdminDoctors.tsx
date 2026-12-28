@@ -439,17 +439,17 @@ function LocationFields({
   return (
     <>
       <label htmlFor="hospital-coordinates" className="span-2">
-        Map coordinates
+        Map coordinates{' '}
         <input {...field('coordinates')} autoComplete="off" placeholder="30.7333, 76.7794" />
         <FieldError id="hospital-coordinates-error" message={errors.coordinates} />
       </label>
       <label htmlFor="hospital-city">
-        City
+        City{' '}
         <input {...field('city')} maxLength={50} autoComplete="off" />
         <FieldError id="hospital-city-error" message={errors.city} />
       </label>
       <label htmlFor="hospital-pinCode">
-        PIN code
+        PIN code{' '}
         <input {...field('pinCode')} maxLength={6} inputMode="numeric" autoComplete="off" />
         <FieldError id="hospital-pinCode-error" message={errors.pinCode} />
       </label>
