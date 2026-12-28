@@ -3,6 +3,7 @@ using AppointmentMicroservice.Entities;
 using AppointmentMicroservice.Queries;
 using Common.Authorization;
 using Common.IntegrationEvents;
+using Common.Scheduling;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -41,6 +42,8 @@ namespace AppointmentMicroservice.Controllers
 		{
 			// The upsert handler would overwrite an existing appointment, so this endpoint only ever creates.
 			command.SetId(Guid.Empty);
+			// A booking always starts as Booked; any other status is the doctor's to set.
+			command.Status = nameof(Common.Enums.Status.Booked);
 
 			if (!User.IsPatientFor(command.PatientID))
 			{
@@ -52,8 +55,7 @@ namespace AppointmentMicroservice.Controllers
 				return BadRequest("This doctor isn't taking bookings.");
 			}
 
-			var result = await _mediator.Send(command);
-			return Ok(result);
+			return await SendBooking(command);
 		}
 
 		/// <summary>
@@ -68,6 +70,14 @@ namespace AppointmentMicroservice.Controllers
 			// Filtered after the read: the query already loads every appointment, so this adds no extra I/O.
 			return appointments.Where(CanSee).ToList();
 		}
+
+		/// <summary>
+		/// Start times already booked with a doctor. Times only: no patient is named.
+		/// </summary>
+		/// <param name="doctorId">doctor id</param>
+		[Authorize(Roles = AppRoles.Patient)]
+		[HttpGet("BookedTimesAsync")]
+		public Task<List<DateTime>> BookedTimesAsync(Guid doctorId) => _mediator.Send(new GetBookedTimesQuery(doctorId));
 
 		/// <summary>
 		/// Get Details of a appointment
@@ -108,8 +118,7 @@ namespace AppointmentMicroservice.Controllers
 			}
 
 			command.SetId(id);
-			var result = await _mediator.Send(command);
-			return Ok(result);
+			return await SendBooking(command);
 		}
 
 		/// <summary>
@@ -181,6 +190,18 @@ namespace AppointmentMicroservice.Controllers
 
 			await _mediator.Send(new DeleteAppointmentCommand { AppointmentId = id });
 			return Ok("Deleted");
+		}
+
+		private async Task<IActionResult> SendBooking(UpsertAppointmentCommand command)
+		{
+			try
+			{
+				return Ok(await _mediator.Send(command));
+			}
+			catch (SlotTakenException)
+			{
+				return Conflict(SlotTakenException.PublicMessage);
+			}
 		}
 
 		private bool CanSee(AppointmentDto appointment) =>

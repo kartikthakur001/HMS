@@ -175,3 +175,20 @@ h2 { margin: 0; font-size: 18px; }
 @media (max-width: 480px) {
   .login-card { padding: 24px 20px; }
 }
+
+.pill-info { background: #e0ecff; color: #1e40af; }
+.pill-warn { background: #fef3c7; color: #92400e; }
+.card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+.stack { display: flex; flex-direction: column; gap: 8px; font-size: 14px; }
+.eyebrow { font-size: 12px; font-weight: 600; text-transform: uppercase; color: var(--muted); }
+.big { font-size: 28px; font-weight: 700; }
+.choice { display: flex; flex-direction: column; gap: 4px; text-align: left; padding: 16px; border-radius: 12px; border: 1px solid var(--line); background: #fff; color: var(--ink); font: inherit; cursor: pointer; }
+.choice[aria-pressed='true'] { border: 2px solid var(--accent); }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { min-height: 44px; padding: 0 14px; border-radius: 8px; border: 1px solid #cbd5e1; background: #fff; color: var(--ink); font: inherit; cursor: pointer; }
+.chip[aria-pressed='true'] { border-color: var(--accent); background: var(--accent); color: #fff; }
+.form-card textarea { border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px 12px; font: inherit; font-weight: 400; resize: vertical; }
+.details { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px 24px; margin: 0; font-size: 14px; }
+.details dt { font-size: 12px; color: var(--muted); }
+.details dd { margin: 2px 0 0; overflow-wrap: anywhere; }
+.btn-link { display: inline-flex; align-items: center; text-decoration: none; align-self: flex-start; }

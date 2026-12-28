@@ -66,6 +66,7 @@ namespace Mono.DependencyInjection
 			services.AddHttpClient();
 			services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(DoctorRepository).Assembly));
 			services.AddScoped<IDoctorRepository, DoctorRepository>();
+			services.AddScoped<Common.Scheduling.ISlotReservations, DoctorMicroservice.Repository.SlotReservations>();
 			services.AddSingleton<IHostedService, DbStarterService>();
 			services.AddControllers().AddApplicationPart(typeof(DoctorMicroservice.Controllers.DoctorController).Assembly);
 			services.AddFluentValidationAutoValidation();
