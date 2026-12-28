@@ -3,7 +3,10 @@ import { AuthProvider } from './auth/AuthContext'
 import { useAuth } from './auth/useAuth'
 import { HOME_BY_ROLE } from './auth/session'
 import { AppShell } from './layout/AppShell'
+import { AdminActivity } from './pages/AdminActivity'
+import { AdminAppointments } from './pages/AdminAppointments'
 import { AdminDoctors } from './pages/AdminDoctors'
+import { AdminOverview } from './pages/AdminOverview'
 import { AdminPatients } from './pages/AdminPatients'
 import { AdminUsers } from './pages/AdminUsers'
 import { BookAppointment } from './pages/BookAppointment'
@@ -15,7 +18,6 @@ import { MyAppointments } from './pages/MyAppointments'
 import { MyProfile } from './pages/MyProfile'
 import { PatientHome } from './pages/PatientHome'
 import { PatientRecordPage } from './pages/PatientRecordPage'
-import { Placeholder } from './pages/Placeholder'
 import { SignUp } from './pages/SignUp'
 import { RequireRole } from './routes/RequireRole'
 
@@ -52,11 +54,11 @@ export default function App() {
 
           <Route element={<RequireRole role="Admin" />}>
             <Route path="/admin" element={<AppShell />}>
-              <Route index element={<Placeholder title="Overview" summary="Counts of doctors, patients and today's appointments, and the deletion grace period from app config." api="The three GetAll endpoints" />} />
+              <Route index element={<AdminOverview />} />
               <Route path="doctors" element={<AdminDoctors />} />
               <Route path="patients" element={<AdminPatients />} />
-              <Route path="appointments" element={<Placeholder title="All appointments" summary="Every appointment across doctors, view only." api="GET /Appointments/GetAllAppointmentsAsync" />} />
-              <Route path="activity" element={<Placeholder title="Activity log" summary="Who did what and when, including role changes and impersonation sessions." api="Not built yet: the backend logs these, but has no endpoint to read them" />} />
+              <Route path="appointments" element={<AdminAppointments />} />
+              <Route path="activity" element={<AdminActivity />} />
               <Route path="users" element={<AdminUsers />} />
             </Route>
           </Route>

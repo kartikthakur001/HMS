@@ -42,6 +42,7 @@ namespace Mono.DependencyInjection
 		public static IServiceCollection AddAuthService(this IServiceCollection services)
 		{
 			services.AddScoped<IAuth, AuthService>();
+			services.AddSingleton<Common.Auditing.IAuditLog, AuditLog>();
 			services.AddSingleton<UserPasswordService>();
 			// Backed by the shared IDistributedCache (Redis, registered in Program.cs) so every instance sees an
 			// account change on its next request. See AccountStatusCache for the failure contract.
