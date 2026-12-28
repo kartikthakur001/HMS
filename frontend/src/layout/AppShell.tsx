@@ -5,6 +5,7 @@ import { HOME_BY_ROLE } from '../auth/session'
 import { NAV_BY_ROLE } from './nav'
 import { Toasts } from '../notifications/Toasts'
 import { useLiveNotifications } from '../notifications/useLiveNotifications'
+import { Logo } from '../shared/Logo'
 
 function useMinutesLeft(expiresAt: number): number {
   const [now, setNow] = useState(() => Date.now())
@@ -72,7 +73,7 @@ export function AppShell() {
         >
           <span className="menu-icon" aria-hidden="true" />
         </button>
-        <span className="logo" aria-hidden="true">+</span>
+        <Logo label="HMS" />
         <div className="topbar-who">
           <span className="user-name">{session.userName}</span>
           <span className="role-chip">{session.role}</span>
@@ -84,7 +85,7 @@ export function AppShell() {
       {menuOpen && <div className="scrim" aria-hidden="true" onClick={closeMenu} />}
       <nav id="main-nav" className="sidebar" aria-label="Main">
         <div className="brand">
-          <span className="logo" aria-hidden="true">+</span>
+          <Logo />
           <span>HMS</span>
           <span className="role-chip">{session.role}</span>
         </div>
