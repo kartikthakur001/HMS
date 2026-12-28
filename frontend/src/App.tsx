@@ -7,11 +7,14 @@ import { AdminDoctors } from './pages/AdminDoctors'
 import { AdminPatients } from './pages/AdminPatients'
 import { AdminUsers } from './pages/AdminUsers'
 import { BookAppointment } from './pages/BookAppointment'
+import { DoctorPatients } from './pages/DoctorPatients'
 import { DoctorSchedule } from './pages/DoctorSchedule'
+import { DoctorToday } from './pages/DoctorToday'
 import { Login } from './pages/Login'
 import { MyAppointments } from './pages/MyAppointments'
 import { MyProfile } from './pages/MyProfile'
 import { PatientHome } from './pages/PatientHome'
+import { PatientRecordPage } from './pages/PatientRecordPage'
 import { Placeholder } from './pages/Placeholder'
 import { SignUp } from './pages/SignUp'
 import { RequireRole } from './routes/RequireRole'
@@ -40,8 +43,9 @@ export default function App() {
 
           <Route element={<RequireRole role="Doctor" />}>
             <Route path="/doctor" element={<AppShell />}>
-              <Route index element={<Placeholder title="Today" summary="Today's appointments with status, a link to each patient's record, and cancel for booked ones." api="GET /Appointments/GetAllAppointmentsAsync, PUT /Appointments/UpdateAppointmentAsync, POST /Appointments/{id}/CancelAsync (notifies the patient live)" />} />
-              <Route path="patients" element={<Placeholder title="My patients" summary="Patients you care for, each opening their record to add a medical record or prescription." api="GET /Patients/GetAllPatientsDataAsync, PUT /Patients/AddMedicalRecordAsync, PUT /Patients/AddPrescriptionAsync" />} />
+              <Route index element={<DoctorToday />} />
+              <Route path="patients" element={<DoctorPatients />} />
+              <Route path="patients/:patientId" element={<PatientRecordPage />} />
               <Route path="schedule" element={<DoctorSchedule />} />
             </Route>
           </Route>
