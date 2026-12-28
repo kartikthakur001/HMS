@@ -4,7 +4,7 @@ import { bookAppointment, listBookedTimes } from '../api/appointments'
 import { listDoctors, type DoctorSummary } from '../api/client'
 import type { Slot } from '../api/schedule'
 import { useAuth } from '../auth/useAuth'
-import { freeSlots } from '../patient/booking'
+import { freeSlots, groupBySpecialization } from '../patient/booking'
 import { formatDay } from '../shared/format'
 import { Empty, ErrorText, Loaded, PageHead } from '../shared/ui'
 import { useAction } from '../shared/useAction'
@@ -27,16 +27,19 @@ export function BookAppointment() {
           ) : (
             <>
               <h2>1. Choose a doctor</h2>
-              <div className="card-grid">
-                {doctors.map((d) => (
-                  <button key={d.doctorID} type="button" className="choice" aria-pressed={doctor?.doctorID === d.doctorID} onClick={() => setDoctor(d)}>
-                    <strong>{d.name}</strong>
-                    <span className="muted">
-                      {d.specialization} · {d.hospitalAffiliation}
-                    </span>
-                  </button>
-                ))}
-              </div>
+              {groupBySpecialization(doctors).map((group) => (
+                <section key={group.label} className="stack" aria-label={group.label}>
+                  <h3 className="eyebrow">{group.label}</h3>
+                  <div className="card-grid">
+                    {group.doctors.map((d) => (
+                      <button key={d.doctorID} type="button" className="choice" aria-pressed={doctor?.doctorID === d.doctorID} onClick={() => setDoctor(d)}>
+                        <strong>{d.name}</strong>
+                        <span className="muted">{d.hospitalAffiliation}</span>
+                      </button>
+                    ))}
+                  </div>
+                </section>
+              ))}
               {doctor && <SlotPicker key={doctor.doctorID} doctor={doctor} />}
             </>
           )
