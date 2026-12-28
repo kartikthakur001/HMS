@@ -89,9 +89,9 @@ export function AdminPatients() {
       <div className="page-head">
         <h1>Patients</h1>
         {notice && (
-          <span className="notice" role="status">
+          <output className="notice">
             {notice}
-          </span>
+          </output>
         )}
       </div>
 
