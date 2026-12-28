@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { addSlot, deleteSlot, listAppointments, listSlots, updateSlot, type AppointmentSummary, type Slot } from '../api/schedule'
 import { useAuth } from '../auth/useAuth'
+import { formatDay } from '../shared/format'
 import { buildSlotRows, localDate, validateSlot, type SlotErrors, type SlotForm, type SlotRow } from '../doctor/schedule'
 
 type LoadState =
@@ -13,10 +14,6 @@ type Editor = { kind: 'closed' } | { kind: 'add' } | { kind: 'edit'; slot: Slot 
 
 function messageOf(err: unknown, fallback: string): string {
   return err instanceof Error && err.message ? err.message : fallback
-}
-
-function formatDay(date: string): string {
-  return new Date(`${date}T00:00:00Z`).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' })
 }
 
 const hhmm = (time: string) => time.slice(0, 5)
