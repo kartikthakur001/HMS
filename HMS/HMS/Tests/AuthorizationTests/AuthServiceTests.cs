@@ -160,12 +160,19 @@ namespace AuthorizationTests
 		}
 
 		[Fact]
-		public async Task AssignRole_RefusesAMismatchedLink()
+		public async Task AssignRole_RefusesChangingAnExistingDoctorOrPatient()
 		{
 			var admin = await SeedAdmin();
-			var id = await _auth.RegistorUser("Asha", "asha@test.com", Password);
+			var doctor = await _auth.RegistorUser("Dev", "dev@test.com", Password);
+			await _auth.AssignRole(admin, doctor, AppRoles.Doctor, null, Guid.NewGuid());
+			var patient = new User("Asha", "asha@test.com", AppRoles.Patient);
+			patient.AssignRole(AppRoles.Patient, Guid.NewGuid(), doctorId: null);
+			_db.Users.Add(patient);
+			await _db.SaveChangesAsync();
 
-			await Assert.ThrowsAsync<ArgumentException>(() => _auth.AssignRole(admin, id, AppRoles.Patient, null, Guid.NewGuid()));
+			await Assert.ThrowsAsync<InvalidOperationException>(() => _auth.AssignRole(admin, doctor, AppRoles.Patient, null, null));
+			await Assert.ThrowsAsync<InvalidOperationException>(() => _auth.AssignRole(admin, doctor, AppRoles.Doctor, null, Guid.NewGuid()));
+			await Assert.ThrowsAsync<InvalidOperationException>(() => _auth.AssignRole(admin, patient.Id, AppRoles.Doctor, null, Guid.NewGuid()));
 		}
 
 		[Fact]
