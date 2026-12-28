@@ -56,7 +56,7 @@ namespace DoctorMicroservice.Commands
 				else
 				{
 					// Check for overlapping schedules
-					CheckForOverlappingSchedules(doctor, newDate, newStartTime, newEndTime);
+					CheckForOverlappingSchedules(doctor, newDate, newStartTime, newEndTime, schedule);
 					schedule.Update(newDate, newStartTime, newEndTime, request.IsAvailable);
 				}
 
@@ -68,12 +68,12 @@ namespace DoctorMicroservice.Commands
 			return _mapper.Map<ScheduleDto>(schedule);
 		}
 
-		// Method to check for overlapping schedules
-		private static void CheckForOverlappingSchedules(Doctor doctor, DateOnly newDate, TimeOnly newStartTime, TimeOnly newEndTime)
+		// Method to check for overlapping schedules. 'current' is the slot being moved, which can't clash with itself.
+		private static void CheckForOverlappingSchedules(Doctor doctor, DateOnly newDate, TimeOnly newStartTime, TimeOnly newEndTime, Schedule? current = null)
 		{
 			foreach (var existingSchedule in doctor.Schedules)
 			{
-				if (existingSchedule.Date == newDate &&
+				if (!ReferenceEquals(existingSchedule, current) && existingSchedule.Date == newDate &&
 					((newStartTime >= existingSchedule.StartTime && newStartTime < existingSchedule.EndTime) ||
 					(newEndTime > existingSchedule.StartTime && newEndTime <= existingSchedule.EndTime) ||
 					(newStartTime <= existingSchedule.StartTime && newEndTime >= existingSchedule.EndTime)))
