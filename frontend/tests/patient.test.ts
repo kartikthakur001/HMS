@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import type { Appointment } from '../src/api/appointments.ts'
 import type { Slot } from '../src/api/schedule.ts'
-import { freeSlots } from '../src/patient/booking.ts'
+import { freeSlots, groupBySpecialization } from '../src/patient/booking.ts'
 import { validateDetails, type DetailsForm } from '../src/patient/profile.ts'
 import { canCancel, splitByTime } from '../src/shared/appointments.ts'
 
@@ -43,4 +43,19 @@ test('profile rules match the API validator', () => {
   }
   assert.deepEqual(validateDetails(good), {})
   assert.deepEqual(Object.keys(validateDetails({ ...good, address: '', contactNumber: '12' })), ['address', 'contactNumber'])
+})
+
+test('doctors are grouped by specialization, both levels alphabetical', () => {
+  const groups = groupBySpecialization([
+    { name: 'Zed', specialization: 'Cardiology' },
+    { name: 'Uma', specialization: 'ObstetricsandGynecology' },
+    { name: 'Asha', specialization: 'cardiology' },
+  ])
+  assert.deepEqual(
+    groups.map((g) => [g.label, g.doctors.map((d) => d.name)]),
+    [
+      ['Cardiology', ['Asha', 'Zed']],
+      ['Obstetrics and gynecology', ['Uma']],
+    ],
+  )
 })
