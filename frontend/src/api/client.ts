@@ -142,7 +142,23 @@ export interface DoctorSummary {
   licenseNumber: string
   contactInfo: string
   hospitalAffiliation: string
+  hospitalLatitude?: number | null
+  hospitalLongitude?: number | null
+  hospitalCity?: string | null
+  hospitalPinCode?: string | null
   schedules?: import('./schedule').Slot[] | null
+}
+
+export interface HospitalLocation {
+  latitude: number | null
+  longitude: number | null
+  city: string | null
+  pinCode: string | null
+}
+
+// Admin: replaces where the doctor's hospital is. A null value is cleared.
+export function setHospitalLocation(doctorId: string, location: HospitalLocation, token: string): Promise<boolean> {
+  return sendJson<boolean>('PUT', `/Doctors/SetHospitalLocationAsync?id=${encodeURIComponent(doctorId)}`, location, token)
 }
 
 export interface NewDoctor {
@@ -151,6 +167,10 @@ export interface NewDoctor {
   licenseNumber: string
   contactInfo: string
   hospitalAffiliation: string
+  hospitalLatitude: number | null
+  hospitalLongitude: number | null
+  hospitalCity: string | null
+  hospitalPinCode: string | null
 }
 
 // Admin sees every doctor, including those whose login is disabled.
