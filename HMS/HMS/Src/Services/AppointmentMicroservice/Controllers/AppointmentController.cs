@@ -14,7 +14,7 @@ namespace AppointmentMicroservice.Controllers
 	// Who can do what:
 	//   book                 Patient, for their own linked patient record only, never with a disabled doctor
 	//   list / view          Admin: all. Patient: own. Doctor: appointments with them.
-	//   update (status etc.) Doctor, for appointments with them
+	//   update (status etc.) Doctor, for appointments with them; patient and doctor can't be changed
 	//   cancel               Patient: own. Doctor: appointments with them. Notifies the other party.
 	//   delete               Patient: own. Doctor: appointments with them. Removes the record, notifies nobody.
 	// Admin never writes here unless impersonating a patient or doctor.
@@ -111,8 +111,11 @@ namespace AppointmentMicroservice.Controllers
 				return NotFound();
 			}
 
-			// The doctor must own the appointment now and can't hand it to another doctor.
-			if (!User.IsDoctorFor(existing.DoctorID) || command.DoctorID != existing.DoctorID)
+			// The doctor must own the appointment now, and can't move it to another doctor or another patient.
+			// Changing the patient would let a doctor open any record, because an appointment is what grants access.
+			if (!User.IsDoctorFor(existing.DoctorID)
+				|| command.DoctorID != existing.DoctorID
+				|| command.PatientID != existing.PatientID)
 			{
 				return Forbid();
 			}

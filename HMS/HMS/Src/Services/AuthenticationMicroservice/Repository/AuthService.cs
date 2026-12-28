@@ -95,6 +95,11 @@ namespace AuthenticationMicroservice.Repository
 
 			if (user is null || check == PasswordCheck.Failed)
 			{
+				if (user is not null)
+				{
+					_logger.LogWarning("Wrong password for user {UserId}", user.Id);
+				}
+
 				throw new InvalidCredentialsException(user is null ? "unknown email" : "wrong password");
 			}
 

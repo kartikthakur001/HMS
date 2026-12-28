@@ -164,6 +164,8 @@ var app = builder.Build();
 app.Logger.LogInformation("Event bus transport: {Transport}.", eventBusTransport);
 
 // Configure the HTTP request pipeline.
+// First, so the rate limits and logs below see the caller's address and not App Service's proxy.
+app.UseAppServiceClientIp(app.Configuration);
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();

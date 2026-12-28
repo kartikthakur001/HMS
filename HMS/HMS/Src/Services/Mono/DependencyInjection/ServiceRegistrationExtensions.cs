@@ -45,6 +45,7 @@ namespace Mono.DependencyInjection
 			services.AddScoped<IAuth, AuthService>();
 			services.AddSingleton<Common.Auditing.IAuditLog, AuditLog>();
 			services.AddSingleton<UserPasswordService>();
+			services.AddSingleton<LoginThrottle>();
 			// Backed by the shared IDistributedCache (Redis, registered in Program.cs) so every instance sees an
 			// account change on its next request. See AccountStatusCache for the failure contract.
 			services.AddSingleton(TimeProvider.System);
