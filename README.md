@@ -1,122 +1,109 @@
-Hospital Management System (HMS)
+# Hospital Management System (HMS)
 
-Introduction to HMS
-Definition:
-A Hospital Management System (HMS) is an integrated software solution designed to manage various aspects of hospital operations, including patient management, staff management, billing, and inventory control. The primary goal of an HMS is to enhance patient care, improve operational efficiency, and facilitate effective management of hospital resources.
+A demo web app for booking and managing doctor appointments, with separate screens for patients, doctors and one admin. It is a personal project and is not meant for real patient data.
 
-Objectives:
-Enhance Patient Care: Provide timely access to patient information and streamline processes.
-Improve Operational Efficiency: Automate administrative tasks to reduce manual errors.
-Ensure Compliance: Adhere to healthcare regulations and standards.
-Facilitate Communication: Improve interactions between healthcare providers and patients.
+## What it does
 
-Key Functions of HMS 
-Patient Management: 
-The HMS facilitates the registration and management of patient information, including personal details, medical history, and treatment records. This allows for quick access and retrieval of patient data, improving the overall patient experience and care quality
+| Who | Screens |
+| --- | --- |
+| Patient | Sign up, book by specialization (nearest hospital first), see and cancel appointments, edit their profile |
+| Doctor | Set a password from an emailed invite, see today's and upcoming appointments, update or cancel them, view their patients, add medical records and prescriptions, manage their schedule |
+| Admin | Overview, add and invite doctors, set hospital locations, remove and reactivate logins, view patients and appointments, activity log, impersonate a user |
 
-Appointment Scheduling: 
-An essential feature of HMS is the ability to manage appointments effectively. Patients can book, modify, or cancel appointments online, which helps reduce no-show rates and optimizes doctors' schedules 
+When a patient or doctor cancels an appointment, the other party gets a live notice. There is no billing or inventory feature.
 
-Billing and Insurance Management:
-The system automates billing processes, generates invoices, and manages insurance claims. This transparency in billing enhances patient satisfaction and improves revenue cycle management for hospitals
+## Architecture
 
-Inventory Management: 
-HMS tracks medical supplies and equipment, ensuring that resources are available when needed while minimizing waste. This component is crucial for maintaining operational efficiency  
+The API is split into four services: Authentication, Patient, Doctor and Appointment. They run together in one process (the **Mono** host, which the demo deploys) or one per process. They are separate projects, not independent services: all share one Cosmos DB database and read each other's containers.
 
-Staff Management: 
-It manages staff information including qualifications, schedules, and payroll. This helps in improving communication among staff members and enhances overall productivity
+| Layer | Used |
+| --- | --- |
+| API | ASP.NET Core on .NET 10, MediatR commands and queries, FluentValidation, AutoMapper, JWT bearer auth, Swagger (Development only) |
+| Data | Azure Cosmos DB through EF Core; containers `Appointments`, `Doctors`, `Patients`, `Users` |
+| Cache | Redis |
+| Messaging | In-process event bus, or RabbitMQ when configured; cancellations go through an outbox |
+| Live notices | SignalR at `/hubs/notifications` |
+| Email | Gmail SMTP (MailKit) for doctor invites |
+| Web app | React 19, TypeScript, Vite, in [`frontend/`](frontend/README.md) |
 
-Benefits of Implementing an HMS
-Enhanced Patient Care: By streamlining operations, HMS allows healthcare providers to focus more on patient care rather than administrative tasks.
-Operational Efficiency: Automating routine processes reduces errors and saves time, leading to improved workflow within the hospital.
-Cost Reduction: Effective management of resources can lead to significant cost savings for healthcare organizations.
-Compliance and Risk Management: HMS helps ensure compliance with healthcare regulations and standards, reducing legal risks associated with mismanagement.
-
-Architecture & Tech
-The HMS can be designed using a microservices architecture with CQRS Pattern where each service is responsible for a specific functionality:
-Each service has its own database to ensure loose coupling and maintain the integrity of the microservices design.
-Technology Stack:
-Backend Framework: .NET Core Web API
-Authentication: JWT (JSON Web Tokens)
-Caching: Redis
-Database: Cosmos DB
-Services in HMS
-User Service: 
-Manages user authentication and profiles.
-Patient Service: 
-Handles patient registration and records.
-Doctor Service: 
-Manages doctor schedules and profiles.
-Billing Service: 
-Processes billing and payments.
-Inventory Service: 
-Tracks medical supplies.
-
-Microservices Communication
-Services can communicate through:
-1. Synchronous Communication: 
- Services call each other directly and wait for a response. This is common in scenarios where immediate data retrieval is necessary.
-2. Asynchronous Communication: 
-Services communicate through message queues or event-driven architectures, allowing them to operate independently without waiting for responses.
-
-Common Communication Scenarios 
-User Authentication:
-When: During user login or registration.
-How: The UserService calls the AuthService to validate user credentials.
-Patient Management:
-When: When a new patient registers or updates their information.
-How: The PatientService communicates with the BillingService to ensure that billing information is updated alongside patient records.
-Appointment Scheduling:
-When: When patients book, reschedule, or cancel appointments.
-How: The AppointmentService interacts with both the PatientService and the DoctorService to check availability and update schedules accordingly.
-Inventory Management:
-When: When medical supplies are running low or need restocking.
-How: The InventoryService communicates with the BillingService to ensure that costs are accounted for when supplies are ordered.
-
-Implementation Approaches
-A. Using Dependency Injection
-In a .NET Core application, services can be injected into one another using Dependency Injection (DI). 
-B. Using HTTP Clients for Microservices
-If services are hosted separately (e.g., in a microservices architecture), they can communicate over HTTP:
-C. Event-Driven Communication 
-Using message brokers (RabbitMQ) allows services to communicate asynchronously:
-When: For events like patient discharge or inventory depletion.
-How: The PatientService publishes an event that the BillingService listens to, triggering billing processes without direct calls.
-
-Future Trends in Hospital Management Systems
-The landscape of hospital management is evolving due to technological advancements. Key trends include:
-Telemedicine Integration: Expanding remote consultation capabilities enhances access to healthcare services.
-Personalized Medicine: Tailoring treatment plans based on individual patient data is becoming more prevalent.
-Lean Management Practices: Implementing methodologies like Six Sigma to improve operational efficiency is gaining traction in hospitals.
-
-Conclusion  
-Implementing a Hospital Management System using microservices architecture in .NET Core provides flexibility, scalability, and maintainability. By following structured implementation steps and ensuring effective service communication, healthcare facilities can enhance operational efficiency and improve patient care outcomes. This document outlines the essential components of an HMS project along with its architecture, objectives, features, communication strategies, and implementation steps. It serves as a comprehensive guide for developing an effective Hospital Management System tailored to meet the needs of healthcare providers.
-
-
-
-
-
-
-
+| Path | Contents |
+| --- | --- |
+| `HMS/HMS/Src/Services` | The four services and the Mono host |
+| `HMS/HMS/Src/Hosts` | One host per service |
+| `HMS/HMS/Src/Hosting` | Startup and request pipeline shared by all hosts |
+| `HMS/HMS/Src/Common` | Authorization, events, caching and other shared code |
+| `HMS/HMS/Src/Clients` | HTTP clients for calls between services |
+| `HMS/HMS/Tests` | .NET tests |
+| `docs/DEPLOY.md` | Free-tier demo deployment |
 
 ## Running locally
 
-### JWT signing key
+You need:
 
-The JWT signing key is no longer stored in `appsettings.json`. The Mono host (and the Authentication service it loads) reads it from configuration key `Jwt:Key` and fails at startup if it is missing.
+- .NET 10 SDK
+- Node.js 22 (the version CI uses)
+- The Azure Cosmos DB emulator on `https://localhost:8081`, with its certificate trusted
+- Redis on `localhost:6379`
 
-For local development, store it in .NET user secrets:
+The database and containers are created at startup. RabbitMQ and Gmail are optional.
+
+**1. Set the secrets** (once). There is one admin, created at startup from these values.
 
 ```bash
 cd HMS/HMS/Src/Services/Mono
 dotnet user-secrets set "Jwt:Key" "$(openssl rand -base64 48)"
+dotnet user-secrets set "Admin:Email" "you@example.com"
+dotnet user-secrets set "Admin:Password" "<12 to 128 characters>"
+dotnet user-secrets set "Admin:Name" "Admin"   # optional
 ```
 
-In any other environment, set the environment variable `Jwt__Key` (for example from Azure Key Vault or a pipeline secret). Use at least 32 bytes of random data, since HMAC-SHA256 needs a 256-bit key.
+**2. Point the API's calls to itself at the `http` profile.** Booking and prescriptions call the API over HTTP, and the default addresses use the `https` port.
 
-> The key that used to be in `appsettings.json` is still in this repository's git history, so treat it as exposed and never reuse it.
+```bash
+dotnet user-secrets set "ClientServiceSettings:Apis:DoctorMicroservice:BaseUrl" "http://localhost:5293/Doctors/"
+dotnet user-secrets set "ClientServiceSettings:Apis:PatientMicroservice:BaseUrl" "http://localhost:5293/Patients/"
+```
 
-### Running one service on its own
+**3. Start the API**, from the repository root. Swagger is at http://localhost:5293/swagger.
+
+```bash
+dotnet run --project HMS/HMS/Src/Services/Mono --launch-profile http
+```
+
+**4. Start the web app**, in a second terminal, and open the URL Vite prints.
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+The JWT key must be at least 32 bytes, and the app does not start without one. Outside Development, use environment variables (`Jwt__Key`, `Admin__Email`, `Admin__Password`). If neither admin email nor password is set, no admin is created; if only one is set, the app refuses to start.
+
+Doctor invites also need `Gmail:Address`, `Gmail:AppPassword` and `Invites:FrontendUrl`; see [docs/DEPLOY.md](docs/DEPLOY.md#doctor-invite-emails).
+
+## Tests
+
+```bash
+dotnet test HMS/HMS/HMS.sln      # API
+cd frontend && npm test          # web app
+```
+
+The workflow in `.github/workflows/build.yml` builds and tests both on every pull request and push to `main`, lints the web app, and checks that the Mono host publishes.
+
+## Deployment
+
+The demo runs on Cloudflare Pages (web app), Azure App Service F1 (Mono host), Cosmos DB free tier and Upstash Redis. Pushes to `main` can deploy both parts. Follow [docs/DEPLOY.md](docs/DEPLOY.md).
+
+## Known limitations
+
+- The sign-in and sign-up rate limits are kept in memory, per instance.
+- Appointment lists load every appointment and filter afterwards, with no paging.
+- Live notices cover cancellations only. With the in-process bus, an undelivered notice is lost on restart.
+- Splitting the services still needs a shared database, path routing and a SignalR backplane or gateway (below).
+- The free demo tier sleeps when idle and allows few live connections; see [docs/DEPLOY.md](docs/DEPLOY.md#what-to-expect-on-the-free-tiers).
+
+## Running one service on its own
 
 Mono runs all four services in one process and is what the demo deploys. Each service can also run alone from `HMS/HMS/Src/Hosts`:
 
@@ -146,14 +133,6 @@ What standalone hosts still share, so plan for it before splitting a deployment:
 
 Don't run the Appointment host next to Mono against the same database: both would publish the same pending events.
 
-### Demo deployment
-
-To put HMS online for free (Cloudflare Pages, Azure App Service F1, Cosmos DB free tier, Upstash Redis), follow [docs/DEPLOY.md](docs/DEPLOY.md).
-
-### CI
-
-The workflow in `.github/workflows/build.yml` restores, builds and tests `HMS/HMS/HMS.sln` on .NET 10 for every pull request and push to `main`, and checks that the Mono host publishes.
-
 ## Roles and permissions
 
 Every token carries a `role` claim: `Patient`, `Doctor` or `Admin`. Patient and Doctor logins can also carry `PatientId` or `DoctorId`, the record that login acts for. The admin sets these links.
@@ -165,32 +144,23 @@ Every token carries a `role` claim: `Patient`, `Doctor` or `Admin`. Patient and 
 | View appointments | Own | Own (appointments with them) | All |
 | Book an appointment | Own record only, never with a disabled doctor | No | No |
 | Change appointment status or details | No | Own | No |
-| Cancel an appointment | Own | Own | No |
+| Cancel or delete an appointment | Own | Own | No |
 | Edit own profile | Own patient record | Own doctor record | No |
 | Create own patient record | Before being linked | No | No |
 | Add medical record or prescription | No | Their patients (prescriptions in their own name) | No |
 | Manage schedule | No | Own | No |
-| Add a doctor record | No | No | Yes |
+| Add a doctor record, invite a doctor, set a hospital location | No | No | Yes |
 | Assign roles and link records | No | No | Yes (not their own, never Admin) |
 | Disable / re-enable a login | No | No | Yes (never an admin) |
 | Impersonate a user | No | No | Yes (never an admin) |
 
 Any endpoint without its own rule still requires a signed-in user.
 
-Every request also checks the token against the account. A token is refused once its account is disabled or deleted, or once its role or linked record has changed, without waiting for it to expire. The account state is cached for 30 seconds per user, and the cache entry is dropped whenever the admin changes that account, so with one running instance the change applies on the next request. With several instances, the others notice within 30 seconds. Tokens issued before this change carry no role and are refused, so everyone signs in once more.
+Every request also checks the token against the account. A token is refused once its account is disabled or deleted, or once its role or linked record has changed, without waiting for it to expire. The account state is cached for 30 seconds per user, and the cache entry is dropped whenever the admin changes that account, so with one running instance the change applies on the next request. With several instances, the others notice within 30 seconds.
 
 ### Admin account
 
-There is one admin, created at startup from configuration. Nothing is hardcoded. For local development:
-
-```bash
-cd HMS/HMS/Src/Services/Mono
-dotnet user-secrets set "Admin:Email" "you@example.com"
-dotnet user-secrets set "Admin:Password" "<12 to 128 characters>"
-dotnet user-secrets set "Admin:Name" "Kartik"   # optional
-```
-
-Elsewhere, use the environment variables `Admin__Email`, `Admin__Password` and `Admin__Name`. If neither email nor password is set, no admin is created. If only one is set, the app refuses to start. An existing account with the same email is never promoted, and the API can't grant the Admin role.
+The admin comes from configuration (see Running locally). An existing account with the same email is never promoted, and the API can't grant the Admin role.
 
 ### Impersonation
 
@@ -214,4 +184,4 @@ The delete endpoints for doctors, patients and users answer 403 for everyone. Pe
 
 ### Passwords
 
-Passwords are hashed with ASP.NET Core Identity's `PasswordHasher` (PBKDF2 with a random salt). Accounts created before this change still hold a plain-text password. Each one is replaced with a hash the first time its owner signs in. Every admin write, role change, disable, enable, purge and impersonated write is recorded in the application log.
+Passwords are hashed with ASP.NET Core Identity's `PasswordHasher` (PBKDF2 with a random salt). An older account that still holds a plain-text password gets a hash the first time its owner signs in. Every admin write, role change, disable, enable, purge and impersonated write is recorded in the application log.
