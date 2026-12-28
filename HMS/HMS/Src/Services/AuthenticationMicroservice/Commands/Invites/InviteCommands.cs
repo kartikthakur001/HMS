@@ -1,10 +1,11 @@
+using System.Text.Json.Serialization;
 using AuthenticationMicroservice.Invites;
 using FluentValidation;
 using MediatR;
 
 namespace AuthenticationMicroservice.Commands
 {
-	public record InviteDoctorCommand(Guid DoctorId, string Name, string Email) : IRequest<InviteResult>;
+	public record InviteDoctorCommand([property: JsonRequired] Guid DoctorId, string Name, string Email) : IRequest<InviteResult>;
 
 	public record ResendInviteCommand(Guid UserId) : IRequest<InviteResult>;
 

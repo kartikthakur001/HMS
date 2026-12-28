@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
-import { ApiError, setPassword } from '../api/client'
+import { ApiError, setPassword as submitNewPassword } from '../api/client'
 import { readInviteToken, validateNewPassword, type NewPasswordErrors } from '../auth/inviteLink'
 import { useAuth } from '../auth/useAuth'
 
@@ -14,7 +14,7 @@ function failureMessage(err: unknown): string {
 export function SetPassword() {
   const { logout } = useAuth()
   const [token] = useState(() => readInviteToken(globalThis.location.hash))
-  const [password, setPasswordValue] = useState('')
+  const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
   const [errors, setErrors] = useState<NewPasswordErrors>({})
   const [error, setError] = useState<string | null>(null)
@@ -35,7 +35,7 @@ export function SetPassword() {
 
     setBusy(true)
     try {
-      await setPassword(token, password)
+      await submitNewPassword(token, password)
       // Someone else may be signed in on this browser; the doctor should land on the sign-in form.
       logout()
       setDone(true)
@@ -55,15 +55,15 @@ export function SetPassword() {
         </div>
         <div>
           <h1>Set your password</h1>
-          {done && <p role="status">Your password is set.</p>}
+          {done && <output>Your password is set.</output>}
           {!done && !token && <p className="muted">Open the link in your invite email. If it no longer works, ask your admin to send a new one.</p>}
           {!done && token && <p className="muted">You&rsquo;ll sign in with your email and this password.</p>}
         </div>
         {!done && token && (
           <>
             <label>
-              New password
-              <input type="password" autoComplete="new-password" required value={password} aria-invalid={!!errors.password} aria-describedby={errors.password ? 'password-error' : undefined} onChange={(e) => setPasswordValue(e.target.value)} />
+              New password{' '}
+              <input type="password" autoComplete="new-password" required value={password} aria-invalid={!!errors.password} aria-describedby={errors.password ? 'password-error' : undefined} onChange={(e) => setPassword(e.target.value)} />
               {errors.password && (
                 <span className="field-error" id="password-error">
                   {errors.password}
@@ -71,7 +71,7 @@ export function SetPassword() {
               )}
             </label>
             <label>
-              Confirm password
+              Confirm password{' '}
               <input type="password" autoComplete="new-password" required value={confirmPassword} aria-invalid={!!errors.confirmPassword} aria-describedby={errors.confirmPassword ? 'confirm-error' : undefined} onChange={(e) => setConfirmPassword(e.target.value)} />
               {errors.confirmPassword && (
                 <span className="field-error" id="confirm-error">

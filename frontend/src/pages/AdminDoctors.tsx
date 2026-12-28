@@ -453,7 +453,7 @@ function AddDoctorForm({
           Login <span className="muted">(optional; you can invite them later)</span>
         </legend>
         <label htmlFor="doctor-email" className="span-2">
-          Email
+          Email{' '}
           <input {...field('email')} type="email" maxLength={100} autoComplete="off" />
           <FieldError id="doctor-email-error" message={errors.email} />
         </label>
