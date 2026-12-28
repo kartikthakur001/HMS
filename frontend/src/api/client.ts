@@ -132,6 +132,7 @@ export interface DoctorSummary {
   licenseNumber: string
   contactInfo: string
   hospitalAffiliation: string
+  schedules?: import('./schedule').Slot[] | null
 }
 
 export interface NewDoctor {

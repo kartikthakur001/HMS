@@ -6,8 +6,12 @@ import { AppShell } from './layout/AppShell'
 import { AdminDoctors } from './pages/AdminDoctors'
 import { AdminPatients } from './pages/AdminPatients'
 import { AdminUsers } from './pages/AdminUsers'
+import { BookAppointment } from './pages/BookAppointment'
 import { DoctorSchedule } from './pages/DoctorSchedule'
 import { Login } from './pages/Login'
+import { MyAppointments } from './pages/MyAppointments'
+import { MyProfile } from './pages/MyProfile'
+import { PatientHome } from './pages/PatientHome'
 import { Placeholder } from './pages/Placeholder'
 import { SignUp } from './pages/SignUp'
 import { RequireRole } from './routes/RequireRole'
@@ -27,10 +31,10 @@ export default function App() {
 
           <Route element={<RequireRole role="Patient" />}>
             <Route path="/patient" element={<AppShell />}>
-              <Route index element={<Placeholder title="Home" summary="Your next appointment, a shortcut to booking and your latest prescription." api="GET /Appointments/GetAllAppointmentsAsync (your own), GET /Patients/{id}/GetPatientDataByIdAsync" />} />
-              <Route path="book" element={<Placeholder title="Book an appointment" summary="Pick a doctor, a free slot from their schedule, and a reason for the visit." api="GET /Doctors/GetAllDoctorsAsync, POST /Appointments/FixAppointmentAsync" />} />
-              <Route path="appointments" element={<Placeholder title="My appointments" summary="Upcoming and past appointments with their status, and cancel for booked ones." api="GET /Appointments/GetAllAppointmentsAsync, POST /Appointments/{id}/CancelAsync (notifies the doctor live)" />} />
-              <Route path="profile" element={<Placeholder title="My profile" summary="Your details, allergies, blood type, latest medical record and prescription." api="GET /Patients/{id}/GetPatientDataByIdAsync, PUT /Patients/UpdatePatientRegistrationAsync" />} />
+              <Route index element={<PatientHome />} />
+              <Route path="book" element={<BookAppointment />} />
+              <Route path="appointments" element={<MyAppointments />} />
+              <Route path="profile" element={<MyProfile />} />
             </Route>
           </Route>
 
