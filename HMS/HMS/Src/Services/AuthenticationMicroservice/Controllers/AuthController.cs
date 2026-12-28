@@ -1,3 +1,4 @@
+using System.Globalization;
 using AuthenticationMicroservice.Commands;
 using AuthenticationMicroservice.Entities;
 using AuthenticationMicroservice.Entities;
@@ -18,26 +19,46 @@ namespace AuthenticationMicroservice.Controllers
 	{
 		private readonly IMediator _mediator;
 
-		public AuthController(IMediator mediator)
+		private readonly LoginThrottle _throttle;
+		private readonly ILogger<AuthController> _logger;
+
+		public AuthController(IMediator mediator, LoginThrottle throttle, ILogger<AuthController> logger)
 		{
 			_mediator = mediator;
+			_throttle = throttle;
+			_logger = logger;
 		}
 
 		// Login: returns a JWT carrying the user's role and linked record ids.
 		// A refused sign-in (unknown email, wrong password, disabled account) is a 401 with one generic message;
-		// anything else that goes wrong stays a 500.
+		// anything else that goes wrong stays a 500. Too many attempts is a 429 with Retry-After (see LoginThrottle).
 		[AllowAnonymous]
 		[HttpPost("ValidateUserAsync")]
 		[ProducesResponseType(typeof(string), StatusCodes.Status200OK)]
 		[ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+		[ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status429TooManyRequests)]
 		public async Task<ActionResult<string>> ValidateUserAsync([FromBody] ValidateUserCommand command)
 		{
+			var clientIp = HttpContext.Connection.RemoteIpAddress;
+			if (!_throttle.TryAcquire(clientIp, command.Email, out var retryAfter))
+			{
+				_logger.LogWarning("Sign-in throttled for client {ClientIp}", clientIp);
+				Response.Headers.RetryAfter = ((int)Math.Ceiling(retryAfter.TotalSeconds)).ToString(CultureInfo.InvariantCulture);
+				return StatusCode(StatusCodes.Status429TooManyRequests, new ProblemDetails
+				{
+					Status = StatusCodes.Status429TooManyRequests,
+					Title = LoginThrottle.PublicMessage,
+				});
+			}
+
 			try
 			{
 				return await _mediator.Send(command);
 			}
-			catch (InvalidCredentialsException)
+			catch (InvalidCredentialsException ex)
 			{
+				LoginThrottle.RecordFailure();
+				_logger.LogWarning(ex, "Sign-in failed for client {ClientIp}: {Reason}", clientIp, ex.Reason);
 				return Unauthorized(new ProblemDetails
 				{
 					Status = StatusCodes.Status401Unauthorized,

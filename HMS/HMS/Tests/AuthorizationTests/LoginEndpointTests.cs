@@ -4,6 +4,7 @@ using AuthenticationMicroservice.Repository;
 using MediatR;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 
 namespace AuthorizationTests
@@ -41,7 +42,7 @@ namespace AuthorizationTests
 		{
 			var mediator = new Mock<IMediator>();
 			mediator.Setup(m => m.Send(It.IsAny<ValidateUserCommand>(), It.IsAny<CancellationToken>())).ReturnsAsync("jwt");
-			var controller = new AuthController(mediator.Object);
+			var controller = Controller(mediator.Object);
 
 			var result = await controller.ValidateUserAsync(new ValidateUserCommand());
 
@@ -52,7 +53,35 @@ namespace AuthorizationTests
 		{
 			var mediator = new Mock<IMediator>();
 			mediator.Setup(m => m.Send(It.IsAny<ValidateUserCommand>(), It.IsAny<CancellationToken>())).ThrowsAsync(ex);
-			return new AuthController(mediator.Object) { ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() } };
+			return Controller(mediator.Object);
 		}
+
+		[Fact]
+		public async Task TooManyAttempts_Returns429_WithoutCheckingThePassword()
+		{
+			var mediator = new Mock<IMediator>();
+			mediator.Setup(m => m.Send(It.IsAny<ValidateUserCommand>(), It.IsAny<CancellationToken>()))
+				.ThrowsAsync(new InvalidCredentialsException("wrong password"));
+			var controller = Controller(mediator.Object);
+			var command = new ValidateUserCommand { Email = "asha@test.com", Password = "guess-guess" };
+
+			for (var attempt = 0; attempt < LoginThrottle.AttemptsPerAccountAndIp; attempt++)
+			{
+				await controller.ValidateUserAsync(command);
+			}
+			var result = await controller.ValidateUserAsync(command);
+
+			Assert.Equal(StatusCodes.Status429TooManyRequests, Assert.IsType<ObjectResult>(result.Result).StatusCode);
+			Assert.NotEmpty(controller.Response.Headers.RetryAfter.ToString());
+			mediator.Verify(
+				m => m.Send(It.IsAny<ValidateUserCommand>(), It.IsAny<CancellationToken>()),
+				Times.Exactly(LoginThrottle.AttemptsPerAccountAndIp));
+		}
+
+		private static AuthController Controller(IMediator mediator) =>
+			new(mediator, new LoginThrottle(), NullLogger<AuthController>.Instance)
+			{
+				ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() },
+			};
 	}
 }
