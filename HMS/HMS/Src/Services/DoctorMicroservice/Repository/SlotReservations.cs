@@ -43,6 +43,8 @@ namespace DoctorMicroservice.Repository
 				}
 
 				slot.Hold(appointmentId, now);
+				// The hold sits on an owned record; marking the doctor changed makes the save check the document's ETag.
+				dbContext.Entry(doctor!).State = EntityState.Modified;
 				try
 				{
 					await dbContext.SaveChangesAsync(cancellationToken);
