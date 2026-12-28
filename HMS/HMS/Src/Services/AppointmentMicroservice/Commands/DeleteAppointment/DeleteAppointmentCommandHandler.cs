@@ -15,14 +15,14 @@ namespace AppointmentMicroservice.Commands
 		public async Task Handle(DeleteAppointmentCommand request, CancellationToken cancellationToken)
 		{
 
-			var ans = await _repository.GetByAppointmentIdAsync(request.AppointmentId);
+			var ans = await _repository.GetByAppointmentIdAsync(request.AppointmentId, cancellationToken);
 
 			if (ans is null)
 			{
 				throw new ArgumentNullException(nameof(request), $"Appointment:{request.AppointmentId} could not be found");
 			}
 			//Handles the deletion of an appointment.
-			await _repository.DeleteAsync(request.AppointmentId);
+			await _repository.DeleteAsync(request.AppointmentId, cancellationToken);
 		}
 	}
 }

@@ -19,8 +19,8 @@ namespace AuthenticationMicroservice.Commands
 		public async Task<UserSummaryDto> Handle(SetAccountEnabledCommand request, CancellationToken cancellationToken)
 		{
 			var user = request.Enabled
-				? await _auth.Enable(request.ActingUserId, request.TargetUserId)
-				: await _auth.Disable(request.ActingUserId, request.TargetUserId);
+				? await _auth.Enable(request.ActingUserId, request.TargetUserId, cancellationToken)
+				: await _auth.Disable(request.ActingUserId, request.TargetUserId, cancellationToken);
 			return UserSummaryDto.From(user);
 		}
 	}

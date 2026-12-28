@@ -26,7 +26,7 @@ namespace AuthenticationMicroservice.Commands
 			var name = request.Name.Trim();
 
 			// Checked before creating the record so the common case (email taken) writes nothing.
-			if (await _auth.IsEmailRegistered(email))
+			if (await _auth.IsEmailRegistered(email, cancellationToken))
 			{
 				throw new EmailAlreadyRegisteredException();
 			}
@@ -43,15 +43,21 @@ namespace AuthenticationMicroservice.Commands
 
 			try
 			{
-				var token = await _auth.RegisterLinkedPatient(name, email, request.Password, patientId);
+				// Not the request's token: a cancel during the save could leave a login whose record is then removed below.
+				var token = await _auth.RegisterLinkedPatient(name, email, request.Password, patientId, CancellationToken.None);
 				_logger.LogInformation("Patient self sign-up created a login linked to patient record {PatientId}", patientId);
 				return token;
 			}
-			catch (Exception ex)
+			catch (EmailAlreadyRegisteredException)
 			{
-				_logger.LogWarning(ex, "Patient sign-up failed after creating patient record {PatientId}; removing the record", patientId);
+				// Passed on as it is: the API answers it with 409.
 				await RemoveRecord(patientId);
 				throw;
+			}
+			catch (Exception ex)
+			{
+				await RemoveRecord(patientId);
+				throw new InvalidOperationException($"Creating the login for patient record {patientId} failed.", ex);
 			}
 		}
 

@@ -90,13 +90,13 @@ function DetailsEditor({
       <div className="form-grid">
         {TEXT_FIELDS.map(([key, label]) => (
           <label key={key} htmlFor={`profile-${key}`}>
-            <span>{label}</span>
+            <span>{label}</span>{' '}
             <input id={`profile-${key}`} value={form[key]} aria-invalid={errors[key] ? true : undefined} onChange={(e) => change(key, e.target.value)} />
             {errors[key] && <span className="field-error">{errors[key]}</span>}
           </label>
         ))}
         <label htmlFor="profile-blood">
-          <span>Blood type</span>
+          <span>Blood type</span>{' '}
           <select id="profile-blood" value={form.bloodType} onChange={(e) => change('bloodType', e.target.value)}>
             <option value="">Not known</option>
             {Object.entries(BLOOD_TYPES).map(([value, label]) => (

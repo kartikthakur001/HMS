@@ -15,7 +15,7 @@ namespace AuthenticationMicroservice.Commands
 
 		public async Task<UserSummaryDto> Handle(AssignRoleCommand request, CancellationToken cancellationToken)
 		{
-			var user = await _auth.AssignRole(request.ActingUserId, request.TargetUserId, request.Role, request.PatientId, request.DoctorId);
+			var user = await _auth.AssignRole(request.ActingUserId, request.TargetUserId, request.Role, request.PatientId, request.DoctorId, cancellationToken);
 			return UserSummaryDto.From(user);
 		}
 	}

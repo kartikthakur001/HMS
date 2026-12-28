@@ -14,7 +14,7 @@ namespace AuthenticationMicroservice.Commands
 
 		public Task<string> Handle(ImpersonateUserCommand request, CancellationToken cancellationToken)
 		{
-			return _auth.Impersonate(request.AdminUserId, request.TargetUserId);
+			return _auth.Impersonate(request.AdminUserId, request.TargetUserId, cancellationToken);
 		}
 	}
 }

@@ -88,9 +88,9 @@ namespace Common.EventBus.Outbox
 				{
 					await context.SaveChangesAsync(cancellationToken);
 				}
-				catch (DbUpdateConcurrencyException)
+				catch (DbUpdateConcurrencyException ex)
 				{
-					logger.LogWarning("{Aggregate} changed while its events were published; they will be published again.", typeof(TAggregate).Name);
+					logger.LogWarning(ex, "{Aggregate} changed while its events were published; they will be published again.", typeof(TAggregate).Name);
 					context.ChangeTracker.Clear();
 					return published;
 				}

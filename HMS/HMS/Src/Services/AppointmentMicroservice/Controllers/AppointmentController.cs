@@ -38,7 +38,7 @@ namespace AppointmentMicroservice.Controllers
 		/// <param name="command">AppointmentDetails.</param>
 		[Authorize(Roles = AppRoles.Patient)]
 		[HttpPost("FixAppointmentAsync")]
-		public async Task<IActionResult> FixAppointmentAsync([FromBody] UpsertAppointmentCommand command)
+		public async Task<IActionResult> FixAppointmentAsync([FromBody] UpsertAppointmentCommand command, CancellationToken cancellationToken = default)
 		{
 			// The upsert handler would overwrite an existing appointment, so this endpoint only ever creates.
 			command.SetId(Guid.Empty);
@@ -50,12 +50,12 @@ namespace AppointmentMicroservice.Controllers
 				return Forbid();
 			}
 
-			if ((await _disabledRecords.GetDisabledDoctorIdsAsync(HttpContext.RequestAborted)).Contains(command.DoctorID))
+			if ((await _disabledRecords.GetDisabledDoctorIdsAsync(cancellationToken)).Contains(command.DoctorID))
 			{
 				return BadRequest("This doctor isn't taking bookings.");
 			}
 
-			return await SendBooking(command);
+			return await SendBooking(command, cancellationToken);
 		}
 
 		/// <summary>
@@ -63,9 +63,9 @@ namespace AppointmentMicroservice.Controllers
 		/// </summary>
 		[Authorize(Roles = AppRoles.All)]
 		[HttpGet("GetAllAppointmentsAsync")]
-		public async Task<List<AppointmentDto>> GetAllAppointmentsAsync()
+		public async Task<List<AppointmentDto>> GetAllAppointmentsAsync(CancellationToken cancellationToken = default)
 		{
-			var appointments = await _mediator.Send(new GetAllAppointmentsQuery { });
+			var appointments = await _mediator.Send(new GetAllAppointmentsQuery { }, cancellationToken);
 
 			// Filtered after the read: the query already loads every appointment, so this adds no extra I/O.
 			return appointments.Where(CanSee).ToList();
@@ -77,7 +77,7 @@ namespace AppointmentMicroservice.Controllers
 		/// <param name="doctorId">doctor id</param>
 		[Authorize(Roles = AppRoles.Patient)]
 		[HttpGet("BookedTimesAsync")]
-		public Task<List<DateTime>> BookedTimesAsync(Guid doctorId) => _mediator.Send(new GetBookedTimesQuery(doctorId));
+		public Task<List<DateTime>> BookedTimesAsync(Guid doctorId, CancellationToken cancellationToken = default) => _mediator.Send(new GetBookedTimesQuery(doctorId), cancellationToken);
 
 		/// <summary>
 		/// Get Details of a appointment
@@ -85,9 +85,9 @@ namespace AppointmentMicroservice.Controllers
 		/// <param name="id">appointment id</param>
 		[Authorize(Roles = AppRoles.All)]
 		[HttpGet("{id}/GetAppointmentByIdAsync")]
-		public async Task<IActionResult> GetAppointmentByIdAsync(Guid id)
+		public async Task<IActionResult> GetAppointmentByIdAsync(Guid id, CancellationToken cancellationToken = default)
 		{
-			var appointment = await _mediator.Send(new GetAppointmentQuery { AppointmentId = id });
+			var appointment = await _mediator.Send(new GetAppointmentQuery { AppointmentId = id }, cancellationToken);
 			if (appointment == null)
 			{
 				return NotFound();
@@ -103,9 +103,9 @@ namespace AppointmentMicroservice.Controllers
 		/// <param name="command">Appointment Details.</param>
 		[Authorize(Roles = AppRoles.Doctor)]
 		[HttpPut("UpdateAppointmentAsync")]
-		public async Task<IActionResult> UpdateAppointmentAsync(Guid id, UpsertAppointmentCommand command)
+		public async Task<IActionResult> UpdateAppointmentAsync(Guid id, UpsertAppointmentCommand command, CancellationToken cancellationToken = default)
 		{
-			var existing = await _mediator.Send(new GetAppointmentQuery { AppointmentId = id });
+			var existing = await _mediator.Send(new GetAppointmentQuery { AppointmentId = id }, cancellationToken);
 			if (existing == null)
 			{
 				return NotFound();
@@ -121,7 +121,7 @@ namespace AppointmentMicroservice.Controllers
 			}
 
 			command.SetId(id);
-			return await SendBooking(command);
+			return await SendBooking(command, cancellationToken);
 		}
 
 		/// <summary>
@@ -132,9 +132,9 @@ namespace AppointmentMicroservice.Controllers
 		/// <param name="request">Optional note for the other party.</param>
 		[Authorize(Roles = AppRoles.PatientOrDoctor)]
 		[HttpPost("{id}/CancelAsync")]
-		public async Task<IActionResult> CancelAppointmentAsync(Guid id, [FromBody] CancelAppointmentRequest? request)
+		public async Task<IActionResult> CancelAppointmentAsync(Guid id, [FromBody] CancelAppointmentRequest? request, CancellationToken cancellationToken = default)
 		{
-			var existing = await _mediator.Send(new GetAppointmentQuery { AppointmentId = id });
+			var existing = await _mediator.Send(new GetAppointmentQuery { AppointmentId = id }, cancellationToken);
 			if (existing == null)
 			{
 				return NotFound();
@@ -157,7 +157,7 @@ namespace AppointmentMicroservice.Controllers
 
 			try
 			{
-				var result = await _mediator.Send(new CancelAppointmentCommand { AppointmentId = id, CancelledBy = cancelledBy, Note = request?.Note });
+				var result = await _mediator.Send(new CancelAppointmentCommand { AppointmentId = id, CancelledBy = cancelledBy, Note = request?.Note }, cancellationToken);
 				return result switch
 				{
 					CancelAppointmentResult.NotFound => NotFound(),
@@ -178,9 +178,9 @@ namespace AppointmentMicroservice.Controllers
 		/// <param name="id">appointment id</param>
 		[Authorize(Roles = AppRoles.PatientOrDoctor)]
 		[HttpDelete("{id}/DeleteAppointmentAsync")]
-		public async Task<IActionResult> DeleteAppointmentAsync(Guid id)
+		public async Task<IActionResult> DeleteAppointmentAsync(Guid id, CancellationToken cancellationToken = default)
 		{
-			var existing = await _mediator.Send(new GetAppointmentQuery { AppointmentId = id });
+			var existing = await _mediator.Send(new GetAppointmentQuery { AppointmentId = id }, cancellationToken);
 			if (existing == null)
 			{
 				return NotFound();
@@ -191,15 +191,15 @@ namespace AppointmentMicroservice.Controllers
 				return Forbid();
 			}
 
-			await _mediator.Send(new DeleteAppointmentCommand { AppointmentId = id });
+			await _mediator.Send(new DeleteAppointmentCommand { AppointmentId = id }, cancellationToken);
 			return Ok("Deleted");
 		}
 
-		private async Task<IActionResult> SendBooking(UpsertAppointmentCommand command)
+		private async Task<IActionResult> SendBooking(UpsertAppointmentCommand command, CancellationToken cancellationToken)
 		{
 			try
 			{
-				return Ok(await _mediator.Send(command));
+				return Ok(await _mediator.Send(command, cancellationToken));
 			}
 			catch (SlotTakenException)
 			{

@@ -47,11 +47,11 @@ You need:
 
 The database and containers are created at startup. RabbitMQ and Gmail are optional.
 
-**1. Set the secrets** (once). There is one admin, created at startup from these values.
+**1. Set the secrets.** `Jwt__Key` is an environment variable, so set it in each new terminal that runs the API; the others are stored once. There is one admin, created at startup from these values.
 
 ```bash
 cd HMS/HMS/Src/Services/Mono
-dotnet user-secrets set "Jwt:Key" "$(openssl rand -base64 48)"
+export Jwt__Key="$(openssl rand -base64 48)"
 dotnet user-secrets set "Admin:Email" "you@example.com"
 dotnet user-secrets set "Admin:Password" "<12 to 128 characters>"
 dotnet user-secrets set "Admin:Name" "Admin"   # optional
@@ -78,7 +78,7 @@ npm install
 npm run dev
 ```
 
-The JWT key must be at least 32 bytes, and the app does not start without one. Outside Development, use environment variables (`Jwt__Key`, `Admin__Email`, `Admin__Password`). If neither admin email nor password is set, no admin is created; if only one is set, the app refuses to start.
+The JWT key must be at least 32 bytes, and the app does not start without one. It also refuses to start if the key is written in an `appsettings*.json` file. Outside Development, use environment variables (`Jwt__Key`, `Admin__Email`, `Admin__Password`). If neither admin email nor password is set, no admin is created; if only one is set, the app refuses to start.
 
 Doctor invites also need `Gmail:Address`, `Gmail:AppPassword` and `Invites:FrontendUrl`; see [docs/DEPLOY.md](docs/DEPLOY.md#doctor-invite-emails).
 
@@ -116,7 +116,7 @@ Mono runs all four services in one process and is what the demo deploys. Each se
 
 ```bash
 cd HMS/HMS/Src/Hosts/PatientHost
-dotnet user-secrets set "Jwt:Key" "<the same key for every host>"
+export Jwt__Key="<the same key for every host>"
 dotnet run
 ```
 
@@ -125,7 +125,7 @@ Sign-in checks, authorization and the request pipeline come from `Src/Hosting`, 
 What standalone hosts still share, so plan for it before splitting a deployment:
 
 - **One database and one Redis.** Hosts read and write each other's Cosmos containers directly (for example, every host checks account status in the Users container, and booking holds a slot on the doctor record). Each host therefore ships all four service assemblies.
-- **One JWT key.** Every host needs the same `Jwt:Key`.
+- **One JWT key.** Every host needs the same `Jwt__Key`.
 - **RabbitMQ.** Outside Development, the Patient, Doctor and Appointment hosts refuse to start without `EventBus:RabbitMQ:ConnectionString`. Each consuming host has its own queue.
 - **Service URLs.** The Patient and Appointment hosts need `ClientServiceSettings` to point at the other hosts.
 - **Live notifications.** Patient and Doctor hosts each serve their own `/hubs/notifications`, and the frontend connects to one URL. A split deployment needs a gateway or a SignalR backplane, plus routing by path for the API itself.

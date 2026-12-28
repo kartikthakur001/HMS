@@ -40,7 +40,8 @@ export const MIN_PASSWORD_LENGTH = 7
 export const MAX_PASSWORD_LENGTH = 128
 const MAX_AGE_YEARS = 130
 // Deliberately loose: one @, something on each side, a dot in the domain. The API runs the strict check.
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+// Domain labels exclude '.', so each character can match in only one place and the check stays linear.
+const EMAIL = /^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/
 
 // today is yyyy-mm-dd; passed in so tests don't depend on the clock.

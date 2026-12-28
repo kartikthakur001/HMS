@@ -28,7 +28,7 @@ namespace Hms.Hosting
 
 		public async Task AnonymizePatientAsync(Guid patientId, CancellationToken cancellationToken)
 		{
-			var patient = await _patients.GetByPatientIdAsync(patientId);
+			var patient = await _patients.GetByPatientIdAsync(patientId, cancellationToken);
 			if (patient is not null)
 			{
 				patient.Anonymize();
@@ -36,7 +36,7 @@ namespace Hms.Hosting
 			}
 
 			// The repository has no query by patient, so this scans all appointments; fine for a daily job.
-			foreach (var appointment in await _appointments.GetAllAppointmentsAsync() ?? new List<Appointment>())
+			foreach (var appointment in await _appointments.GetAllAppointmentsAsync(cancellationToken) ?? new List<Appointment>())
 			{
 				if (appointment.PatientID == patientId)
 				{
@@ -48,7 +48,7 @@ namespace Hms.Hosting
 
 		public async Task AnonymizeDoctorAsync(Guid doctorId, CancellationToken cancellationToken)
 		{
-			var doctor = await _doctors.GetByDoctorIdAsync(doctorId);
+			var doctor = await _doctors.GetByDoctorIdAsync(doctorId, cancellationToken);
 			if (doctor is not null)
 			{
 				doctor.Anonymize();
@@ -56,7 +56,7 @@ namespace Hms.Hosting
 			}
 
 			var now = DateTime.UtcNow;
-			foreach (var appointment in await _appointments.GetAllAppointmentsAsync() ?? new List<Appointment>())
+			foreach (var appointment in await _appointments.GetAllAppointmentsAsync(cancellationToken) ?? new List<Appointment>())
 			{
 				if (appointment.DoctorID == doctorId)
 				{

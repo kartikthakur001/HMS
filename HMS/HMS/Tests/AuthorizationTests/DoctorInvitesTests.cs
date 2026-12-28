@@ -27,7 +27,6 @@ namespace AuthorizationTests
 		{
 			var config = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
 			{
-				["Jwt:Key"] = new string('k', 48),
 				["Jwt:Subject"] = "test-subject",
 			}).Build();
 			var cache = new AccountStatusCache(

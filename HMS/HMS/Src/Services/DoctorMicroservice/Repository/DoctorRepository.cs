@@ -22,7 +22,7 @@ namespace DoctorMicroservice.Repository
 		{
 			_dbContext.Entry(doctor).Property("CreatedAt").CurrentValue = DateTime.UtcNow;
 
-			await _dbContext.Doctors.AddAsync(doctor);
+			await _dbContext.Doctors.AddAsync(doctor, cancellationToken);
 			await _dbContext.SaveChangesAsync(cancellationToken);
 
 			_cacheService.ClearCache("doctor", doctor.DoctorID);
@@ -30,14 +30,14 @@ namespace DoctorMicroservice.Repository
 			return true;
 		}
 
-		public async Task DeleteAsync(Guid id)
+		public async Task DeleteAsync(Guid id, CancellationToken cancellationToken = default)
 		{
-			var ans = await _dbContext.Doctors.FindAsync(id);
+			var ans = await _dbContext.Doctors.FindAsync(new object[] { id }, cancellationToken);
 			_cacheService.ClearCache("doctor", id);
 			if (ans is not null)
 			{
 				_dbContext.Doctors.Remove(ans);
-				await _dbContext.SaveChangesAsync();
+				await _dbContext.SaveChangesAsync(cancellationToken);
 			}
 			else
 			{
@@ -45,31 +45,31 @@ namespace DoctorMicroservice.Repository
 			}
 		}
 
-		public async Task<List<Doctor>?> GetAllAsync()
+		public async Task<List<Doctor>?> GetAllAsync(CancellationToken cancellationToken = default)
 		{
 			var cacheKey = $"doctors";
-			var cachedDataString = await _cacheService.GetCacheDataAsync<string>(cacheKey);
+			var cachedDataString = await _cacheService.GetCacheDataAsync<string>(cacheKey, cancellationToken);
 			if (!string.IsNullOrEmpty(cachedDataString))
 			{
 				return JsonSerializer.Deserialize<List<Doctor>>(cachedDataString);
 			}
-			var data = await _dbContext.Doctors.ToListAsync();
+			var data = await _dbContext.Doctors.ToListAsync(cancellationToken);
 			var serializedData = JsonSerializer.Serialize(data);
-			await _cacheService.SetCacheDataAsync<String>(cacheKey, serializedData);
+			await _cacheService.SetCacheDataAsync<String>(cacheKey, serializedData, cancellationToken);
 			return data;
 		}
 
-		public async Task<Doctor?> GetByDoctorIdAsync(Guid id)
+		public async Task<Doctor?> GetByDoctorIdAsync(Guid id, CancellationToken cancellationToken = default)
 		{
 			var cacheKey = $"doctor:{id}";
-			var cachedDataString = await _cacheService.GetCacheDataAsync<string>(cacheKey);
+			var cachedDataString = await _cacheService.GetCacheDataAsync<string>(cacheKey, cancellationToken);
 			if (!string.IsNullOrEmpty(cachedDataString))
 			{
 				return JsonSerializer.Deserialize<Doctor>(cachedDataString);
 			}
-			var data = await _dbContext.Doctors.FindAsync(id);
+			var data = await _dbContext.Doctors.FindAsync(new object[] { id }, cancellationToken);
 			var serializedData = JsonSerializer.Serialize(data);
-			await _cacheService.SetCacheDataAsync<String>(cacheKey, serializedData);
+			await _cacheService.SetCacheDataAsync<String>(cacheKey, serializedData, cancellationToken);
 			return data;
 		}
 

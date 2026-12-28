@@ -302,17 +302,17 @@ function SlotEditor({
       <h2>{title}</h2>
       <div className="form-grid">
         <label htmlFor="slot-date">
-          <span>Date</span>
+          <span>Date</span>{' '}
           <input {...field('date')} type="date" min={localDate(new Date(), 1)} />
           {error('date')}
         </label>
         <label htmlFor="slot-start">
-          <span>Start</span>
+          <span>Start</span>{' '}
           <input {...field('start')} type="time" />
           {error('start')}
         </label>
         <label htmlFor="slot-end">
-          <span>End</span>
+          <span>End</span>{' '}
           <input {...field('end')} type="time" />
           {error('end')}
         </label>

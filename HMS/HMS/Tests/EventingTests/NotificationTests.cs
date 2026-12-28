@@ -18,7 +18,7 @@ namespace EventingTests
 			DoctorId = Guid.NewGuid(),
 			PatientName = "Asha Patel",
 			DoctorName = "Mehta",
-			AppointmentDateTime = new DateTime(2027, 1, 5, 10, 30, 0),
+			AppointmentDateTime = new DateTime(2027, 1, 5, 10, 30, 0, DateTimeKind.Utc),
 			CancelledBy = by,
 			Note = note,
 		};
@@ -59,7 +59,7 @@ namespace EventingTests
 		{
 			var patientId = Guid.NewGuid();
 			var doctorId = Guid.NewGuid();
-			ClaimsPrincipal User(params Claim[] claims) => new(new ClaimsIdentity(claims, "test"));
+			static ClaimsPrincipal User(params Claim[] claims) => new(new ClaimsIdentity(claims, "test"));
 
 			Assert.Equal(new[] { $"patient:{patientId}" }, NotificationsHub.GroupsFor(User(new Claim(AppClaims.PatientId, patientId.ToString()))));
 			Assert.Equal(new[] { $"doctor:{doctorId}" }, NotificationsHub.GroupsFor(User(new Claim(AppClaims.DoctorId, doctorId.ToString()))));

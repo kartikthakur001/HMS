@@ -16,11 +16,11 @@ namespace DoctorMicroservice.Commands
 
 		public async Task Handle(DeleteScheduleCommand request, CancellationToken cancellationToken)
 		{
-            var doctor = await DoctorRepository.GetByDoctorIdAsync(request.DoctorId) ?? throw ValidationCodes.ValidationException("Doctor", ValidationCodes.Doctor);
+            var doctor = await DoctorRepository.GetByDoctorIdAsync(request.DoctorId, cancellationToken) ?? throw ValidationCodes.ValidationException("Doctor", ValidationCodes.Doctor);
 
             var schedule = doctor.Schedules.Find(s => s.ScheduleID == request.ScheduleId) ?? throw ValidationCodes.ValidationException("Schedule", ValidationCodes.Schedule);
             doctor.Schedules.Remove(schedule);
-            await DoctorRepository.UpdateEntitiesAsync(doctor);  
+            await DoctorRepository.UpdateEntitiesAsync(doctor, cancellationToken);  
         }
         
     }

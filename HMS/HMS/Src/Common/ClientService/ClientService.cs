@@ -71,13 +71,13 @@ namespace Common.ClientService
          /// <summary>
         /// Performs long polling by repeatedly calling the GetAsync method until a valid response is received or a timeout occurs.
         /// </summary>
-        public async Task<TResponse?> LongPollAsync<TResponse>(string serviceType, string url, TimeSpan pollingInterval, TimeSpan timeout, CancellationToken cancellationToken = default)
+        public async Task<TResponse?> LongPollAsync<TResponse>(string serviceType, string url, TimeSpan pollingInterval, TimeSpan timeout, CancellationToken cancellationToken = default) where TResponse : class
         {
             var startTime = DateTime.UtcNow;
             while (DateTime.UtcNow - startTime < timeout)
             {
                 var response = await GetAsync<TResponse>(serviceType, url, cancellationToken);
-                if (response != null)
+                if (response is not null)
                 {
                     return response;
                 }

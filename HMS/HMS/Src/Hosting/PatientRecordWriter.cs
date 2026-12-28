@@ -19,17 +19,19 @@ namespace Hms.Hosting
 
 		public async Task<Guid> CreateAsync(NewPatientRecord record, CancellationToken cancellationToken)
 		{
-			var patient = new Patient(
-				record.Name,
-				record.DateOfBirth,
-				record.Gender,
-				record.ContactNumber,
-				record.Email,
-				Address: string.Empty,
-				EmergencyContact: string.Empty,
-				MedicalHistory: string.Empty,
-				Allergies: string.Empty,
-				BloodType: default);
+			var patient = new Patient(new PatientDetails
+			{
+				Name = record.Name,
+				DateOfBirth = record.DateOfBirth,
+				Gender = record.Gender,
+				ContactNumber = record.ContactNumber,
+				Email = record.Email,
+				Address = string.Empty,
+				EmergencyContact = string.Empty,
+				MedicalHistory = string.Empty,
+				Allergies = string.Empty,
+				BloodType = default,
+			});
 
 			await _patients.AddEntitiesAsync(patient, cancellationToken);
 			return patient.PatientId;
@@ -37,7 +39,7 @@ namespace Hms.Hosting
 
 		public Task DeleteAsync(Guid patientId, CancellationToken cancellationToken)
 		{
-			return _patients.DeleteAsync(patientId);
+			return _patients.DeleteAsync(patientId, cancellationToken);
 		}
 	}
 }

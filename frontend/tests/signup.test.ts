@@ -84,3 +84,13 @@ test('a 429 explains the rate limit and a 500 says nothing about the server', ()
 test('today is given as yyyy-mm-dd', () => {
   assert.match(todayIso(new Date(2026, 11, 27, 23, 30)), /^2026-12-27$/)
 })
+
+test('email check accepts ordinary addresses, refuses broken ones and stays fast on long input', () => {
+  const emailError = (email: string) => validateSignUp({ ...valid, email }, TODAY).email
+  for (const good of ['asha@example.com', 'asha.rao+hms@mail.example.co.in']) assert.equal(emailError(good), undefined, good)
+  for (const bad of ['asha', 'asha@example', 'asha@example.', 'asha@.com', 'asha @example.com']) assert.ok(emailError(bad), bad)
+
+  const started = performance.now()
+  emailError(`a@${'.'.repeat(50_000)} `)
+  assert.ok(performance.now() - started < 500)
+})

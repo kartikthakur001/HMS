@@ -1,4 +1,3 @@
-using System.Text;
 using AuthenticationMicroservice.Repository;
 using Common.Auditing;
 using Common.Authorization;
@@ -6,6 +5,7 @@ using Common.Caching;
 using Common.ClientService;
 using Common.Hosting;
 using Common.Notifications;
+using Common.Security;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Builder;
@@ -99,12 +99,8 @@ namespace Hms.Hosting
 
 		private static void AddHmsAuthentication(this IServiceCollection services, IConfiguration configuration)
 		{
-			// Read now, so a host with no signing key fails at startup and not on the first request.
-			var signingKey = configuration["Jwt:Key"];
-			if (string.IsNullOrEmpty(signingKey))
-			{
-				throw new InvalidOperationException("Jwt:Key is missing or invalid");
-			}
+			// Loaded now, so a host with no usable key fails at startup and not on the first request.
+			var signingKey = JwtSigningKey.Load(configuration);
 
 			services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 				.AddJwtBearer(options =>
@@ -145,7 +141,7 @@ namespace Hms.Hosting
 						ValidateIssuerSigningKey = true,
 						ValidAudience = configuration["Jwt:Audience"],
 						ValidIssuer = configuration["Jwt:Issuer"],
-						IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(signingKey)),
+						IssuerSigningKey = signingKey,
 						RoleClaimType = AppClaims.Role,
 						NameClaimType = AppClaims.UserName,
 					};

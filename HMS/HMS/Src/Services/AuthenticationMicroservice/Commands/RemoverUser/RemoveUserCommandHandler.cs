@@ -19,7 +19,7 @@ namespace AuthenticationMicroservice.Commands
         public async Task Handle(RemoveUserCommand request, CancellationToken cancellationToken)
         {
             // Retrieve the user by ID
-            var ans = await _Auth.GetUserById(request.UserId);
+            var ans = await _Auth.GetUserById(request.UserId, cancellationToken);
 
             // If the user is not found, throw an exception
             if (ans is null)
@@ -28,7 +28,7 @@ namespace AuthenticationMicroservice.Commands
             }
 
             // Remove the user using the authentication service
-            await _Auth.RemoveUser(request.UserId);
+            await _Auth.RemoveUser(request.UserId, cancellationToken);
         }
     }
 }

@@ -16,42 +16,42 @@ namespace PatientMicroservice.Repository
 			_cacheService = cacheService;
 		}
 
-		public async Task<Patient?> GetByPatientIdAsync(Guid id)
+		public async Task<Patient?> GetByPatientIdAsync(Guid id, CancellationToken cancellationToken = default)
 		{
 			var cacheKey = $"patient:{id}";
-			var cachedDataString = await _cacheService.GetCacheDataAsync<string>(cacheKey);
+			var cachedDataString = await _cacheService.GetCacheDataAsync<string>(cacheKey, cancellationToken);
 			if (!string.IsNullOrEmpty(cachedDataString))
 			{
 				return JsonSerializer.Deserialize<Patient>(cachedDataString);
 			}
-			var patient = await _dbContext.Patients.FindAsync(id);
+			var patient = await _dbContext.Patients.FindAsync(new object[] { id }, cancellationToken);
 			var serializedData = JsonSerializer.Serialize(patient);
-			await _cacheService.SetCacheDataAsync<String>(cacheKey, serializedData);
+			await _cacheService.SetCacheDataAsync<String>(cacheKey, serializedData, cancellationToken);
 			return patient;
 		}
 
-		public async Task<List<Patient>?> GetAllAsync()
+		public async Task<List<Patient>?> GetAllAsync(CancellationToken cancellationToken = default)
 		{
 			var cacheKey = $"patients";
-			var cachedDataString = await _cacheService.GetCacheDataAsync<string>(cacheKey);
+			var cachedDataString = await _cacheService.GetCacheDataAsync<string>(cacheKey, cancellationToken);
 			if (!string.IsNullOrEmpty(cachedDataString))
 			{
 				return JsonSerializer.Deserialize<List<Patient>>(cachedDataString);
 			}
-			var patients = await _dbContext.Patients.ToListAsync();
+			var patients = await _dbContext.Patients.ToListAsync(cancellationToken);
 			var serializedData = JsonSerializer.Serialize(patients);
-			await _cacheService.SetCacheDataAsync<String>(cacheKey, serializedData);
+			await _cacheService.SetCacheDataAsync<String>(cacheKey, serializedData, cancellationToken);
 			return patients;
 		}
 
-		public async Task DeleteAsync(Guid id)
+		public async Task DeleteAsync(Guid id, CancellationToken cancellationToken = default)
 		{
-			var patient = await _dbContext.Patients.FindAsync(id);
+			var patient = await _dbContext.Patients.FindAsync(new object[] { id }, cancellationToken);
 			if (patient is not null)
 			{
 				_dbContext.Patients.Remove(patient);
 				_cacheService.ClearCache("patient", id);
-				await _dbContext.SaveChangesAsync();
+				await _dbContext.SaveChangesAsync(cancellationToken);
 			}
 			else
 			{
@@ -71,7 +71,7 @@ namespace PatientMicroservice.Repository
 		{
 			_dbContext.Entry(patient).Property("CreatedAt").CurrentValue = DateTime.UtcNow;
 
-			await _dbContext.Patients.AddAsync(patient);
+			await _dbContext.Patients.AddAsync(patient, cancellationToken);
 
 			await _dbContext.SaveChangesAsync(cancellationToken);
 

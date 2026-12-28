@@ -129,7 +129,7 @@ function SlotPicker({ doctor }: Readonly<{ doctor: DoctorSummary }>) {
         }
       </Loaded>
       <label htmlFor="visit-reason">
-        <span>3. Reason for the visit</span>
+        <span>3. Reason for the visit</span>{' '}
         <textarea id="visit-reason" rows={3} maxLength={200} value={reason} onChange={(e) => setReason(e.target.value)} />
       </label>
       <ErrorText message={error} />

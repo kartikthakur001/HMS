@@ -23,7 +23,7 @@ export function AdminAppointments() {
     <section className="page">
       <PageHead title="All appointments">
         <label className="btn-head">
-          <span className="sr-only">Status</span>
+          <span className="sr-only">Status</span>{' '}
           <select className="chip" value={status} onChange={(e) => setStatus(e.target.value)}>
             <option value="">All statuses</option>
             {Object.entries(STATUS_LABELS).map(([value, label]) => (

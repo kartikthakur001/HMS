@@ -112,12 +112,12 @@ function RecordForm({ busy, onCancel, onSave }: Readonly<FormProps<MedicalRecord
     <form className="card form-card" onSubmit={submit} noValidate>
       <h2>Medical record</h2>
       <label htmlFor="record-date">
-        <span>Date of visit</span>
+        <span>Date of visit</span>{' '}
         <input id="record-date" type="date" value={record.dateOfVisit} onChange={(e) => setRecord({ ...record, dateOfVisit: e.target.value })} />
       </label>
       {RECORD_FIELDS.map(([key, label]) => (
         <label key={key} htmlFor={`record-${key}`}>
-          <span>{label}</span>
+          <span>{label}</span>{' '}
           <textarea id={`record-${key}`} rows={2} value={record[key]} onChange={(e) => setRecord({ ...record, [key]: e.target.value })} />
         </label>
       ))}
@@ -147,11 +147,11 @@ function PrescriptionForm({ busy, onCancel, onSave }: Readonly<FormProps<Medicin
       {rows.map((row, index) => (
         <div key={row.key} className="form-grid">
           <label htmlFor={`medicine-${row.key}`}>
-            <span>Medicine {index + 1}</span>
+            <span>Medicine {index + 1}</span>{' '}
             <input id={`medicine-${row.key}`} value={row.medicine} onChange={(e) => change(row.key, { medicine: e.target.value })} />
           </label>
           <label htmlFor={`dosage-${row.key}`}>
-            <span>Dosage</span>
+            <span>Dosage</span>{' '}
             <select id={`dosage-${row.key}`} value={row.dosageInstructions} onChange={(e) => change(row.key, { dosageInstructions: Number(e.target.value) })}>
               {DOSAGES.map((d) => (
                 <option key={d.value} value={d.value}>

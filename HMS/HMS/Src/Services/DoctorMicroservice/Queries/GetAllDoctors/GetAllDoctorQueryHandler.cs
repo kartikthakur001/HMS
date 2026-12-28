@@ -18,7 +18,7 @@ namespace DoctorMicroservice.Queries
 
 		public async Task<List<DoctorDto>> Handle(GetAllDoctorsQuery request, CancellationToken cancellationToken)
 		{
-			var doctors = await _doctorRepository.GetAllAsync();
+			var doctors = await _doctorRepository.GetAllAsync(cancellationToken);
 			return _mapper.Map<List<DoctorDto>>(doctors);
 		}
 	}

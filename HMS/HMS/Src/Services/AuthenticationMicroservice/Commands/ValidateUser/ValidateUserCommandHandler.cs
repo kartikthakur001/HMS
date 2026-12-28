@@ -23,7 +23,7 @@ namespace AuthenticationMicroservice.Commands
             var loginRequest = new LoginRequest(request.Email, request.Password);
 
             // Validate the user using the authentication service
-            var token = _Auth.Login(loginRequest);
+            var token = _Auth.Login(loginRequest, cancellationToken);
 
             // Return the validation token
             return token;

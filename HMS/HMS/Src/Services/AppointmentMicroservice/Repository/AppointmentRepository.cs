@@ -25,7 +25,7 @@ namespace AppointmentMicroservice.Repository
 		{
 			_dbContext.Entry(appointment).Property("CreatedAt").CurrentValue = DateTime.UtcNow;
 
-			await _dbContext.Appointments.AddAsync(appointment);
+			await _dbContext.Appointments.AddAsync(appointment, cancellationToken);
 			await _dbContext.SaveChangesAsync(cancellationToken);
 
 			_cacheService.ClearCache("appointment", appointment.AppointmentID);
@@ -33,14 +33,14 @@ namespace AppointmentMicroservice.Repository
 		}
 		
 		// Method to remove an appointment from the database 
-		public async Task DeleteAsync(Guid id)
+		public async Task DeleteAsync(Guid id, CancellationToken cancellationToken = default)
 		{
-			var ans = await _dbContext.Appointments.FindAsync(id);
+			var ans = await _dbContext.Appointments.FindAsync(new object[] { id }, cancellationToken);
 			if (ans is not null)
 			{
 				_dbContext.Appointments.Remove(ans);
 				_cacheService.ClearCache("appointment", id);
-				await _dbContext.SaveChangesAsync();
+				await _dbContext.SaveChangesAsync(cancellationToken);
 			}
 			else
 			{
@@ -49,32 +49,32 @@ namespace AppointmentMicroservice.Repository
 		}
 
 		// Method to get all appointments from the database
-		public async Task<List<Appointment>?> GetAllAppointmentsAsync()
+		public async Task<List<Appointment>?> GetAllAppointmentsAsync(CancellationToken cancellationToken = default)
 		{
 			var cacheKey = $"appointments";
-			var cachedDataString = await _cacheService.GetCacheDataAsync<string>(cacheKey);
+			var cachedDataString = await _cacheService.GetCacheDataAsync<string>(cacheKey, cancellationToken);
 			if (!string.IsNullOrEmpty(cachedDataString))
 			{
 				return JsonSerializer.Deserialize<List<Appointment>>(cachedDataString);
 			}
-			var data = await _dbContext.Appointments.ToListAsync();
+			var data = await _dbContext.Appointments.ToListAsync(cancellationToken);
 			var serializedData = JsonSerializer.Serialize(data);
-			await _cacheService.SetCacheDataAsync<String>(cacheKey, serializedData);
+			await _cacheService.SetCacheDataAsync<String>(cacheKey, serializedData, cancellationToken);
 			return data;
 		}
 
 		// Method to get an appointment by its ID from the database
-		public async Task<Appointment?> GetByAppointmentIdAsync(Guid id)
+		public async Task<Appointment?> GetByAppointmentIdAsync(Guid id, CancellationToken cancellationToken = default)
 		{
 			var cacheKey = $"appointment:{id}";
-			var cachedDataString = await _cacheService.GetCacheDataAsync<string>(cacheKey);
+			var cachedDataString = await _cacheService.GetCacheDataAsync<string>(cacheKey, cancellationToken);
 			if (!string.IsNullOrEmpty(cachedDataString))
 			{
 				return JsonSerializer.Deserialize<Appointment>(cachedDataString);
 			}
-			var data = await _dbContext.Appointments.FindAsync(id);
+			var data = await _dbContext.Appointments.FindAsync(new object[] { id }, cancellationToken);
 			var serializedData = JsonSerializer.Serialize(data);
-			await _cacheService.SetCacheDataAsync<String>(cacheKey, serializedData);
+			await _cacheService.SetCacheDataAsync<String>(cacheKey, serializedData, cancellationToken);
 			return data;
 		}
 

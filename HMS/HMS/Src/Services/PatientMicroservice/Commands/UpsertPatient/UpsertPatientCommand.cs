@@ -8,6 +8,7 @@ namespace PatientMicroservice.Commands
 	public class UpsertPatientCommand : BaseCommand, IRequest<Guid>
 	{
 		public string Name { get; init; } = string.Empty;
+		[JsonRequired]
 		public DateOnly DateOfBirth { get; init; }
 		public string Gender { get; init; } = string.Empty;
 		public string ContactNumber { get; init; } = string.Empty;

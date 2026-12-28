@@ -19,7 +19,7 @@ namespace AuthenticationMicroservice.Commands
         public Task<Guid> Handle(RegistorUserCommand request, CancellationToken cancellationToken)
         {
             // The service hashes the password and always creates a Patient account
-            return _Auth.RegistorUser(request.Name, request.Email, request.Password);
+            return _Auth.RegistorUser(request.Name, request.Email, request.Password, cancellationToken);
         }
     }
 }

@@ -58,33 +58,33 @@ export function SignUp() {
           <p className="muted">Book appointments and see your records. Doctors are added by the hospital admin.</p>
         </div>
         <label>
-          Full name
+          Full name{' '}
           <input autoComplete="name" maxLength={MAX_NAME_LENGTH} required value={form.name} aria-invalid={!!errors.name} aria-describedby={describedBy('name')} onChange={(e) => set('name', e.target.value)} />
           {fieldError('name')}
         </label>
         <label>
-          Email
+          Email{' '}
           <input type="email" autoComplete="email" required value={form.email} aria-invalid={!!errors.email} aria-describedby={describedBy('email')} onChange={(e) => set('email', e.target.value)} />
           {fieldError('email')}
         </label>
         <label>
-          Password
+          Password{' '}
           <input type="password" autoComplete="new-password" minLength={MIN_PASSWORD_LENGTH} required value={form.password} aria-invalid={!!errors.password} aria-describedby={describedBy('password')} onChange={(e) => set('password', e.target.value)} />
           {fieldError('password')}
         </label>
         <label>
-          Confirm password
+          Confirm password{' '}
           <input type="password" autoComplete="new-password" required value={form.confirmPassword} aria-invalid={!!errors.confirmPassword} aria-describedby={describedBy('confirmPassword')} onChange={(e) => set('confirmPassword', e.target.value)} />
           {fieldError('confirmPassword')}
         </label>
         <div className="form-row">
           <label>
-            Date of birth
+            Date of birth{' '}
             <input type="date" max={today} required value={form.dateOfBirth} aria-invalid={!!errors.dateOfBirth} aria-describedby={describedBy('dateOfBirth')} onChange={(e) => set('dateOfBirth', e.target.value)} />
             {fieldError('dateOfBirth')}
           </label>
           <label>
-            Gender
+            Gender{' '}
             <select required value={form.gender} aria-invalid={!!errors.gender} aria-describedby={describedBy('gender')} onChange={(e) => set('gender', e.target.value as SignUpForm['gender'])}>
               <option value="">Choose…</option>
               <option value="female">Female</option>
@@ -94,7 +94,7 @@ export function SignUp() {
           </label>
         </div>
         <label>
-          Phone number
+          Phone number{' '}
           <input type="tel" autoComplete="tel-national" inputMode="tel" placeholder="98765 43210" required value={form.contactNumber} aria-invalid={!!errors.contactNumber} aria-describedby={describedBy('contactNumber')} onChange={(e) => set('contactNumber', e.target.value)} />
           {fieldError('contactNumber')}
         </label>

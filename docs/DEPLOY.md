@@ -202,7 +202,7 @@ These figures come from each provider's documentation as of December 2026 unless
 | Symptom | Likely cause |
 | --- | --- |
 | API returns 403 everywhere | Free tier CPU or bandwidth quota used up for the day |
-| App won't start, log mentions `Jwt:Key` or `CosmosdbSettings` | That app setting is missing; the API checks both at startup |
+| App won't start, log mentions `Jwt__Key` or `CosmosdbSettings` | That app setting is missing; the API checks both at startup |
 | App won't start, log says `HMS` is missing containers | Create the ones it names (step 1.3) |
 | App starts, but every Cosmos call fails with 403 | The managed identity is off, or its role assignment is missing or still applying (step 3.7) |
 | Browser console shows a CORS error | `Cors__AllowedOrigins__0` doesn't exactly match the Pages URL (scheme, no trailing slash) |

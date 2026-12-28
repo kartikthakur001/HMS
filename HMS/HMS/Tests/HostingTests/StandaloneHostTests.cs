@@ -91,8 +91,6 @@ namespace HostingTests
 			new WebApplicationFactory<TMarker>().WithWebHostBuilder(builder =>
 			{
 				builder.UseEnvironment(environment);
-				// Test-only values. Production has no Cosmos key in appsettings.json, and no host has a signing key.
-				builder.UseSetting("Jwt:Key", "test-signing-key-that-is-long-enough-for-hmac-sha256");
 				builder.ConfigureTestServices(services =>
 				{
 					var background = services

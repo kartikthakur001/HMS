@@ -18,7 +18,7 @@ namespace AppointmentMicroservice.Queries
 
 		public async Task<List<AppointmentDto>> Handle(GetAllAppointmentsQuery request, CancellationToken cancellationToken)
 		{
-			var Appointments = await _AppointmentRepository.GetAllAppointmentsAsync();
+			var Appointments = await _AppointmentRepository.GetAllAppointmentsAsync(cancellationToken);
 			return _mapper.Map<List<AppointmentDto>>(Appointments);
 		}
 	}

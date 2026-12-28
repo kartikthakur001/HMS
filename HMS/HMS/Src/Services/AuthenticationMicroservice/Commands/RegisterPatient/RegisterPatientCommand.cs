@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using MediatR;
 
 namespace AuthenticationMicroservice.Commands
@@ -14,6 +15,7 @@ namespace AuthenticationMicroservice.Commands
 
 		public string Password { get; init; } = string.Empty;
 
+		[JsonRequired]
 		public DateOnly DateOfBirth { get; init; }
 
 		/// <summary>"male" or "female", the values of <see cref="Common.Enums.Gender"/>.</summary>

@@ -12,18 +12,18 @@ namespace Common.Caching
             _cache = cache;
         }
 
-        public async Task SetCacheDataAsync<T>(string key, T value)
+        public async Task SetCacheDataAsync<T>(string key, T value, CancellationToken cancellationToken = default)
         {
             var options = new DistributedCacheEntryOptions()
                 .SetAbsoluteExpiration(TimeSpan.FromHours(1)); // Set expiration time
 
             var jsonData = JsonSerializer.Serialize(value);
-            await _cache.SetStringAsync(key, jsonData, options).ConfigureAwait(false);
+            await _cache.SetStringAsync(key, jsonData, options, cancellationToken).ConfigureAwait(false);
         }
 
-        public async Task<T?> GetCacheDataAsync<T>(string key)
+        public async Task<T?> GetCacheDataAsync<T>(string key, CancellationToken cancellationToken = default)
         {
-            var jsonData = await _cache.GetStringAsync(key).ConfigureAwait(false);
+            var jsonData = await _cache.GetStringAsync(key, cancellationToken).ConfigureAwait(false);
             if (string.IsNullOrEmpty(jsonData))
             {
                 return default;
