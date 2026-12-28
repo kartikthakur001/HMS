@@ -83,6 +83,9 @@ namespace AppointmentMicroservice.Repository
 		public Task<Appointment?> FindForUpdateAsync(Guid id, CancellationToken cancellationToken = default) =>
 			_dbContext.Appointments.FirstOrDefaultAsync(a => a.AppointmentID == id, cancellationToken);
 
+		public Task<List<Appointment>> GetByDoctorFromDatabaseAsync(Guid doctorId, CancellationToken cancellationToken = default) =>
+			_dbContext.Appointments.AsNoTracking().Where(a => a.DoctorID == doctorId).ToListAsync(cancellationToken);
+
 		// Method to update an appointment in the database
 		public async Task<bool> UpdateEntitiesAsync(Appointment appointment, CancellationToken cancellationToken = default)
 		{

@@ -20,6 +20,8 @@ namespace DoctorMicroservice.Entities
 				entity.HasKey(p => p.DoctorID); // Primary key configuration
 				entity.OwnsMany(p => p.Schedules).HasKey(md => new { md.ScheduleID });
 				entity.Property(p => p.DoctorID).ValueGeneratedOnAdd();
+				// Booking a slot writes to this document; the ETag makes two bookings at once conflict.
+				entity.UseETagConcurrency();
 			});
 		}
 		protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
