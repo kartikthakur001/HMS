@@ -51,7 +51,7 @@ export function AdminOverview() {
                 </div>
               ))}
             </div>
-            <p className="muted">Removed accounts are deleted after {GRACE_DAYS} days (set in app config).</p>
+            <p className="muted">Removed accounts are deleted after {GRACE_DAYS} days.</p>
             <h2>Today</h2>
             {todays.length > 0 ? <AppointmentTable appointments={todays} columns={COLUMNS} /> : <p className="muted">No appointments today.</p>}
           </>
