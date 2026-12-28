@@ -4,6 +4,8 @@
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+    <!-- A library with controllers. It is run by Src/Hosts/AppointmentHost or by Mono. -->
+    <OutputType>Library</OutputType>
   </PropertyGroup>
 
   <ItemGroup>
