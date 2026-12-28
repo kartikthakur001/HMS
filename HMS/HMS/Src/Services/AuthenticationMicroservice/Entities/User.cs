@@ -40,6 +40,14 @@ namespace AuthenticationMicroservice.Entities
 
 		public bool IsDisabled => DisabledAt is not null;
 
+		/// <summary>SHA-256 of the current invite token, or null if no link is outstanding. The token is never stored.</summary>
+		public string? InviteTokenHash { get; private set; }
+
+		public DateTime? InviteExpiresAt { get; private set; }
+
+		/// <summary>True for an invited login that has not set a password yet, with or without a working link.</summary>
+		public bool IsInvitePending => PasswordHash.Length == 0;
+
 		// Used by EF Core when loading from Cosmos DB.
 		private User() { }
 
@@ -64,6 +72,24 @@ namespace AuthenticationMicroservice.Entities
 		{
 			PasswordHash = passwordHash;
 			PasswordHashVersion = CurrentPasswordHashVersion;
+		}
+
+		/// <summary>Replaces any earlier link.</summary>
+		public void SetInvite(string tokenHash, DateTime expiresAtUtc)
+		{
+			InviteTokenHash = tokenHash;
+			InviteExpiresAt = expiresAtUtc;
+		}
+
+		public void ClearInvite()
+		{
+			InviteTokenHash = null;
+			InviteExpiresAt = null;
+		}
+
+		public void ChangeEmail(string emailAddress)
+		{
+			Email = emailAddress;
 		}
 
 		public void Disable(DateTime utcNow)

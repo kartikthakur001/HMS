@@ -46,6 +46,9 @@ namespace AuthenticationMicroservice.Entities
 				// Map the entity to the "Users" container
 				entity.ToContainer("Users");
 
+				// An invite link used twice at once, or resent while being used, must have one winner.
+				entity.UseETagConcurrency();
+
 				// Add a property for the creation date
 				entity.Property<DateTime>("CreatedAt");
 

@@ -88,6 +88,9 @@ Each signed-in API request costs about one or two Redis commands, plus the clien
    | `ClientServiceSettings__Apis__DoctorMicroservice__BaseUrl` | `https://<your-app-url>/Doctors/` |
    | `ClientServiceSettings__Apis__PatientMicroservice__BaseUrl` | `https://<your-app-url>/Patients/` |
    | `Cors__AllowedOrigins__0` | `https://<your-pages-project>.pages.dev` (from step 4, no trailing slash) |
+   | `Gmail__Address` | Optional. The Gmail address that sends doctor invites (see [Doctor invite emails](#doctor-invite-emails)) |
+   | `Gmail__AppPassword` | Optional. A Google app password for that address |
+   | `Invites__FrontendUrl` | Optional. `https://<your-pages-project>.pages.dev`, used for the link in the invite |
    | `EventBus__RabbitMQ__ConnectionString` | Optional. The broker's `amqps://` URL (see [Events and live notifications](#events-and-live-notifications)). Leave it out to use the in-process bus. |
 
    The two `ClientServiceSettings` URLs matter because the Mono host calls its own Doctors and Patients endpoints over HTTP. Left at their `localhost` defaults, those calls fail.
@@ -114,6 +117,16 @@ Each signed-in API request costs about one or two Redis commands, plus the clien
    2. On it, open **Settings → Federated credentials → Add credential**. Scenario **GitHub Actions deploying Azure resources**, organization `<your GitHub user>`, repository `<repo>`, entity **Branch**, branch `main`. The portal now builds GitHub's immutable subject, `repo:<user>@<userId>/<repo>@<repoId>:ref:refs/heads/main`, so only workflow runs on `main` of that one repo can sign in as it, even if the repo is later renamed. Repos created before July 15, 2026 still send the name-only subject `repo:<user>/<repo>:ref:refs/heads/main` until you opt in to immutable subjects in the repo's Actions settings. If the first deploy fails with `AADSTS700213`, either opt in there or add a second credential with the name-only subject.
    3. On the **web app** (not the resource group), open **Access control (IAM) → Add role assignment**, pick **Website Contributor**, then **Managed identity** and the identity from step 3.8.1. Scoped to the app, it can deploy to and restart that app and nothing else.
    4. From the identity's **Overview**, copy the **Client ID**, and the **Tenant ID** and **Subscription ID** shown on it or on the subscription. None of the three is a secret. For your own Azure, put them in the `env:` block of `deploy-api.yml`, or set them as repository variables, which take precedence.
+
+## Doctor invite emails
+
+The admin adds a doctor with an email address; the doctor gets a single-use link, valid for 48 hours, to set their own password. Without the three settings above the app still starts, and the admin is told that no invite was sent.
+
+1. Turn on 2-Step Verification for the sending Google account.
+2. Create an app password at `https://myaccount.google.com/apppasswords`. The option is missing for work or school accounts, Advanced Protection, and accounts whose 2-Step Verification uses only security keys.
+3. Add `Gmail__Address`, `Gmail__AppPassword` and `Invites__FrontendUrl` to the App Service settings and save. `Gmail__SenderName` is optional (default `HMS`).
+
+Mail goes to `smtp.gmail.com` on port 587 with STARTTLS. Azure blocks port 25, not 587. A personal Gmail account can send to 500 recipients a day. Changing the Google account password revokes the app password.
 
 ## 4. Cloudflare Pages
 

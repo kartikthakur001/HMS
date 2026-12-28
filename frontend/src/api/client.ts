@@ -95,6 +95,8 @@ export interface UserSummary {
   patientId: string | null
   doctorId: string | null
   disabledAt: string | null
+  // Invited, with no password set yet.
+  invitePending: boolean
 }
 
 export function listUsers(token: string): Promise<UserSummary[]> {
@@ -108,20 +110,28 @@ export function setAccountEnabled(userId: string, enabled: boolean, token: strin
   return sendJson<UserSummary>('POST', `/Auth/${encodeURIComponent(userId)}/${action}`, undefined, token)
 }
 
-// Admin: link a new login to a doctor record, making it a Doctor. The API refuses any other role change.
-export function assignRole(
-  userId: string,
-  change: { role: 'Doctor'; doctorId: string },
-  token: string,
-): Promise<UserSummary> {
-  return sendJson<UserSummary>('PUT', `/Auth/${encodeURIComponent(userId)}/RoleAsync`, change, token)
+// emailSent false means no link reached the doctor; problem says why.
+export interface InviteResult {
+  userId: string
+  email: string
+  emailSent: boolean
+  problem: string | null
 }
 
-// Creates a login. The API always makes it a Patient; assignRole turns it into a Doctor.
-// The endpoint is anonymous (self-registration); the admin's token is sent anyway so the admin audit log records it.
-export async function registerUser(user: { name: string; email: string; password: string }, token?: string): Promise<string> {
-  const response = await send('/Auth/RegistorUserAsync', { method: 'POST', body: JSON.stringify(user) }, token)
-  return readJsonOrText(response)
+// Admin: create a doctor's login and email them a set-password link. For a login still waiting on its invite,
+// this also corrects the email.
+export function inviteDoctor(invite: { doctorId: string; name: string; email: string }, token: string): Promise<InviteResult> {
+  return sendJson<InviteResult>('POST', '/Auth/InviteDoctorAsync', invite, token)
+}
+
+// Admin: send a new link, which voids the previous one.
+export function resendInvite(userId: string, token: string): Promise<InviteResult> {
+  return sendJson<InviteResult>('POST', `/Auth/${encodeURIComponent(userId)}/ResendInviteAsync`, undefined, token)
+}
+
+// Anonymous: the token from the invite email is the proof.
+export async function setPassword(inviteToken: string, password: string): Promise<void> {
+  await send('/Auth/SetPasswordAsync', { method: 'POST', body: JSON.stringify({ token: inviteToken, password }) })
 }
 
 // Mirrors DoctorMicroservice.Entities.DoctorDto (specialization is the enum's name).
