@@ -18,6 +18,7 @@ import { MyAppointments } from './pages/MyAppointments'
 import { MyProfile } from './pages/MyProfile'
 import { PatientHome } from './pages/PatientHome'
 import { PatientRecordPage } from './pages/PatientRecordPage'
+import { SetPassword } from './pages/SetPassword'
 import { SignUp } from './pages/SignUp'
 import { RequireRole } from './routes/RequireRole'
 
@@ -33,6 +34,7 @@ export default function App() {
         <Routes>
           <Route path="/login" element={<Login />} />
           <Route path="/signup" element={<SignUp />} />
+          <Route path="/set-password" element={<SetPassword />} />
 
           <Route element={<RequireRole role="Patient" />}>
             <Route path="/patient" element={<AppShell />}>

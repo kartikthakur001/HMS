@@ -1,6 +1,7 @@
 using AuthenticationMicroservice.Commands;
 using AuthenticationMicroservice.Entities;
 using AuthenticationMicroservice.Entities;
+using AuthenticationMicroservice.Invites;
 using AuthenticationMicroservice.Queries;
 using AuthenticationMicroservice.Repository;
 using Common.Authorization;
@@ -78,6 +79,38 @@ namespace AuthenticationMicroservice.Controllers
 		public async Task<Guid> RegistorUserAsync([FromBody] RegistorUserCommand user)
 		{
 			return await _mediator.Send(user);
+		}
+
+		// Admin: create a doctor's login from an email address and send the set-password link. For a login still
+		// waiting on its invite, the same call corrects the email and sends a new link.
+		[Authorize(Policy = AppPolicies.ManageDirectory)]
+		[HttpPost("InviteDoctorAsync")]
+		public Task<IActionResult> InviteDoctorAsync([FromBody] InviteDoctorCommand command) => Invite(command);
+
+		// Admin: send a new link, which voids the previous one.
+		[Authorize(Policy = AppPolicies.ManageDirectory)]
+		[HttpPost("{id}/ResendInviteAsync")]
+		public Task<IActionResult> ResendInviteAsync(Guid id) => Invite(new ResendInviteCommand(id));
+
+		// The invited doctor sets a password with the token from their email. Rate-limited like sign-up.
+		[AllowAnonymous]
+		[EnableRateLimiting(SignUpRateLimit.PolicyName)]
+		[HttpPost("SetPasswordAsync")]
+		[ProducesResponseType(StatusCodes.Status204NoContent)]
+		[ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+		[ProducesResponseType(StatusCodes.Status429TooManyRequests)]
+		public async Task<IActionResult> SetPasswordAsync([FromBody] SetPasswordCommand command)
+		{
+			if (await _mediator.Send(command))
+			{
+				return NoContent();
+			}
+
+			return BadRequest(new ProblemDetails
+			{
+				Status = StatusCodes.Status400BadRequest,
+				Title = "This link is wrong, has expired or was already used. Ask your admin to send a new one.",
+			});
 		}
 
 		// Admin: list every login with its role and linked record.
@@ -162,6 +195,30 @@ namespace AuthenticationMicroservice.Controllers
 		{
 			await _mediator.Send(new RemoveUserCommand { UserId = id });
 			return Ok("Deleted");
+		}
+
+		private async Task<IActionResult> Invite(IRequest<InviteResult> command)
+		{
+			try
+			{
+				return Ok(await _mediator.Send(command));
+			}
+			catch (KeyNotFoundException)
+			{
+				return NotFound();
+			}
+			catch (EmailAlreadyRegisteredException)
+			{
+				return Conflict(new ProblemDetails
+				{
+					Status = StatusCodes.Status409Conflict,
+					Title = EmailAlreadyRegisteredException.PublicMessage,
+				});
+			}
+			catch (InvalidOperationException ex)
+			{
+				return BadRequest(ex.Message);
+			}
 		}
 
 		private async Task<IActionResult> SetEnabled(Guid id, bool enabled)
