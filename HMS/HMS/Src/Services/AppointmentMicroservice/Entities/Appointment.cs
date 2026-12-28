@@ -50,6 +50,14 @@ namespace AppointmentMicroservice.Entities
 		/// </summary>
 		public Status Status { get; private set; }
 
+		/// <summary>How long the visit takes. Null on appointments saved before visits had a length.</summary>
+		[JsonInclude] // The repository's Redis cache round-trips this class with System.Text.Json.
+		public int? DurationMinutes { get; private set; }
+
+		/// <summary>The doctor's price in rupees when this was booked. Null if none was set.</summary>
+		[JsonInclude] // The repository's Redis cache round-trips this class with System.Text.Json.
+		public decimal? Fee { get; private set; }
+
 		/// <summary>Who cancelled, when status is Cancelled.</summary>
 		[JsonInclude] // The repository's Redis cache round-trips this class with System.Text.Json.
 		public CancelledBy? CancelledBy { get; private set; }
@@ -109,6 +117,19 @@ namespace AppointmentMicroservice.Entities
 
 		/// <summary>Only an appointment that hasn't happened yet can be cancelled.</summary>
 		public bool CanBeCancelled => Status is Status.Booked or Status.Waiting;
+
+		/// <summary>A cancelled or not-booked appointment leaves its time free.</summary>
+		public bool TakesTime => Status is not (Status.Cancelled or Status.NotBooked);
+
+		public void SetDuration(int minutes)
+		{
+			DurationMinutes = minutes;
+		}
+
+		public void SetFee(decimal? fee)
+		{
+			Fee = fee;
+		}
 
 		/// <summary>
 		/// Cancels the appointment, keeping it on record, and raises <see cref="AppointmentCancelledIntegrationEvent"/>

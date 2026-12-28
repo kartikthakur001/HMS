@@ -13,6 +13,7 @@ namespace DoctorMicroservice.Entities
 
 			//This will map the data from Schedule Entity to ScheduleDto Entity
 			CreateMap<Schedule, ScheduleDto>().ReverseMap();
+			CreateMap<BlockedTime, BlockedTimeDto>().ReverseMap();
 		}
 	}
 }

@@ -1,12 +1,11 @@
 import { useCallback, useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router'
-import { bookAppointment, listBookedTimes } from '../api/appointments'
+import { bookAppointment, listOpenDays, type OpenDay, type OpenTime } from '../api/appointments'
 import { listDoctors, type DoctorSummary } from '../api/client'
-import type { Slot } from '../api/schedule'
 import { useAuth } from '../auth/useAuth'
-import { freeSlots, groupBySpecialization, type SpecializationGroup } from '../patient/booking'
+import { groupBySpecialization, type SpecializationGroup } from '../patient/booking'
 import { usePatientOrigin, type PatientOriginState } from '../patient/usePatientOrigin'
-import { formatDay } from '../shared/format'
+import { formatDay, formatFee } from '../shared/format'
 import { formatDistance, hospitalLocation } from '../shared/geo'
 import { Empty, ErrorText, Loaded, PageHead } from '../shared/ui'
 import { useAction } from '../shared/useAction'
@@ -74,32 +73,37 @@ function OrderNote({ patient, groups }: Readonly<{ patient: PatientOriginState; 
   ) : null
 }
 
+const VISIT_LENGTHS = [20, 40] as const
+
 function SlotPicker({ doctor }: Readonly<{ doctor: DoctorSummary }>) {
   const { session } = useAuth()
   const token = session?.token ?? ''
   const patientId = session?.patientId
   const navigate = useNavigate()
   const load = useCallback(
-    async () => freeSlots(doctor.schedules ?? [], await listBookedTimes(doctor.doctorID, token), new Date()),
-    [doctor, token],
+    async () => (patientId ? listOpenDays(doctor.doctorID, patientId, token) : []),
+    [doctor, patientId, token],
   )
   const { state, reload } = useLoad(load, 'Could not load free times')
   const { busy, error, run } = useAction(reload)
-  const [slot, setSlot] = useState<Slot | null>(null)
+  const [minutes, setMinutes] = useState<number>(VISIT_LENGTHS[0])
+  const [date, setDate] = useState<string | null>(null)
+  const [startsAt, setStartsAt] = useState<string | null>(null)
   const [reason, setReason] = useState('')
 
   if (!patientId) return <ErrorText message="Your login isn’t linked to a patient record yet. Ask the admin to link it." />
 
   const submit = async (event: FormEvent) => {
     event.preventDefault()
-    if (!slot || !reason.trim()) return
+    if (!startsAt || !reason.trim()) return
     const booked = await run(async () => {
       await bookAppointment(
         {
           patientID: patientId,
           doctorID: doctor.doctorID,
           reasonforVisit: reason.trim(),
-          appointmentDateTime: `${slot.date}T${slot.startTime}`,
+          appointmentDateTime: startsAt,
+          durationMinutes: minutes,
           status: 'Booked',
         },
         token,
@@ -107,26 +111,44 @@ function SlotPicker({ doctor }: Readonly<{ doctor: DoctorSummary }>) {
       return 'Booked'
     })
     if (booked) navigate('/patient/appointments')
-    else setSlot(null)
+    else setStartsAt(null)
   }
+
+  const fee = (length: number) => (length === 40 ? doctor.fee40Minutes : doctor.fee20Minutes)
 
   return (
     <form className="card form-card" onSubmit={submit}>
-      <h2>2. Pick a time with {doctor.name}</h2>
+      <h2>2. Pick a visit with {doctor.name}</h2>
+      <div className="chips">
+        {VISIT_LENGTHS.map((length) => (
+          <button
+            key={length}
+            type="button"
+            className="chip"
+            aria-pressed={minutes === length}
+            onClick={() => {
+              setMinutes(length)
+              setStartsAt(null)
+            }}
+          >
+            {length} min · {formatFee(fee(length))}
+          </button>
+        ))}
+      </div>
       <Loaded state={state}>
-        {(slots) =>
-          slots.length === 0 ? (
-            <p className="muted">No free times. Try another doctor.</p>
-          ) : (
-            <div className="chips">
-              {slots.map((s) => (
-                <button key={s.scheduleID} type="button" className="chip" aria-pressed={slot?.scheduleID === s.scheduleID} onClick={() => setSlot(s)}>
-                  {formatDay(s.date)} · {s.startTime.slice(0, 5)}
-                </button>
-              ))}
-            </div>
-          )
-        }
+        {(days) => (
+          <DayTimes
+            days={days}
+            minutes={minutes}
+            date={date}
+            startsAt={startsAt}
+            onDate={(next) => {
+              setDate(next)
+              setStartsAt(null)
+            }}
+            onTime={setStartsAt}
+          />
+        )}
       </Loaded>
       <label htmlFor="visit-reason">
         <span>3. Reason for the visit</span>{' '}
@@ -134,10 +156,57 @@ function SlotPicker({ doctor }: Readonly<{ doctor: DoctorSummary }>) {
       </label>
       <ErrorText message={error} />
       <div className="form-actions">
-        <button type="submit" className="btn btn-primary" disabled={busy || !slot || !reason.trim()}>
+        <button type="submit" className="btn btn-primary" disabled={busy || !startsAt || !reason.trim()}>
           {busy ? 'Booking…' : 'Confirm booking'}
         </button>
       </div>
     </form>
+  )
+}
+
+function DayTimes({
+  days,
+  minutes,
+  date,
+  startsAt,
+  onDate,
+  onTime,
+}: Readonly<{
+  days: OpenDay[]
+  minutes: number
+  date: string | null
+  startsAt: string | null
+  onDate: (date: string) => void
+  onTime: (startsAt: string) => void
+}>) {
+  if (days.length === 0) return <p className="muted">No free times. Try another doctor.</p>
+  const day = days.find((d) => d.date === date) ?? days[0]
+  const canTake = (time: OpenTime) => !day.alreadyBooked && time.freeMinutes.includes(minutes)
+
+  return (
+    <>
+      <div className="chips">
+        {days.map((d) => (
+          <button key={d.date} type="button" className="chip" aria-pressed={day.date === d.date} onClick={() => onDate(d.date)}>
+            {formatDay(d.date)}
+          </button>
+        ))}
+      </div>
+      {day.alreadyBooked && <p className="muted">You already have a booking with this doctor that day. Cancel it to pick another time.</p>}
+      <div className="chips">
+        {day.slots.map((time) => (
+          <button
+            key={time.startsAt}
+            type="button"
+            className="chip"
+            disabled={!canTake(time)}
+            aria-pressed={startsAt === time.startsAt}
+            onClick={() => onTime(time.startsAt)}
+          >
+            {time.startsAt.slice(11, 16)}
+          </button>
+        ))}
+      </div>
+    </>
   )
 }

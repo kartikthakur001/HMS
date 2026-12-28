@@ -4,13 +4,14 @@ import { useAuth } from '../auth/useAuth'
 import { localDate } from '../doctor/schedule'
 import { canCancel, splitByTime } from '../shared/appointments'
 import { AppointmentTable, type Column } from '../shared/AppointmentTable'
-import { formatDateTime } from '../shared/format'
+import { formatDateTime, formatVisit } from '../shared/format'
 import { Confirm, Empty, ErrorText, Loaded, PageHead } from '../shared/ui'
 import { useAction } from '../shared/useAction'
 import { useLoad } from '../shared/useLoad'
 
 const COLUMNS: Column[] = [
   { label: 'Doctor', value: (a) => a.doctorName },
+  { label: 'Visit', value: (a) => formatVisit(a.durationMinutes, a.fee) },
   { label: 'Reason', value: (a) => a.reasonforVisit },
 ]
 

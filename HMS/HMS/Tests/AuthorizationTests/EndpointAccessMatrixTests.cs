@@ -38,7 +38,7 @@ namespace AuthorizationTests
 			{ typeof(AppointmentController), nameof(AppointmentController.GetAppointmentByIdAsync), Roles(AppRoles.All) },
 			{ typeof(AppointmentController), nameof(AppointmentController.UpdateAppointmentAsync), Roles(AppRoles.Doctor) },
 			{ typeof(AppointmentController), nameof(AppointmentController.DeleteAppointmentAsync), Roles(AppRoles.PatientOrDoctor) },
-			{ typeof(AppointmentController), nameof(AppointmentController.BookedTimesAsync), Roles(AppRoles.Patient) },
+			{ typeof(AppointmentController), nameof(AppointmentController.SlotsAsync), Roles(AppRoles.Patient) },
 			{ typeof(AppointmentController), nameof(AppointmentController.CancelAppointmentAsync), Roles(AppRoles.PatientOrDoctor) },
 
 			{ typeof(PatientController), nameof(PatientController.RegisterPatientAsync), Roles(AppRoles.Patient) },
@@ -58,6 +58,9 @@ namespace AuthorizationTests
 			{ typeof(DoctorController), nameof(DoctorController.AddSchedulesAsync), Roles(AppRoles.Doctor) },
 			{ typeof(DoctorController), nameof(DoctorController.UpdateSchedulesAsync), Roles(AppRoles.Doctor) },
 			{ typeof(DoctorController), nameof(DoctorController.DeleteScheduleAsync), Roles(AppRoles.Doctor) },
+			{ typeof(DoctorController), nameof(DoctorController.SetFeesAsync), Roles(AppRoles.Doctor) },
+			{ typeof(DoctorController), nameof(DoctorController.BlockTimeAsync), Roles(AppRoles.Doctor) },
+			{ typeof(DoctorController), nameof(DoctorController.UnblockTimeAsync), Roles(AppRoles.Doctor) },
 		};
 
 		[Theory]
@@ -99,6 +102,9 @@ namespace AuthorizationTests
 				(typeof(DoctorController), nameof(DoctorController.AddSchedulesAsync)),
 				(typeof(DoctorController), nameof(DoctorController.UpdateSchedulesAsync)),
 				(typeof(DoctorController), nameof(DoctorController.DeleteScheduleAsync)),
+				(typeof(DoctorController), nameof(DoctorController.SetFeesAsync)),
+				(typeof(DoctorController), nameof(DoctorController.BlockTimeAsync)),
+				(typeof(DoctorController), nameof(DoctorController.UnblockTimeAsync)),
 			};
 
 			Assert.All(clinicalWrites, e => Assert.DoesNotContain(AppRoles.Admin, Describe(e.Item1.GetMethod(e.Item2)!)));

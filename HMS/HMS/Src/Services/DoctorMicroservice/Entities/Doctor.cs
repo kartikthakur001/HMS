@@ -1,5 +1,6 @@
 ﻿using System.Text.Json.Serialization;
 using Common.Enums;
+using Common.Scheduling;
 
 namespace DoctorMicroservice.Entities
 {
@@ -22,6 +23,31 @@ namespace DoctorMicroservice.Entities
 		[JsonInclude]
 		public string? HospitalPinCode { get; private set; }
 		public List<Schedule> Schedules { get;  set; } = new List<Schedule>();
+
+		// What a visit of each length costs, in rupees; null until the doctor sets it.
+		[JsonInclude]
+		public decimal? Fee20Minutes { get; private set; }
+		[JsonInclude]
+		public decimal? Fee40Minutes { get; private set; }
+
+		// Both lists are absent from documents saved before this, so they're never read as null.
+		private List<BlockedTime>? _blockedTimes;
+		private List<SlotHold>? _holds;
+
+		[JsonInclude]
+		public List<BlockedTime> BlockedTimes
+		{
+			get => _blockedTimes ??= new List<BlockedTime>();
+			private set => _blockedTimes = value;
+		}
+
+		/// <summary>Never sent to clients: a hold names a patient. Cached so a save from a cached copy keeps it.</summary>
+		[JsonInclude]
+		public List<SlotHold> Holds
+		{
+			get => _holds ??= new List<SlotHold>();
+			private set => _holds = value;
+		}
 
 		private Doctor() { }
 
@@ -72,6 +98,36 @@ namespace DoctorMicroservice.Entities
 			LicenseNumber = null;
 			ContactInfo = null;
 			Schedules.Clear();
+			BlockedTimes.Clear();
+			Holds.Clear();
+		}
+
+		public void SetFees(decimal? fee20Minutes, decimal? fee40Minutes)
+		{
+			Fee20Minutes = fee20Minutes;
+			Fee40Minutes = fee40Minutes;
+		}
+
+		/// <summary>Whether a visit of this length can start at this time: inside open working hours, on the visit grid and not blocked.</summary>
+		public bool Offers(DateTime startsAt, int minutes)
+		{
+			var working = Schedules.Where(s => s.IsAvailable).Select(s => new TimeRange(s.Date, s.StartTime, s.EndTime));
+			var blocked = BlockedTimes.Select(b => b.ToRange()).ToList();
+			return SlotPlanner.Starts(working, blocked, minutes).Contains(startsAt);
+		}
+
+		/// <summary>Records the visit, replacing any this appointment held, and forgets holds from past days.</summary>
+		public void Hold(SlotRequest request, DateTime nowUtc, DateOnly today)
+		{
+			Holds.RemoveAll(h => h.AppointmentID == request.AppointmentId || DateOnly.FromDateTime(h.StartsAt) < today);
+			Holds.Add(new SlotHold
+			{
+				AppointmentID = request.AppointmentId,
+				PatientID = request.PatientId,
+				StartsAt = request.StartsAt,
+				Minutes = request.Minutes,
+				HeldSinceUtc = nowUtc,
+			});
 		}
 
 		public void AddSchedule(Schedule schedule)

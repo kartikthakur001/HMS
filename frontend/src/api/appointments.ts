@@ -12,20 +12,34 @@ export interface Appointment {
   status: string
   cancelledBy: string | null
   cancellationNote: string | null
+  durationMinutes: number | null // null on appointments made before visits had a length
+  fee: number | null // rupees at the time of booking
 }
 
 export type AppointmentInput = Pick<
   Appointment,
   'patientID' | 'doctorID' | 'reasonforVisit' | 'appointmentDateTime' | 'status'
->
+> & { durationMinutes?: number }
+
+// Mirrors AppointmentMicroservice.Queries.SlotDto and SlotDayDto. No free lengths means the time is taken.
+export interface OpenTime {
+  startsAt: string // "yyyy-mm-ddThh:mm:ss", clinic time
+  freeMinutes: number[]
+}
+
+export interface OpenDay {
+  date: string
+  alreadyBooked: boolean
+  slots: OpenTime[]
+}
 
 // The API returns only what the caller may see: a patient's own, a doctor's own, everything for the admin.
 export function listAllAppointments(token: string): Promise<Appointment[]> {
   return getJson<Appointment[]>('/Appointments/GetAllAppointmentsAsync', token)
 }
 
-export function listBookedTimes(doctorId: string, token: string): Promise<string[]> {
-  return getJson<string[]>(`/Appointments/BookedTimesAsync?${new URLSearchParams({ doctorId })}`, token)
+export function listOpenDays(doctorId: string, patientId: string, token: string): Promise<OpenDay[]> {
+  return getJson<OpenDay[]>(`/Appointments/SlotsAsync?${new URLSearchParams({ doctorId, patientId })}`, token)
 }
 
 export async function bookAppointment(input: AppointmentInput, token: string): Promise<void> {

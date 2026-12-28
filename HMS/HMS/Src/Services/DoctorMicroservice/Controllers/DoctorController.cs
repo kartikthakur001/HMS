@@ -5,6 +5,7 @@ using DoctorMicroservice.Queries;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace DoctorMicroservice.Controllers
 {
@@ -16,6 +17,8 @@ namespace DoctorMicroservice.Controllers
     //   hospital location Admin (AppPolicies.ManageDirectory)
     //   remove            nobody over HTTP (AppPolicies.HardDelete); admin disables the login instead
     //   schedules         the Doctor linked to the record
+    //   visit fees        the Doctor linked to the record
+    //   blocked time      the Doctor linked to the record
     [Authorize]
     [ApiController]
     [Route("Doctors")]
@@ -160,6 +163,44 @@ namespace DoctorMicroservice.Controllers
 
             await _mediator.Send(new DeleteScheduleCommand { ScheduleId = ScheduleId, DoctorId = DoctorId }, cancellationToken);
             return Ok("Deleted");
+        }
+
+        /// <summary>
+        /// Sets what a 20 and a 40 minute visit cost. Visits already booked keep the fee they were booked at.
+        /// </summary>
+        [Authorize(Roles = AppRoles.Doctor)]
+        [HttpPut("FeesAsync")]
+        public Task<IActionResult> SetFeesAsync(SetFeesCommand command, CancellationToken cancellationToken = default) =>
+            ChangeOwnAvailabilityAsync(command.DoctorId, command, cancellationToken);
+
+        /// <summary>
+        /// Blocks part of a day, or all of it. Visits already booked in that time stay booked.
+        /// </summary>
+        [Authorize(Roles = AppRoles.Doctor)]
+        [HttpPost("BlockedTimesAsync")]
+        public Task<IActionResult> BlockTimeAsync([FromBody] BlockTimeCommand command, CancellationToken cancellationToken = default) =>
+            ChangeOwnAvailabilityAsync(command.DoctorId, command, cancellationToken);
+
+        [Authorize(Roles = AppRoles.Doctor)]
+        [HttpDelete("BlockedTimesAsync")]
+        public Task<IActionResult> UnblockTimeAsync(Guid DoctorId, Guid BlockedTimeId, CancellationToken cancellationToken = default) =>
+            ChangeOwnAvailabilityAsync(DoctorId, new UnblockTimeCommand(DoctorId, BlockedTimeId), cancellationToken);
+
+        private async Task<IActionResult> ChangeOwnAvailabilityAsync(Guid doctorId, IRequest<bool> command, CancellationToken cancellationToken)
+        {
+            if (!User.IsDoctorFor(doctorId))
+            {
+                return Forbid();
+            }
+
+            try
+            {
+                return await _mediator.Send(command, cancellationToken) ? Ok(true) : NotFound();
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                return Conflict("Your schedule changed while you were saving. Try again.");
+            }
         }
     }
 }

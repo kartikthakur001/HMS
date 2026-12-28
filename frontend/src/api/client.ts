@@ -147,6 +147,10 @@ export interface DoctorSummary {
   hospitalCity?: string | null
   hospitalPinCode?: string | null
   schedules?: import('./schedule').Slot[] | null
+  // Rupees; null until the doctor sets them.
+  fee20Minutes?: number | null
+  fee40Minutes?: number | null
+  blockedTimes?: import('./schedule').BlockedTime[] | null
 }
 
 export interface HospitalLocation {

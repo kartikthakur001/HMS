@@ -9,5 +9,8 @@ namespace DoctorClient.DTOs
 		public string ContactInfo { get; init; } = string.Empty;
 		public string HospitalAffiliation { get; init; } = string.Empty;
 		public List<ScheduleDto> Schedules { get; init; } =[];
+		public decimal? Fee20Minutes { get; init; }
+		public decimal? Fee40Minutes { get; init; }
+		public List<BlockedTimeDto> BlockedTimes { get; init; } = [];
 	}
 }

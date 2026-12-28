@@ -18,6 +18,37 @@ export interface AppointmentSummary {
 
 export type SlotInput = Omit<Slot, 'scheduleID'> & { doctorId: string }
 
+// Mirrors DoctorMicroservice.Entities.BlockedTimeDto. No times means the whole day.
+export interface BlockedTime {
+  blockedTimeID: string
+  date: string
+  startTime: string | null
+  endTime: string | null
+}
+
+export interface Availability {
+  fee20Minutes: number | null
+  fee40Minutes: number | null
+  blockedTimes: BlockedTime[] | null
+}
+
+export function getAvailability(doctorId: string, token: string): Promise<Availability> {
+  return getJson<Availability>(`/Doctors/${encodeURIComponent(doctorId)}/GetDoctorByIdAsync`, token)
+}
+
+export async function setFees(doctorId: string, fee20Minutes: number | null, fee40Minutes: number | null, token: string): Promise<void> {
+  await send('/Doctors/FeesAsync', { method: 'PUT', body: JSON.stringify({ doctorId, fee20Minutes, fee40Minutes }) }, token)
+}
+
+export async function blockTime(doctorId: string, block: Omit<BlockedTime, 'blockedTimeID'>, token: string): Promise<void> {
+  await send('/Doctors/BlockedTimesAsync', { method: 'POST', body: JSON.stringify({ doctorId, ...block }) }, token)
+}
+
+export async function unblockTime(doctorId: string, blockedTimeId: string, token: string): Promise<void> {
+  const query = new URLSearchParams({ DoctorId: doctorId, BlockedTimeId: blockedTimeId })
+  await send(`/Doctors/BlockedTimesAsync?${query}`, { method: 'DELETE' }, token)
+}
+
 export async function listSlots(doctorId: string, token: string): Promise<Slot[]> {
   const doctor = await getJson<{ schedules: Slot[] | null }>(`/Doctors/${encodeURIComponent(doctorId)}/GetDoctorByIdAsync`, token)
   return doctor.schedules ?? []

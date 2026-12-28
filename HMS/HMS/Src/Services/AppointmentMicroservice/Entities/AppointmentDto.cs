@@ -26,6 +26,12 @@
         // Status of the appointment (e.g., Scheduled, Completed, Cancelled)
         public string Status { get; init; } = string.Empty;
 
+        // Visit length. Null on appointments saved before visits had one
+        public int? DurationMinutes { get; init; }
+
+        // Price in rupees when booked. Null if the doctor had none set
+        public decimal? Fee { get; init; }
+
         // Set when Status is Cancelled: "Patient" or "Doctor"
         public string? CancelledBy { get; init; }
 
