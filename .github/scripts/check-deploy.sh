@@ -26,20 +26,20 @@ for attempt in $(seq 1 "$attempts"); do
   commit=$(jq -r '.version // empty' "$answer" 2>/dev/null || true)
   echo "Attempt $attempt: HTTP $status, build ${commit:-unknown}: $(head -c 500 "$answer")"
 
-  if [ "$commit" = "$expected_commit" ] && [ "$status" = "200" ]; then
+  if [[ "$commit" = "$expected_commit" ]] && [[ "$status" = "200" ]]; then
     healthy=true
     break
-  elif [ "$commit" = "$expected_commit" ]; then
+  elif [[ "$commit" = "$expected_commit" ]]; then
     problem="The new build is running but unhealthy. The attempts above name the failing check; its error is in the app's Log stream."
-  elif [ "$status" = "403" ]; then
+  elif [[ "$status" = "403" ]]; then
     problem="HTTP 403: the Free tier's daily CPU quota is probably used up."
   else
     problem="Build $expected_commit never answered (last: HTTP $status, build ${commit:-unknown}). Check the app's Log stream."
   fi
 
-  if [ "$attempt" -lt "$attempts" ]; then sleep "$wait_seconds"; fi
+  if [[ "$attempt" -lt "$attempts" ]]; then sleep "$wait_seconds"; fi
 done
-[ "$healthy" = true ] || fail "$problem"
+[[ "$healthy" = true ]] || fail "$problem"
 
 # An empty sign-in must be refused, which shows that controllers and validation are wired up.
 status=$(curl -s -o /dev/null -w '%{http_code}' --max-time 60 -X POST \

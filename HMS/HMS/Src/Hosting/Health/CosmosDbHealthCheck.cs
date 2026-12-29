@@ -11,7 +11,8 @@ namespace Hms.Hosting.Health
 	{
 		public async Task<HealthCheckResult> CheckHealthAsync(HealthCheckContext context, CancellationToken cancellationToken = default)
 		{
-			await database.Users.AsNoTracking().AnyAsync(user => user.Id == Guid.Empty, cancellationToken);
+			// Not AnyAsync: its EXISTS query with no FROM is refused by the Cosmos DB emulator.
+			await database.Users.AsNoTracking().FirstOrDefaultAsync(user => user.Id == Guid.Empty, cancellationToken);
 			return HealthCheckResult.Healthy();
 		}
 	}

@@ -70,6 +70,6 @@ namespace Hms.Hosting.Health
 			new(ProbeName, default, string.Empty, string.Empty, string.Empty) { DoctorID = ProbeId };
 
 		private static Appointment NewAppointment() =>
-			new(ProbeId, ProbeName, ProbeId, ProbeName, string.Empty, new DateTime(2000, 1, 1), Status.NotBooked) { AppointmentID = ProbeId };
+			new(ProbeId, ProbeName, ProbeId, ProbeName, string.Empty, new DateTime(2000, 1, 1, 0, 0, 0, DateTimeKind.Unspecified), Status.NotBooked) { AppointmentID = ProbeId };
 	}
 }
