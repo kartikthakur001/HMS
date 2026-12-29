@@ -19,6 +19,8 @@ namespace PatientMicroservice.Entities
 				entity.Property<DateTime>("CreatedAt");
 				entity.HasKey(p => p.PatientId); // Primary key configuration
 				entity.OwnsOne(p => p.Prescription).OwnsMany(k => k.MedicineDetails).HasKey(md => new { md.Medicine, md.DosageInstructions });
+				// The Cosmos provider would embed it anyway; saying so lets other providers, such as the tests' in-memory one, build this model.
+				entity.OwnsOne(p => p.MedicalRecord);
 				entity.Property(p => p.PatientId).ValueGeneratedOnAdd();
 			});
 		}
