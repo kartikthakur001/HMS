@@ -2,6 +2,7 @@
 using AppointmentMicroservice.Repository;
 using AuthenticationMicroservice.Commands;
 using AuthenticationMicroservice.Invites;
+using AuthenticationMicroservice.Passwords;
 using AuthenticationMicroservice.Repository;
 using Common.Caching;
 using DoctorClient;
@@ -56,6 +57,11 @@ namespace Hms.Hosting
 			services.AddOptions<InviteOptions>().BindConfiguration(InviteOptions.SectionName);
 			services.AddSingleton<IEmailSender, GmailEmailSender>();
 			services.AddScoped<DoctorInvites>();
+			// Password reset uses the same sender and frontend address as the invites.
+			services.AddSingleton<PasswordThrottle>();
+			services.AddSingleton<PasswordResetQueue>();
+			services.AddScoped<PasswordResets>();
+			services.AddHostedService<PasswordResetWorker>();
 			services.AddSingleton<IHostedService, DbStarterService>();
 			services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(AuthService).Assembly));
 			services.AddControllers().AddApplicationPart(typeof(AuthenticationMicroservice.Controllers.AuthController).Assembly);

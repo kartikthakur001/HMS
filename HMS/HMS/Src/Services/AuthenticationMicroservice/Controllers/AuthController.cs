@@ -3,6 +3,7 @@ using AuthenticationMicroservice.Commands;
 using AuthenticationMicroservice.Entities;
 using AuthenticationMicroservice.Entities;
 using AuthenticationMicroservice.Invites;
+using AuthenticationMicroservice.Passwords;
 using AuthenticationMicroservice.Queries;
 using AuthenticationMicroservice.Repository;
 using Common.Authorization;
@@ -10,6 +11,7 @@ using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.EntityFrameworkCore;
 
 namespace AuthenticationMicroservice.Controllers
 {
@@ -43,12 +45,7 @@ namespace AuthenticationMicroservice.Controllers
 			if (!_throttle.TryAcquire(clientIp, command.Email, out var retryAfter))
 			{
 				_logger.LogWarning("Sign-in throttled for client {ClientIp}", clientIp);
-				Response.Headers.RetryAfter = ((int)Math.Ceiling(retryAfter.TotalSeconds)).ToString(CultureInfo.InvariantCulture);
-				return StatusCode(StatusCodes.Status429TooManyRequests, new ProblemDetails
-				{
-					Status = StatusCodes.Status429TooManyRequests,
-					Title = LoginThrottle.PublicMessage,
-				});
+				return TooManyRequests(retryAfter, LoginThrottle.PublicMessage);
 			}
 
 			try
@@ -134,6 +131,101 @@ namespace AuthenticationMicroservice.Controllers
 			});
 		}
 
+		// Forgot password. The answer is the same 202 whether or not the email has an account: the lookup and the email
+		// happen after the response (see PasswordResetWorker), so its timing gives nothing away either. The 429 and 503
+		// refusals don't depend on the account.
+		[AllowAnonymous]
+		[HttpPost("ForgotPasswordAsync")]
+		[ProducesResponseType(StatusCodes.Status202Accepted)]
+		[ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status429TooManyRequests)]
+		[ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status503ServiceUnavailable)]
+		public async Task<IActionResult> ForgotPasswordAsync([FromBody] ForgotPasswordCommand command, [FromServices] PasswordThrottle passwordThrottle, CancellationToken cancellationToken = default)
+		{
+			var clientIp = HttpContext.Connection.RemoteIpAddress;
+			if (!passwordThrottle.TryAcquireResetRequest(clientIp, command.Email, out var retryAfter))
+			{
+				_logger.LogWarning("Password reset request throttled for client {ClientIp}", clientIp);
+				return TooManyRequests(retryAfter, "Too many reset requests. Use the newest link we sent, or try again later.");
+			}
+
+			if (await _mediator.Send(command, cancellationToken))
+			{
+				return Accepted();
+			}
+
+			return StatusCode(StatusCodes.Status503ServiceUnavailable, new ProblemDetails
+			{
+				Status = StatusCodes.Status503ServiceUnavailable,
+				Title = "Reset emails can't be sent right now. Try again later.",
+			});
+		}
+
+		// Sets a new password with the token from the reset email and ends every session. Rate-limited like sign-up.
+		[AllowAnonymous]
+		[EnableRateLimiting(SignUpRateLimit.PolicyName)]
+		[HttpPost("ResetPasswordAsync")]
+		[ProducesResponseType(StatusCodes.Status204NoContent)]
+		[ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+		[ProducesResponseType(StatusCodes.Status429TooManyRequests)]
+		public async Task<IActionResult> ResetPasswordAsync([FromBody] ResetPasswordCommand command, CancellationToken cancellationToken = default)
+		{
+			if (await _mediator.Send(command, cancellationToken))
+			{
+				return NoContent();
+			}
+
+			return BadRequest(new ProblemDetails
+			{
+				Status = StatusCodes.Status400BadRequest,
+				Title = "This link is wrong, has expired or was already used. Ask for a new one.",
+			});
+		}
+
+		// Change password while signed in. Ends every session, and returns a new token so that this one can continue.
+		// Closed to an impersonating admin: only the owner may choose the password.
+		[Authorize(Roles = AppRoles.PatientOrDoctor)]
+		[HttpPost("ChangePasswordAsync")]
+		[ProducesResponseType(typeof(string), StatusCodes.Status200OK)]
+		[ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+		[ProducesResponseType(StatusCodes.Status403Forbidden)]
+		[ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
+		[ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status429TooManyRequests)]
+		public async Task<ActionResult<string>> ChangePasswordAsync([FromBody] ChangePasswordCommand command, [FromServices] PasswordThrottle passwordThrottle, CancellationToken cancellationToken = default)
+		{
+			if (User.GetUserId() is not Guid userId || User.GetImpersonatorId() is not null)
+			{
+				return Forbid();
+			}
+
+			if (!passwordThrottle.TryAcquireChange(userId, out var retryAfter))
+			{
+				_logger.LogWarning("Password change throttled for user {UserId}", userId);
+				return TooManyRequests(retryAfter, "Too many tries. Try again in a few minutes.");
+			}
+
+			try
+			{
+				return await _mediator.Send(command with { UserId = userId }, cancellationToken);
+			}
+			catch (InvalidCredentialsException)
+			{
+				// 400, not 401: the session is still good, only the typed password is wrong.
+				return BadRequest(new ProblemDetails
+				{
+					Status = StatusCodes.Status400BadRequest,
+					Title = "Your current password is wrong.",
+				});
+			}
+			catch (DbUpdateConcurrencyException)
+			{
+				return Conflict(new ProblemDetails
+				{
+					Status = StatusCodes.Status409Conflict,
+					Title = "Your account was changed at the same time. Try again.",
+				});
+			}
+		}
+
 		// Admin: list every login with its role and linked record.
 		[Authorize(Roles = AppRoles.Admin)]
 		[HttpGet("UsersAsync")]
@@ -216,6 +308,16 @@ namespace AuthenticationMicroservice.Controllers
 		{
 			await _mediator.Send(new RemoveUserCommand { UserId = id }, cancellationToken);
 			return Ok("Deleted");
+		}
+
+		private ObjectResult TooManyRequests(TimeSpan retryAfter, string message)
+		{
+			Response.Headers.RetryAfter = ((int)Math.Ceiling(retryAfter.TotalSeconds)).ToString(CultureInfo.InvariantCulture);
+			return StatusCode(StatusCodes.Status429TooManyRequests, new ProblemDetails
+			{
+				Status = StatusCodes.Status429TooManyRequests,
+				Title = message,
+			});
 		}
 
 		private async Task<IActionResult> Invite(IRequest<InviteResult> command, CancellationToken cancellationToken)

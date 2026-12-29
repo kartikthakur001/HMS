@@ -48,7 +48,7 @@ namespace AuthorizationTests
 			var user = await _db.Users.SingleAsync();
 			Assert.Equal(doctorId, user.DoctorId);
 			Assert.True(user.IsInvitePending);
-			Assert.Equal(InviteToken.Hash(_sender.LastToken()), user.InviteTokenHash);
+			Assert.Equal(OneTimeToken.Hash(_sender.LastToken()), user.InviteTokenHash);
 			await Assert.ThrowsAsync<InvalidCredentialsException>(() => _auth.Login(new LoginRequest(Email, Password)));
 		}
 

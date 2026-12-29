@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using AuthenticationMicroservice.Entities;
@@ -118,6 +119,26 @@ namespace AuthenticationMicroservice.Repository
 				_logger.LogInformation("Upgraded stored password to the current hash format for user {UserId}", user.Id);
 			}
 
+			return CreateToken(user, impersonatorId: null, TokenLifetime);
+		}
+
+		public async Task<string> ChangePassword(Guid userId, string currentPassword, string newPassword, CancellationToken cancellationToken = default)
+		{
+			var user = await _context.Users.FindAsync(new object[] { userId }, cancellationToken)
+				?? throw new KeyNotFoundException($"User {userId} was not found.");
+
+			if (_passwords.Check(user, currentPassword) == PasswordCheck.Failed)
+			{
+				_logger.LogWarning("Password change refused for user {UserId}: wrong current password", userId);
+				throw new InvalidCredentialsException("wrong current password");
+			}
+
+			_passwords.SetPassword(user, newPassword);
+			user.EndSessions();
+			await _context.SaveChangesAsync(cancellationToken);
+			await _statusCache.InvalidateAsync(userId);
+
+			_logger.LogInformation("Password changed by user {UserId}; earlier sessions ended", userId);
 			return CreateToken(user, impersonatorId: null, TokenLifetime);
 		}
 
@@ -288,14 +309,7 @@ namespace AuthenticationMicroservice.Repository
 			}
 		}
 
-		// Case-insensitive, so Asha@Test.com and asha@test.com are one account. Older logins may be stored with capitals,
-		// so both sides are lowered. Cosmos runs this as LOWER(c.Email) = @email, a scan of the Users container: fine at
-		// demo size (a few RU), but worth a stored normalized-email field if the container grows to many thousands.
-		private Task<User?> FindByEmail(string email, CancellationToken cancellationToken)
-		{
-			var normalized = NormalizeEmail(email);
-			return _context.Users.FirstOrDefaultAsync(u => u.Email.ToLower() == normalized, cancellationToken);
-		}
+		private Task<User?> FindByEmail(string email, CancellationToken cancellationToken) => _context.FindUserByEmailAsync(email, cancellationToken);
 
 		// The one place token claims are decided; the frontend reads "role", "PatientId" and "DoctorId".
 		private string CreateToken(User user, Guid? impersonatorId, TimeSpan lifetime)
@@ -306,6 +320,7 @@ namespace AuthenticationMicroservice.Repository
 				new(AppClaims.UserId, user.Id.ToString()),
 				new(AppClaims.UserName, user.Name),
 				new(AppClaims.Role, user.GetEffectiveRole()),
+				new(AppClaims.SessionVersion, user.GetSessionVersion().ToString(CultureInfo.InvariantCulture)),
 			};
 
 			if (user.PatientId is Guid patientId)

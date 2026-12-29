@@ -19,6 +19,12 @@ namespace AuthenticationMicroservice.Repository
 		/// <summary>Returns a signed JWT, or throws <see cref="ArgumentException"/> for bad credentials.</summary>
 		Task<string> Login(LoginRequest loginRequest, CancellationToken cancellationToken = default);
 
+		/// <summary>
+		/// Replaces the password, ends every session issued so far and returns a token for a new one. Throws
+		/// <see cref="InvalidCredentialsException"/> if <paramref name="currentPassword"/> is wrong.
+		/// </summary>
+		Task<string> ChangePassword(Guid userId, string currentPassword, string newPassword, CancellationToken cancellationToken = default);
+
 		Task<User?> GetUserById(Guid Id, CancellationToken cancellationToken = default);
 
 		Task<IReadOnlyList<User>> GetUsers(CancellationToken cancellationToken = default);

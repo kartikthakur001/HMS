@@ -50,6 +50,16 @@ export function AuthProvider({ children }: Readonly<{ children: ReactNode }>) {
     }
   }, [logout])
 
+  // The API refused the token in use. A late answer about an earlier token (say, one replaced by a password change) is ignored.
+  useEffect(() => {
+    api.setTokenRefusedHandler((token) => {
+      if (token !== sessionStorage.getItem(TOKEN_KEY)) return
+      if (session?.impersonatorId) endImpersonation()
+      else logout()
+    })
+    return () => api.setTokenRefusedHandler(() => {})
+  }, [session, endImpersonation, logout])
+
   // Sign out (or drop back to the admin) when the current token expires, e.g. the 15-minute impersonation limit.
   useEffect(() => {
     if (!session) return
@@ -66,6 +76,10 @@ export function AuthProvider({ children }: Readonly<{ children: ReactNode }>) {
       login: async (email, password) => adopt(await api.login(email, password)),
       // A new patient is signed in with the token the sign-up returns.
       signUp: async (request) => adopt(await signUpPatient(request)),
+      changePassword: async (currentPassword, newPassword) => {
+        if (!session) throw new Error('Sign in first')
+        adopt(await api.changePassword(currentPassword, newPassword, session.token))
+      },
       logout,
       startImpersonation: async (userId) => {
         if (session?.role !== 'Admin') throw new Error('Only an admin can impersonate')

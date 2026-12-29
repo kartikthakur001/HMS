@@ -5,10 +5,10 @@ using Microsoft.AspNetCore.WebUtilities;
 namespace AuthenticationMicroservice.Invites
 {
 	/// <summary>
-	/// The one-time secret in an invite link: "{user id}.{256 random bits}". The id makes the lookup a single point
+	/// The one-time secret in an emailed link (doctor invite or password reset): "{user id}.{256 random bits}". The id makes the lookup a single point
 	/// read; only the SHA-256 of the whole token is stored. A fast hash is enough because the secret is random.
 	/// </summary>
-	public static class InviteToken
+	public static class OneTimeToken
 	{
 		private const int SecretBytes = 32;
 
