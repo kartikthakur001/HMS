@@ -28,11 +28,11 @@ namespace Hms.Hosting
 
 		public async Task AnonymizePatientAsync(Guid patientId, CancellationToken cancellationToken)
 		{
-			var patient = await _patients.GetByPatientIdAsync(patientId, cancellationToken);
+			var patient = await _patients.FindForUpdateAsync(patientId, cancellationToken);
 			if (patient is not null)
 			{
 				patient.Anonymize();
-				await _patients.UpdateEntitiesAsync(patient, cancellationToken);
+				await _patients.SaveChangesAsync(patient, cancellationToken);
 			}
 
 			// The repository has no query by patient, so this scans all appointments; fine for a daily job.

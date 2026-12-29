@@ -68,7 +68,73 @@ namespace PatientMicroserviceTests.Repository
 			Assert.Equal(RegisteredAt, await ReadCreatedAtAsync());
 		}
 
+		[Fact]
+		public async Task WhenSomeoneElseSavesFirst_TheSecondSaveIsRefused_AndAReloadShowsTheirChange()
+		{
+			await using var context = NewContext();
+			var repository = new PatientRepository(context, _cache);
+			var patient = await repository.FindForUpdateAsync(_patientId);
+			var staleCopy = JsonSerializer.Serialize(patient);
+			await SomeoneElseChangesThePhoneAsync();
+			await _cache.SetCacheDataAsync($"patient:{_patientId}", staleCopy);
+
+			// Only the embedded record changes here, which alone would not make EF check the patient's ETag.
+			patient!.MedicalRecord!.Update("Bronchitis", "Rest", new DateOnly(2026, 12, 20), "Clear");
+			await Assert.ThrowsAsync<DbUpdateConcurrencyException>(() => repository.SaveChangesAsync(patient));
+
+			await using var reload = NewContext();
+			var shown = await new PatientRepository(reload, _cache).GetByPatientIdAsync(_patientId);
+			Assert.Equal(NewPhone, shown?.ContactNumber);
+		}
+
+		[Fact]
+		public async Task ACachedCopyCannotBeSaved()
+		{
+			await _cache.SetCacheDataAsync($"patient:{_patientId}", JsonSerializer.Serialize(await ReadStoredAsync()));
+			await using var context = NewContext();
+			var repository = new PatientRepository(context, _cache);
+			var cached = await repository.GetByPatientIdAsync(_patientId);
+
+			await Assert.ThrowsAsync<InvalidOperationException>(() => repository.SaveChangesAsync(cached!));
+		}
+
+		[Fact]
+		public async Task APrescriptionCanBeReissued_KeepingDroppingAndAddingMedicines()
+		{
+			await PrescribeAsync(new MedicineDetail("Amoxicillin", DosageInstruction.BD), new MedicineDetail("Cetirizine", DosageInstruction.OD));
+			await PrescribeAsync(new MedicineDetail("Cetirizine", DosageInstruction.OD), new MedicineDetail("Paracetamol", DosageInstruction.SOS));
+
+			var medicines = (await ReadStoredAsync()).Prescription!.MedicineDetails!.Select(m => m.Medicine).Order();
+			Assert.Equal(["Cetirizine", "Paracetamol"], medicines);
+		}
+
 		private CosmosDbContext NewContext() => new(_options);
+
+		private async Task SomeoneElseChangesThePhoneAsync()
+		{
+			await using var context = NewContext();
+			// Cosmos gives a document a new ETag on every write. The in-memory store doesn't, so it is set by hand.
+			var patient = await context.Patients.SingleAsync(p => p.PatientId == _patientId);
+			context.Entry(patient).Property("_etag").CurrentValue = "changed";
+			await PatientChangesPhoneAsync(context);
+		}
+
+		private async Task PrescribeAsync(params MedicineDetail[] medicines)
+		{
+			await using var context = NewContext();
+			var repository = new PatientRepository(context, _cache);
+			var patient = await repository.FindForUpdateAsync(_patientId);
+			var issued = new DateOnly(2026, 12, 21);
+			if (patient!.Prescription is null)
+			{
+				patient.AddPrescription(new Prescription(Guid.NewGuid(), medicines.ToList(), issued));
+			}
+			else
+			{
+				patient.Prescription.Update(medicines.ToList(), issued);
+			}
+			await repository.SaveChangesAsync(patient);
+		}
 
 		private async Task PatientChangesPhoneAsync()
 		{

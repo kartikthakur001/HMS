@@ -22,6 +22,8 @@ namespace PatientMicroservice.Entities
 				// The Cosmos provider would embed it anyway; saying so lets other providers, such as the tests' in-memory one, build this model.
 				entity.OwnsOne(p => p.MedicalRecord);
 				entity.Property(p => p.PatientId).ValueGeneratedOnAdd();
+				// The patient and their doctors all save this one document; the ETag makes two saves at once conflict.
+				entity.UseETagConcurrency();
 			});
 		}
 

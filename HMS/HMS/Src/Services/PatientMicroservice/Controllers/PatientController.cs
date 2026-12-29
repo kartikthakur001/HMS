@@ -2,6 +2,7 @@ using Common.Authorization;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using PatientMicroservice.Commands;
 using PatientMicroservice.Entities;
 using PatientMicroservice.Queries;
@@ -23,9 +24,11 @@ namespace PatientMicroservice.Controllers
 	{
 		private readonly IMediator _mediator;
 		private readonly ICareRelationships _careRelationships;
+		private readonly ILogger<PatientController> _logger;
 
-		public PatientController(IMediator mediator, ICareRelationships careRelationships)
+		public PatientController(IMediator mediator, ICareRelationships careRelationships, ILogger<PatientController> logger)
 		{
+			_logger = logger;
 			_mediator = mediator;
 			_careRelationships = careRelationships;
 		}
@@ -101,8 +104,7 @@ namespace PatientMicroservice.Controllers
 			}
 
 			command.SetId(id);
-			var result = await _mediator.Send(command, cancellationToken);
-			return Ok(result);
+			return await SaveAsync(id, command, cancellationToken);
 		}
 
 		/// <summary>
@@ -126,8 +128,7 @@ namespace PatientMicroservice.Controllers
 				return Forbid();
 			}
 
-			var result = await _mediator.Send(command, cancellationToken);
-			return result == null ? NotFound() : Ok(result);
+			return await SaveAsync(patientId, command, cancellationToken);
 		}
 
 		[Authorize(Roles = AppRoles.Doctor)]
@@ -140,8 +141,22 @@ namespace PatientMicroservice.Controllers
 				return Forbid();
 			}
 
-			var result = await _mediator.Send(command, cancellationToken);
-			return result == null ? NotFound() : Ok(result);
+			return await SaveAsync(command.PatientID, command, cancellationToken);
+		}
+
+		// The patient and their doctors save the same document. Whoever saves second gets a 409 instead of undoing the first.
+		private async Task<IActionResult> SaveAsync<T>(Guid patientId, IRequest<T> command, CancellationToken cancellationToken)
+		{
+			try
+			{
+				var result = await _mediator.Send(command, cancellationToken);
+				return result is null ? NotFound() : Ok(result);
+			}
+			catch (DbUpdateConcurrencyException)
+			{
+				_logger.LogWarning("{Command} for patient {PatientId} refused: the record changed since it was read.", command.GetType().Name, patientId);
+				return Conflict("This patient's record changed while you were saving, so nothing was saved. Reload and try again.");
+			}
 		}
 
 		private async Task<bool> IsOwnPatientOfCallingDoctor(Guid patientId, CancellationToken cancellationToken) =>
