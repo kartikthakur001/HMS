@@ -23,7 +23,7 @@ The API is split into four services: Authentication, Patient, Doctor and Appoint
 | Cache | Redis |
 | Messaging | In-process event bus, or RabbitMQ when configured; cancellations go through an outbox |
 | Live notices | SignalR at `/hubs/notifications` |
-| Email | Gmail SMTP (MailKit) for doctor invites |
+| Email | Gmail SMTP (MailKit) for doctor invites and password resets |
 | Web app | React 19, TypeScript, Vite, in [`frontend/`](frontend/README.md) |
 
 | Path | Contents |
@@ -80,7 +80,7 @@ npm run dev
 
 The JWT key must be at least 32 bytes, and the app does not start without one. It also refuses to start if the key is written in an `appsettings*.json` file. Outside Development, use environment variables (`Jwt__Key`, `Admin__Email`, `Admin__Password`). If neither admin email nor password is set, no admin is created; if only one is set, the app refuses to start.
 
-Doctor invites also need `Gmail:Address`, `Gmail:AppPassword` and `Invites:FrontendUrl`; see [docs/DEPLOY.md](docs/DEPLOY.md#doctor-invite-emails).
+Doctor invites and password resets also need `Gmail:Address`, `Gmail:AppPassword` and `Invites:FrontendUrl`; see [docs/DEPLOY.md](docs/DEPLOY.md#doctor-invite-and-password-reset-emails).
 
 ## Tests
 
@@ -106,7 +106,8 @@ The demo runs on Cloudflare Pages (web app), Azure App Service F1 (Mono host), C
 
 ## Known limitations
 
-- The sign-in and sign-up rate limits are kept in memory, per instance.
+- The sign-in, sign-up and password rate limits are kept in memory, per instance. So are password reset requests waiting to be sent: a restart loses them, and the person has to ask again.
+- A live-notice connection opened before a password change stays open until the browser disconnects. It can only receive cancellation notices.
 - Appointment lists load every appointment and filter afterwards, with no paging.
 - Live notices cover cancellations only. With the in-process bus, an undelivered notice is lost on restart.
 - Splitting the services still needs a shared database, path routing and a SignalR backplane or gateway (below).
@@ -165,7 +166,7 @@ Every token carries a `role` claim: `Patient`, `Doctor` or `Admin`. Patient and 
 
 Any endpoint without its own rule still requires a signed-in user.
 
-Every request also checks the token against the account. A token is refused once its account is disabled or deleted, or once its role or linked record has changed, without waiting for it to expire. The account state is cached for 30 seconds per user, and the cache entry is dropped whenever the admin changes that account, so with one running instance the change applies on the next request. With several instances, the others notice within 30 seconds.
+Every request also checks the token against the account. A token is refused once its account is disabled or deleted, or once its role, linked record or password has changed, without waiting for it to expire. The account state is cached for 30 seconds per user, and the cache entry is dropped whenever the admin changes that account or its password changes, so with one running instance the change applies on the next request. With several instances, the others notice within 30 seconds.
 
 ### Admin account
 
@@ -193,4 +194,13 @@ The delete endpoints for doctors, patients and users answer 403 for everyone. Pe
 
 ### Passwords
 
-Passwords are hashed with ASP.NET Core Identity's `PasswordHasher` (PBKDF2 with a random salt). An older account that still holds a plain-text password gets a hash the first time its owner signs in. Every admin write, role change, disable, enable, purge and impersonated write is recorded in the application log.
+Passwords are hashed with ASP.NET Core Identity's `PasswordHasher` (PBKDF2 with a random salt). An older account that still holds a plain-text password gets a hash the first time its owner signs in.
+A patient or doctor can change their password while signed in (`POST /Auth/ChangePasswordAsync`) or ask for a reset link by email (`POST /Auth/ForgotPasswordAsync`, then `POST /Auth/ResetPasswordAsync`). Either one ends every session of that account; changing it returns a new token, so the current session carries on.
+
+- A reset link works once, for 1 hour. A newer link or a password change cancels it.
+- Asking for a link gets the same answer whether or not the email has an account. The lookup and the email happen after the answer.
+- Limits: 3 links an hour per email, 20 requests per 15 minutes per address, and 10 password change tries per 15 minutes per user.
+- No link is sent to the admin (whose account comes from configuration), a disabled login, or a doctor who hasn't accepted their invite. The log says why.
+- An impersonating admin can't change the user's password.
+
+Every admin write, role change, disable, enable, purge and impersonated write is recorded in the application log.

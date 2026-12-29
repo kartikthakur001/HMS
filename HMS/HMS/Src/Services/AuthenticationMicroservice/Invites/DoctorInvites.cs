@@ -89,7 +89,7 @@ namespace AuthenticationMicroservice.Invites
 		/// </summary>
 		public async Task<bool> AcceptAsync(string token, string password, CancellationToken cancellationToken)
 		{
-			if (!InviteToken.TryReadUserId(token, out var userId))
+			if (!OneTimeToken.TryReadUserId(token, out var userId))
 			{
 				return false;
 			}
@@ -97,7 +97,7 @@ namespace AuthenticationMicroservice.Invites
 			var user = await _context.Users.FindAsync(new object[] { userId }, cancellationToken);
 			if (user?.InviteTokenHash is null || user.IsDisabled
 				|| user.InviteExpiresAt <= _clock.GetUtcNow().UtcDateTime
-				|| !InviteToken.Matches(token, user.InviteTokenHash))
+				|| !OneTimeToken.Matches(token, user.InviteTokenHash))
 			{
 				return false;
 			}
@@ -142,8 +142,8 @@ namespace AuthenticationMicroservice.Invites
 				return new InviteResult(user.Id, user.Email, EmailSent: false, NotConfiguredProblem);
 			}
 
-			var token = InviteToken.Create(user.Id);
-			user.SetInvite(InviteToken.Hash(token), _clock.GetUtcNow().UtcDateTime.Add(LinkLifetime));
+			var token = OneTimeToken.Create(user.Id);
+			user.SetInvite(OneTimeToken.Hash(token), _clock.GetUtcNow().UtcDateTime.Add(LinkLifetime));
 			await _context.SaveChangesAsync(cancellationToken);
 
 			// The link is already saved, so the email goes out even if the admin has left the page (the sender has its own timeout).

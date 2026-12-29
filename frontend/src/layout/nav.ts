@@ -11,11 +11,13 @@ export const NAV_BY_ROLE: Record<Role, NavItem[]> = {
     { to: '/patient/book', label: 'Book appointment' },
     { to: '/patient/appointments', label: 'My appointments' },
     { to: '/patient/profile', label: 'My profile' },
+    { to: '/patient/password', label: 'Change password' },
   ],
   Doctor: [
     { to: '/doctor', label: 'Today' },
     { to: '/doctor/patients', label: 'My patients' },
     { to: '/doctor/schedule', label: 'My schedule' },
+    { to: '/doctor/password', label: 'Change password' },
   ],
   Admin: [
     { to: '/admin', label: 'Overview' },

@@ -65,6 +65,9 @@ export function Login() {
           {busy ? 'Signing in…' : 'Sign in'}
         </button>
         <p className="muted auth-switch">
+          <Link to="/forgot-password">Forgot your password?</Link>
+        </p>
+        <p className="muted auth-switch">
           New patient? <Link to="/signup">Create an account</Link>
         </p>
       </form>

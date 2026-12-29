@@ -16,6 +16,8 @@ React + TypeScript + Vite. One login for patients, doctors and admins; the role 
 - **Route guards** (`src/routes/RequireRole.tsx`) keep each role on its own screens. The API enforces the same rules; the guards are only for the user experience.
 - **Admin: Users and roles** lists users (`GET /Auth/UsersAsync`), disables and re-enables logins, and starts impersonation (`POST /Auth/{id}/ImpersonateAsync`). While impersonating, a banner shows the time left and an End session button that returns to the admin's own token.
 - **Set password** (`/set-password`) is where an invited doctor's email link lands.
+- **Forgot password** (`/forgot-password`, linked from the login page) asks for a reset link, which lands on `/reset-password`.
+- **Change password** (`/patient/password`, `/doctor/password`) keeps this session and ends the others. Any page signs out when the API answers 401 to its token.
 - **Patient** screens: Home, Book appointment, My appointments, My profile.
 - **Doctor** screens: Today, My patients (with each patient's record), My schedule.
 - **Admin** screens: Overview, Doctors, Patients, Appointments, Activity log, Users and roles.
