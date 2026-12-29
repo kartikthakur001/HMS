@@ -3,6 +3,8 @@ using Common.Authorization;
 using Microsoft.AspNetCore.Http;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using PatientMicroservice.Commands;
 using PatientMicroservice.Controllers;
@@ -18,7 +20,7 @@ namespace PatientMicroserviceTests.Controller
         public PatientControllerTests()
         {
             _mediatorMock = new Mock<IMediator>();
-            _controller = new PatientController(_mediatorMock.Object, new Mock<ICareRelationships>().Object);
+            _controller = new PatientController(_mediatorMock.Object, new Mock<ICareRelationships>().Object, NullLogger<PatientController>.Instance);
         }
 
         // The controller now checks who is calling, so each test signs in as the user the action is meant for.
@@ -94,6 +96,19 @@ namespace PatientMicroserviceTests.Controller
             var okResult = Assert.IsType<OkObjectResult>(result);
             Assert.Equal(PatientID, okResult.Value);
             _mediatorMock.Verify(m => m.Send(It.Is<UpsertPatientCommand>(c => c.PatientID == patientId), default), Times.Once);
+        }
+
+        [Fact]
+        public async Task UpdatePatientRegistrationAsync_ReturnsConflict_WhenTheRecordChangedMeanwhile()
+        {
+            var patientId = Guid.NewGuid();
+            _mediatorMock.Setup(m => m.Send(It.IsAny<UpsertPatientCommand>(), default)).ThrowsAsync(new DbUpdateConcurrencyException());
+            SignIn(_controller, AppRoles.Patient, AppClaims.PatientId, patientId);
+
+            var result = await _controller.UpdatePatientRegistrationAsync(patientId, new UpsertPatientCommand());
+
+            var conflict = Assert.IsType<ConflictObjectResult>(result);
+            Assert.Contains("Reload and try again", Assert.IsType<string>(conflict.Value));
         }
     }
 }

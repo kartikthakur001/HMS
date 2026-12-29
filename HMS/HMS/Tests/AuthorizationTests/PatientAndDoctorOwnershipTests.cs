@@ -5,6 +5,7 @@ using DoctorMicroservice.Queries;
 using DoctorMicroservice.Controllers;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using PatientMicroservice.Commands;
 using PatientMicroservice.Controllers;
@@ -25,7 +26,7 @@ namespace AuthorizationTests
 			_disabled.Setup(d => d.GetDisabledDoctorIdsAsync(It.IsAny<CancellationToken>())).ReturnsAsync(new HashSet<Guid>());
 		}
 
-		private PatientController Patients() => new(_mediator.Object, _care.Object);
+		private PatientController Patients() => new(_mediator.Object, _care.Object, NullLogger<PatientController>.Instance);
 
 		private DoctorController Doctors() => new(_mediator.Object, _disabled.Object);
 

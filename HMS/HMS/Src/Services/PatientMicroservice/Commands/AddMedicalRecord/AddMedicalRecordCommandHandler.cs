@@ -16,7 +16,7 @@ namespace PatientMicroservice.Commands
 
 		public async Task<MedicalRecord> Handle(AddMedicalRecordCommand request, CancellationToken cancellationToken)
 		{
-			var patient = await _PatientRepository.GetByPatientIdAsync(Guid.Parse(request.PatientID), cancellationToken);
+			var patient = await _PatientRepository.FindForUpdateAsync(Guid.Parse(request.PatientID), cancellationToken);
 
 			if (patient is not null)
 			{
@@ -24,14 +24,14 @@ namespace PatientMicroservice.Commands
 				{
 					var medicalRecord = new MedicalRecord(request.Diagnosis, request.Treatment, request.DateOfVisit, request.TestResults);
 					patient.AddMedicalRecord(medicalRecord);
-					await _PatientRepository.UpdateEntitiesAsync(patient, cancellationToken);
+					await _PatientRepository.SaveChangesAsync(patient, cancellationToken);
 					return patient.MedicalRecord ?? throw new ArgumentNullException(nameof(request), "MedicalRecord not added");
 				}
 
 				else
 				{
 					patient.MedicalRecord.Update(request.Diagnosis, request.Treatment, request.DateOfVisit, request.TestResults);
-					await _PatientRepository.UpdateEntitiesAsync(patient, cancellationToken);
+					await _PatientRepository.SaveChangesAsync(patient, cancellationToken);
 					return patient.MedicalRecord;
 				}
 			}

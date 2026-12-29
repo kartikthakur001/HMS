@@ -16,7 +16,7 @@ namespace PatientMicroservice.Commands
 
 		public async Task<Guid> Handle(UpsertPatientCommand request, CancellationToken cancellationToken)
 		{
-			var existingPatient = await _patientRepository.GetByPatientIdAsync(request.PatientID, cancellationToken);
+			var existingPatient = await _patientRepository.FindForUpdateAsync(request.PatientID, cancellationToken);
 
 			var details = new PatientDetails
 			{
@@ -36,7 +36,7 @@ namespace PatientMicroservice.Commands
 			{
 				existingPatient.Update(details);
 
-				await _patientRepository.UpdateEntitiesAsync(existingPatient, cancellationToken);
+				await _patientRepository.SaveChangesAsync(existingPatient, cancellationToken);
 
 				return existingPatient.PatientId;
 			}

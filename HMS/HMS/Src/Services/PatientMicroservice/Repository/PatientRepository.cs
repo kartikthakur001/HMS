@@ -50,8 +50,9 @@ namespace PatientMicroservice.Repository
 			if (patient is not null)
 			{
 				_dbContext.Patients.Remove(patient);
-				_cacheService.ClearCache("patient", id);
 				await _dbContext.SaveChangesAsync(cancellationToken);
+				// Cleared after the save: clearing first would let a read in between cache the deleted patient again.
+				_cacheService.ClearCache("patient", id);
 			}
 			else
 			{
@@ -59,12 +60,34 @@ namespace PatientMicroservice.Repository
 			}
 		}
 
-		public async Task<bool> UpdateEntitiesAsync(Patient patient, CancellationToken cancellationToken = default)
+		// A cached copy is a detached JSON round trip: it has no ETag and no CreatedAt, so saving it could overwrite a
+		// newer document. Changes start from the database copy instead.
+		public Task<Patient?> FindForUpdateAsync(Guid id, CancellationToken cancellationToken = default) =>
+			_dbContext.Patients.FirstOrDefaultAsync(p => p.PatientId == id, cancellationToken);
+
+		public async Task SaveChangesAsync(Patient patient, CancellationToken cancellationToken = default)
 		{
-			_dbContext.Patients.Update(patient);
-			await _dbContext.SaveChangesAsync(cancellationToken);
+			var entry = _dbContext.Entry(patient);
+			if (entry.State == EntityState.Detached)
+			{
+				// Without its ETag the save would skip the check and overwrite whatever is stored.
+				throw new InvalidOperationException($"Only a patient read with {nameof(FindForUpdateAsync)} can be saved.");
+			}
+
+			// Changes to the prescription or medical record alone would skip the ETag check on the patient's document.
+			entry.State = EntityState.Modified;
+			try
+			{
+				await _dbContext.SaveChangesAsync(cancellationToken);
+			}
+			catch (DbUpdateConcurrencyException)
+			{
+				// The caller is told to reload, so the reload must not be answered with an old cached copy.
+				_cacheService.ClearCache("patient", patient.PatientId);
+				throw;
+			}
+
 			_cacheService.ClearCache("patient", patient.PatientId);
-			return true;
 		}
 
 		public async Task<bool> AddEntitiesAsync(Patient patient, CancellationToken cancellationToken = default)
