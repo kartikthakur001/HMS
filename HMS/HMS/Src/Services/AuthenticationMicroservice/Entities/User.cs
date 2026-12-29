@@ -48,6 +48,17 @@ namespace AuthenticationMicroservice.Entities
 		/// <summary>True for an invited login that has not set a password yet, with or without a working link.</summary>
 		public bool IsInvitePending => PasswordHash.Length == 0;
 
+		/// <summary>SHA-256 of the current password reset token, or null if no link is outstanding. The token is never stored.</summary>
+		public string? ResetTokenHash { get; private set; }
+
+		public DateTime? ResetExpiresAt { get; private set; }
+
+		/// <summary>
+		/// Goes up by one each time the password is changed or reset. Every token carries the value it was issued under,
+		/// and one with a lower value is refused. Null (users stored before this existed) reads as 0.
+		/// </summary>
+		public int? SessionVersion { get; private set; }
+
 		// Used by EF Core when loading from Cosmos DB.
 		private User() { }
 
@@ -86,6 +97,25 @@ namespace AuthenticationMicroservice.Entities
 			InviteTokenHash = null;
 			InviteExpiresAt = null;
 		}
+
+		/// <summary>Replaces any earlier link.</summary>
+		public void SetReset(string tokenHash, DateTime expiresAtUtc)
+		{
+			ResetTokenHash = tokenHash;
+			ResetExpiresAt = expiresAtUtc;
+		}
+
+		/// <summary>
+		/// Call after the owner picks a new password: refuses every token issued so far and voids any reset link.
+		/// </summary>
+		public void EndSessions()
+		{
+			SessionVersion = GetSessionVersion() + 1;
+			ResetTokenHash = null;
+			ResetExpiresAt = null;
+		}
+
+		public int GetSessionVersion() => SessionVersion ?? 0;
 
 		public void ChangeEmail(string emailAddress)
 		{

@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Security.Claims;
 
 namespace Common.Authorization
@@ -18,6 +19,10 @@ namespace Common.Authorization
 
 		/// <summary>The admin's user id when this token came from impersonation; otherwise null.</summary>
 		public static Guid? GetImpersonatorId(this ClaimsPrincipal? user) => ReadGuid(user, AppClaims.ImpersonatorId);
+
+		/// <summary>The session version the token was issued under; 0 if it has none.</summary>
+		public static int GetSessionVersion(this ClaimsPrincipal? user) =>
+			int.TryParse(user?.FindFirst(AppClaims.SessionVersion)?.Value, NumberStyles.None, CultureInfo.InvariantCulture, out var version) ? version : 0;
 
 		/// <summary>True when the caller is a Patient whose linked patient record is <paramref name="patientId"/>.</summary>
 		public static bool IsPatientFor(this ClaimsPrincipal? user, Guid patientId) =>

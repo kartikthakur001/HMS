@@ -8,21 +8,21 @@ using Microsoft.Extensions.Caching.Distributed;
 namespace AuthenticationMicroservice.Repository
 {
 	/// <summary>What a token must still agree with for its holder to be let in.</summary>
-	public sealed record AccountSnapshot(bool Exists, bool Disabled, string Role, Guid? PatientId, Guid? DoctorId)
+	public sealed record AccountSnapshot(bool Exists, bool Disabled, string Role, Guid? PatientId, Guid? DoctorId, int SessionVersion = 0)
 	{
 		public static readonly AccountSnapshot Missing = new(false, true, string.Empty, null, null);
 
 		public static AccountSnapshot From(User? user) => user is null
 			? Missing
-			: new(true, user.IsDisabled, user.GetEffectiveRole(), user.PatientId, user.DoctorId);
+			: new(true, user.IsDisabled, user.GetEffectiveRole(), user.PatientId, user.DoctorId, user.GetSessionVersion());
 	}
 
 	/// <summary>
 	/// Cache of <see cref="AccountSnapshot"/> per user in the shared distributed cache (Redis in the Mono host), so the
 	/// per-request check costs one database read per user per <see cref="Ttl"/> across all instances.
 	/// <para>
-	/// Consistency: <see cref="AuthService"/> calls <see cref="InvalidateAsync"/> after every disable, enable, role change
-	/// and removal (purge included). Because the entry lives in Redis, every instance sees the change on its next request.
+	/// Consistency: <see cref="AuthService"/> calls <see cref="InvalidateAsync"/> after every disable, enable, role change,
+	/// password change and removal (purge included). Because the entry lives in Redis, every instance sees the change on its next request.
 	/// <see cref="Ttl"/> is only a backstop that bounds staleness if an invalidation is lost.
 	/// </para>
 	/// <para>
@@ -151,7 +151,7 @@ namespace AuthenticationMicroservice.Repository
 
 	/// <summary>
 	/// Checked on every authenticated request: refuses a token whose user has been disabled or deleted, or whose
-	/// role or linked record no longer matches the account, so changes don't wait for the token to expire.
+	/// role or linked record no longer matches the account, or whose password has changed since, so changes don't wait for the token to expire.
 	/// An impersonation token also needs its admin to still be an admin.
 	/// </summary>
 	public class AccountStatusService
@@ -188,6 +188,12 @@ namespace AuthenticationMicroservice.Repository
 			if (tokenRole != account.Role || principal.GetPatientId() != account.PatientId || principal.GetDoctorId() != account.DoctorId)
 			{
 				return "account role or linked record changed; sign in again";
+			}
+
+			// Lower, not different: a stale cache entry must not refuse the token just issued after a password change.
+			if (principal.GetSessionVersion() < account.SessionVersion)
+			{
+				return "password changed; sign in again";
 			}
 
 			if (principal.GetImpersonatorId() is Guid adminId)
