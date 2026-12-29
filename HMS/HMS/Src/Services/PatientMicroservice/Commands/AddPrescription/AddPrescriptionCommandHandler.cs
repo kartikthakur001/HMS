@@ -36,7 +36,7 @@ namespace PatientMicroservice.Commands
 				}
 				else
 				{
-					patient.Prescription.Update(request.MedicineDetails, request.DateIssued);
+					patient.Prescription.Update(doctor.DoctorID, request.MedicineDetails, request.DateIssued);
 					await _PatientRepository.UpdateEntitiesAsync(patient, cancellationToken);
 					return _mapper.Map<PrescriptionDto>(patient.Prescription);
 				}
