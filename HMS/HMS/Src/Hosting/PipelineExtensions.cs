@@ -1,5 +1,6 @@
 using Common.Authorization;
 using Common.Hosting;
+using Hms.Hosting.Health;
 using Microsoft.AspNetCore.Builder;
 
 namespace Hms.Hosting
@@ -12,6 +13,9 @@ namespace Hms.Hosting
 		{
 			// First, so the rate limits and logs below see the caller's address and not App Service's proxy.
 			app.UseAppServiceClientIp(app.Configuration);
+			// Outside everything else, so an exception anywhere below gets the same safe answer. CORS headers are added
+			// as the response starts, so the browser app can still read it.
+			app.UseExceptionHandler();
 			if (app.Environment.IsDevelopment())
 			{
 				app.UseSwagger();
@@ -33,6 +37,7 @@ namespace Hms.Hosting
 			app.UseAuthorization();
 
 			app.MapControllers();
+			app.MapHmsHealthChecks();
 			return app;
 		}
 	}

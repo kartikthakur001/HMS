@@ -30,6 +30,8 @@ namespace Common.ClientService
             {
                 return default;
             }
+            // An error answer is JSON too: unchecked, it would be read as a TResponse with every field empty.
+            response.EnsureSuccessStatusCode();
             return await ReadContentAsync<TResponse>(response, cancellationToken);
         }
         /// <summary>
@@ -39,6 +41,8 @@ namespace Common.ClientService
         {
             var client = GetHttpClient(serviceType);
             var response = await client.PutAsJsonAsync(url, request, cancellationToken);
+            // An error answer is JSON too: unchecked, it would be read as a TResponse with every field empty.
+            response.EnsureSuccessStatusCode();
             return await ReadContentAsync<TResponse>(response, cancellationToken);
         }
         /// <summary>
