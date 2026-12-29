@@ -31,62 +31,55 @@ namespace AppointmentMicroservice.Commands
 
 		public async Task<Guid> Handle(UpsertAppointmentCommand request, CancellationToken cancellationToken)
 		{
-			try
+			var doctor = await _doctorServiceClient.GetDoctorByIdAsync(request.DoctorID, cancellationToken);
+
+			if (doctor is null)
 			{
-				var doctor = await _doctorServiceClient.GetDoctorByIdAsync(request.DoctorID, cancellationToken);
-
-				if (doctor is null)
-				{
-					throw ValidationCodes.ValidationException("Doctor", ValidationCodes.Doctor);
-				}
-
-				var patient = await _patientServiceClient.GetPatientDataByIdAsync(request.PatientID, cancellationToken);
-
-				if (patient is null)
-				{
-					throw ValidationCodes.ValidationException("Patient", ValidationCodes.Patient);
-				}
-
-				var existingAppointment = await _AppointmentRepository.FindForUpdateAsync(request.AppointmentID, cancellationToken);
-				var appointmentId = existingAppointment?.AppointmentID ?? (request.AppointmentID == Guid.Empty ? Guid.NewGuid() : request.AppointmentID);
-
-				var reservedMinutes = await ReserveIfNeededAsync(doctor, request, existingAppointment, appointmentId, cancellationToken);
-
-				// The slot may now be held, so the save that uses it must finish even if the caller has gone.
-				if (existingAppointment is not null)
-				{
-					existingAppointment.Update(request.PatientID, patient.Name, request.DoctorID, doctor.Name, request.ReasonforVisit, request.AppointmentDateTime, request.StatusType);
-					if (reservedMinutes is int movedMinutes)
-					{
-						existingAppointment.SetDuration(movedMinutes);
-					}
-
-					await _AppointmentRepository.UpdateEntitiesAsync(existingAppointment, CancellationToken.None);
-
-					return existingAppointment.AppointmentID;
-				}
-
-				else if (request.AppointmentID == Guid.Empty)
-				{
-					var Appointments = new Appointment(request.PatientID, patient.Name, request.DoctorID, doctor.Name, request.ReasonforVisit, request.AppointmentDateTime, request.StatusType)
-					{
-						AppointmentID = appointmentId,
-					};
-					SetLengthAndFee(Appointments, reservedMinutes, doctor);
-
-					await _AppointmentRepository.AddEntitiesAsync(Appointments, CancellationToken.None);
-
-					return Appointments.AppointmentID;
-				}
-
-				else
-				{
-					throw ValidationCodes.ValidationException("Appointment", ValidationCodes.Appointment);
-				}
+				throw ValidationCodes.ValidationException("Doctor", ValidationCodes.Doctor);
 			}
-			catch (Exception ex) when (ex is not (BookingRefusedException or OperationCanceledException))
+
+			var patient = await _patientServiceClient.GetPatientDataByIdAsync(request.PatientID, cancellationToken);
+
+			if (patient is null)
 			{
-				throw new ArgumentNullException(ex.Message);
+				throw ValidationCodes.ValidationException("Patient", ValidationCodes.Patient);
+			}
+
+			var existingAppointment = await _AppointmentRepository.FindForUpdateAsync(request.AppointmentID, cancellationToken);
+			var appointmentId = existingAppointment?.AppointmentID ?? (request.AppointmentID == Guid.Empty ? Guid.NewGuid() : request.AppointmentID);
+
+			var reservedMinutes = await ReserveIfNeededAsync(doctor, request, existingAppointment, appointmentId, cancellationToken);
+
+			// The slot may now be held, so the save that uses it must finish even if the caller has gone.
+			if (existingAppointment is not null)
+			{
+				existingAppointment.Update(request.PatientID, patient.Name, request.DoctorID, doctor.Name, request.ReasonforVisit, request.AppointmentDateTime, request.StatusType);
+				if (reservedMinutes is int movedMinutes)
+				{
+					existingAppointment.SetDuration(movedMinutes);
+				}
+
+				await _AppointmentRepository.UpdateEntitiesAsync(existingAppointment, CancellationToken.None);
+
+				return existingAppointment.AppointmentID;
+			}
+
+			else if (request.AppointmentID == Guid.Empty)
+			{
+				var Appointments = new Appointment(request.PatientID, patient.Name, request.DoctorID, doctor.Name, request.ReasonforVisit, request.AppointmentDateTime, request.StatusType)
+				{
+					AppointmentID = appointmentId,
+				};
+				SetLengthAndFee(Appointments, reservedMinutes, doctor);
+
+				await _AppointmentRepository.AddEntitiesAsync(Appointments, CancellationToken.None);
+
+				return Appointments.AppointmentID;
+			}
+
+			else
+			{
+				throw ValidationCodes.ValidationException("Appointment", ValidationCodes.Appointment);
 			}
 		}
 
@@ -140,7 +133,8 @@ namespace AppointmentMicroservice.Commands
 			var blocked = doctor.BlockedTimes.Select(b => b.ToRange()).ToList();
 			if (!SlotPlanner.Starts(working, blocked, minutes).Contains(startsAt))
 			{
-				throw ValidationCodes.ValidationException("DoctorNotAvailable", ValidationCodes.DoctorNotAvailable);
+				// Usually time the doctor blocked, or hours they removed, after the page listed it.
+				throw new BookingRefusedException("The doctor isn't available at that time. Pick another slot.");
 			}
 
 			// Appointments already saved, including any made before holds were recorded.

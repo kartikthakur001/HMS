@@ -13,6 +13,7 @@ on:
     paths:
       - 'HMS/**'
       - '.github/workflows/deploy-api.yml'
+      - '.github/scripts/check-deploy.sh'
   workflow_dispatch:
 
 permissions:
@@ -71,7 +72,8 @@ jobs:
       - name: Test
         run: dotnet test HMS/HMS/HMS.sln --no-restore --configuration Release
       - name: Publish Mono host
-        run: dotnet publish HMS/HMS/Src/Services/Mono/Mono.csproj --no-restore --configuration Release --output ./publish
+        # The commit is stamped into the build so the check below can tell the new build from the old one.
+        run: dotnet publish HMS/HMS/Src/Services/Mono/Mono.csproj --no-restore --configuration Release --output ./publish -p:SourceRevisionId="$GITHUB_SHA"
       - name: Sign in to Azure (OIDC)
         uses: azure/login@dd104cccd42cbd608de2c6d3d0c5822097a29b4e # v3.1.1
         with:
@@ -84,18 +86,9 @@ jobs:
         with:
           app-name: ${{ env.AZURE_WEBAPP_NAME }}
           package: ./publish
-      # Free tier has no Always On, so the first request after a deploy is a cold start. 400 or 401 means the app
-      # started and routed the request; 403 usually means the Free tier's daily CPU quota is used up.
-      - name: Smoke test
+      # Free tier has no Always On, so the first request after a deploy is a cold start; the script retries for that.
+      # This finds a broken deploy but doesn't undo it: see "Rolling back" in docs/DEPLOY.md.
+      - name: Check the deployed API
         env:
           APP_URL: ${{ steps.deploy.outputs.webapp-url }}
-        run: |
-          for attempt in $(seq 1 12); do
-            status=$(curl -s -o /dev/null -w '%{http_code}' --max-time 60 -X POST \
-              -H 'Content-Type: application/json' -d '{}' "${APP_URL%/}/Auth/ValidateUserAsync" || true)
-            echo "Attempt $attempt: HTTP $status"
-            if [ "$status" = "400" ] || [ "$status" = "401" ]; then exit 0; fi
-            sleep 15
-          done
-          echo "::error title=API smoke test failed::No 400/401 from /Auth/ValidateUserAsync. Check the app's Log stream in the Azure portal."
-          exit 1
+        run: .github/scripts/check-deploy.sh "$APP_URL" "$GITHUB_SHA"

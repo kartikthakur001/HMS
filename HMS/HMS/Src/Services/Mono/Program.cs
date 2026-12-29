@@ -2,7 +2,9 @@ using AuthenticationMicroservice.Repository;
 using Common.Notifications;
 using DoctorClient;
 using Hms.Hosting;
+using Hms.Hosting.Health;
 using PatientClient;
+using System.Diagnostics.CodeAnalysis;
 
 // The combined host: all four services in one process. This is what the demo deploys.
 var builder = WebApplication.CreateBuilder(args);
@@ -25,6 +27,7 @@ builder.Services.AddDisabledRecordLookup();
 builder.Services.AddScoped<IPatientServiceClient, PatientServiceClient>();
 builder.Services.AddScoped<IDoctorServiceClient, DoctorServiceClient>();
 builder.AddHmsServiceClients();
+builder.Services.AddCachedRecordsCheck();
 
 var app = builder.Build();
 app.Logger.LogInformation("Event bus transport: {Transport}.", eventBusTransport);
@@ -33,3 +36,11 @@ app.UseHmsPipeline(rateLimited: true);
 app.MapHub<NotificationsHub>(NotificationsHub.Path);
 
 await app.RunAsync();
+
+namespace Hms.MonoHost
+{
+	/// <summary>Lets tests start this host.</summary>
+	[SuppressMessage("Major Code Smell", "S2094:Classes should not be empty",
+		Justification = "WebApplicationFactory needs a public type from this assembly; Program would clash across hosts.")]
+	public sealed class MonoHostMarker;
+}

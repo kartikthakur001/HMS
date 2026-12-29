@@ -21,10 +21,6 @@ namespace Common.Validations
         [Message("Schedule with requested Id is not found.")]
         public static readonly string Schedule = "Schedule"; 
 
-        [Message("Doctor is not available at this time")]
-
-        public static readonly string DoctorNotAvailable = "DoctorNotAvailable";
-
         public static string? GetErrorMessage(string validationCode)
         {
             var field = typeof(ValidationCodes).GetField(validationCode);

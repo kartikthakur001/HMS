@@ -15,7 +15,7 @@ Only the Mono host is deployed. It already contains the Auth, Doctor, Patient an
 
 Two workflows run on pushes to `main`, and you can also start them by hand from the Actions tab:
 
-- **Deploy API (demo)** (`.github/workflows/deploy-api.yml`) runs when `HMS/**` changes. It restores, runs the tests, publishes the Mono host, signs in to Azure with OpenID Connect (no stored secret), deploys, then smoke-tests `POST /Auth/ValidateUserAsync`.
+- **Deploy API (demo)** (`.github/workflows/deploy-api.yml`) runs when `HMS/**` changes. It restores, runs the tests, publishes the Mono host, signs in to Azure with OpenID Connect (no stored secret), deploys, then checks the running app (see [Checking a deploy](#checking-a-deploy)).
 - **Deploy frontend (demo)** (`.github/workflows/deploy-frontend.yml`) runs when `frontend/**` changes. It lints, builds with `VITE_API_BASE_URL` and uploads `dist/` to Cloudflare Pages.
 
 Each workflow starts with a **Check deploy settings** job. If any variable or secret below is missing, the deploy job is skipped, the run stays green and a notice lists what's missing. Pull requests never deploy. The API workflow carries the demo's four Azure IDs in its own `env:` block, so it needs no repository variables; a variable with the same name overrides each one.
@@ -161,8 +161,28 @@ In the repo, open **Settings → Secrets and variables → Actions**.
 ## 6. First deploy and check
 
 1. In **Actions**, run **Deploy API (demo)**, then **Deploy frontend (demo)**. The manual Run button appears once these workflows are on `main`.
-2. The API run ends with a smoke test that expects HTTP 400 or 401 from the login endpoint. The first start checks the containers and can take a minute.
+2. The API run ends with the check described in [Checking a deploy](#checking-a-deploy). The first start checks the containers and can take a minute.
 3. Open `https://<project-name>.pages.dev` and sign in with `Admin__Email` and `Admin__Password`.
+
+## Checking a deploy
+
+| Endpoint | Answers | Use it for |
+| --- | --- | --- |
+| `/health/live` | 200 while the process runs. Calls nothing else. | Is the app up? |
+| `/health/ready` | 200, or 503 when Cosmos DB or Redis doesn't answer | An uptime monitor |
+| `/health/deploy` | As ready, plus a made-up patient, doctor and appointment stored in Redis and read back | The deploy workflow |
+
+They need no sign-in and return only check names, statuses and the commit the build came from; the errors are in the log. Results are shared for 1 minute, so repeated calls can't use up the free Redis and Cosmos allowances, and a recovery can take up to a minute to show. An uptime monitor that calls more often than the app's idle timeout also keeps it awake, which spends the 60 CPU minutes a day.
+
+After a deploy, `.github/scripts/check-deploy.sh` waits up to about 3 minutes for `/health/deploy` to be healthy **from the commit just deployed**, then checks that sign-in refuses an empty request. Before the deploy, the tests make every screen's reads twice, so a record that can't be read back from the cache stops the deploy.
+
+### Rolling back
+
+The Free tier has no deployment slots, so a failed check leaves the bad build live. Revert the pull request on GitHub and merge the revert: that push runs the tests and deploys again, about 2 to 3 minutes from the merge.
+
+### Finding an error a user reports
+
+An unexpected error answers `500` with a `correlationId`, also in the `X-Correlation-ID` header and in the message on screen. Search the app's **Log stream** for that id. The log stream isn't kept, so look soon after it happens.
 
 ## Events and live notifications
 
@@ -194,7 +214,7 @@ These figures come from each provider's documentation as of December 2026 unless
 | F1: 165 MB outbound a day | Only API JSON counts, since Cloudflare serves the frontend. The self-calls to `/Doctors` and `/Patients` count too. | High |
 | F1: 1 instance, no SLA | Fine for a demo, not for real use. | High |
 | Cosmos free tier: 1000 RU/s, 25 GB | Shared by all four containers through the `HMS` database. Heavy bursts get throttled (HTTP 429) rather than billed. | High |
-| Upstash free: 500K commands a month | If it runs out, the cache misses and the API falls back to Cosmos, so it keeps working but each request gets slower. | Medium |
+| Upstash free: 500K commands a month | If it runs out, patient, doctor and appointment reads fail: they read Redis first and don't fall back. Only the account-status check falls back to Cosmos. | High (read from the code) |
 | Background purge job | On F1 it runs only while the app is awake, so a purge can be late after idle periods. | High |
 
 ## When something goes wrong

@@ -6,6 +6,7 @@ using Common.ClientService;
 using Common.Hosting;
 using Common.Notifications;
 using Common.Security;
+using Hms.Hosting.Health;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Builder;
@@ -17,7 +18,7 @@ namespace Hms.Hosting
 {
 	/// <summary>
 	/// What every API host needs, whichever services it runs: sign-in checks, authorization, Swagger, Redis,
-	/// Cosmos DB and CORS. One copy, so a standalone service can't be weaker than the combined host.
+	/// Cosmos DB, CORS, error answers and health checks. One copy, so a standalone service can't be weaker than the combined host.
 	/// </summary>
 	public static class PlatformRegistration
 	{
@@ -49,6 +50,11 @@ namespace Hms.Hosting
 
 			services.AddScoped<ICacheService, CacheService>();
 			services.AddHttpContextAccessor();
+
+			// UseExceptionHandler needs a fallback for when no handler answers; AddProblemDetails is that fallback.
+			services.AddProblemDetails();
+			services.AddExceptionHandler<GlobalExceptionHandler>();
+			services.AddHmsHealthChecks();
 			return builder;
 		}
 

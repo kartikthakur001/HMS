@@ -40,7 +40,9 @@ namespace Common.Hosting
 			services.AddCors(options => options.AddDefaultPolicy(policy => policy
 				.WithOrigins(origins)
 				.AllowAnyHeader()
-				.AllowAnyMethod()));
+				.AllowAnyMethod()
+				// Browsers hide custom response headers from the page unless they are named here.
+				.WithExposedHeaders(CorrelationId.Header)));
 			return true;
 		}
 	}
