@@ -17,6 +17,12 @@ namespace Common.Authorization
 		public const string DoctorId = "DoctorId";
 
 		/// <summary>
+		/// The account's session version when the token was issued. Changing the password raises the account's version,
+		/// which ends every earlier token. Missing on tokens issued before this claim existed; that reads as 0.
+		/// </summary>
+		public const string SessionVersion = "SessionVersion";
+
+		/// <summary>
 		/// Present only on a token the admin got by impersonating another user: the admin's own user id.
 		/// Everything else in such a token describes the impersonated user.
 		/// </summary>

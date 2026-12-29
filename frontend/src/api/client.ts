@@ -19,6 +19,13 @@ export class ApiError extends Error {
   }
 }
 
+// Told when the API refuses a token: the account was disabled, or its password was changed on another device.
+let onTokenRefused: (token: string) => void = () => {}
+
+export function setTokenRefusedHandler(handler: (token: string) => void): void {
+  onTokenRefused = handler
+}
+
 export async function send(path: string, init: RequestInit, token?: string): Promise<Response> {
   const headers = new Headers(init.headers)
   if (token) headers.set('Authorization', `Bearer ${token}`)
@@ -26,6 +33,7 @@ export async function send(path: string, init: RequestInit, token?: string): Pro
 
   const response = await fetch(`${BASE_URL}${path}`, { ...init, headers })
   if (!response.ok) {
+    if (response.status === 401 && token) onTokenRefused(token)
     throw new ApiError(response.status, readableError((await response.text()).trim(), response.status))
   }
   return response
@@ -132,6 +140,22 @@ export function resendInvite(userId: string, token: string): Promise<InviteResul
 // Anonymous: the token from the invite email is the proof.
 export async function setPassword(inviteToken: string, password: string): Promise<void> {
   await send('/Auth/SetPasswordAsync', { method: 'POST', body: JSON.stringify({ token: inviteToken, password }) })
+}
+
+// Anonymous. Succeeds whether or not the email has an account, so a success doesn't mean an email was sent.
+export async function requestPasswordReset(email: string): Promise<void> {
+  await send('/Auth/ForgotPasswordAsync', { method: 'POST', body: JSON.stringify({ email }) })
+}
+
+// Anonymous: the token from the reset email is the proof. Ends every session of the account.
+export async function resetPassword(resetToken: string, password: string): Promise<void> {
+  await send('/Auth/ResetPasswordAsync', { method: 'POST', body: JSON.stringify({ token: resetToken, password }) })
+}
+
+// Ends every session of the account, this one included, and returns the token to continue with.
+export async function changePassword(currentPassword: string, newPassword: string, token: string): Promise<string> {
+  const response = await send('/Auth/ChangePasswordAsync', { method: 'POST', body: JSON.stringify({ currentPassword, newPassword }) }, token)
+  return readToken(response)
 }
 
 // Mirrors DoctorMicroservice.Entities.DoctorDto (specialization is the enum's name).

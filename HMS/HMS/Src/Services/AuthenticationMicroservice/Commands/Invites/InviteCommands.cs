@@ -27,10 +27,7 @@ namespace AuthenticationMicroservice.Commands
 		public SetPasswordCommandValidator()
 		{
 			RuleFor(c => c.Token).NotEmpty().MaximumLength(200);
-			RuleFor(c => c.Password)
-				.NotEmpty()
-				.MinimumLength(7).WithMessage("Password must be at least 7 characters")
-				.MaximumLength(128).WithMessage("Password must be at most 128 characters");
+			RuleFor(c => c.Password).NewPassword();
 		}
 	}
 

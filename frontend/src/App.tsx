@@ -10,9 +10,11 @@ import { AdminOverview } from './pages/AdminOverview'
 import { AdminPatients } from './pages/AdminPatients'
 import { AdminUsers } from './pages/AdminUsers'
 import { BookAppointment } from './pages/BookAppointment'
+import { ChangePassword } from './pages/ChangePassword'
 import { DoctorPatients } from './pages/DoctorPatients'
 import { DoctorSchedule } from './pages/DoctorSchedule'
 import { DoctorToday } from './pages/DoctorToday'
+import { ForgotPassword } from './pages/ForgotPassword'
 import { Login } from './pages/Login'
 import { MyAppointments } from './pages/MyAppointments'
 import { MyProfile } from './pages/MyProfile'
@@ -34,7 +36,9 @@ export default function App() {
         <Routes>
           <Route path="/login" element={<Login />} />
           <Route path="/signup" element={<SignUp />} />
-          <Route path="/set-password" element={<SetPassword />} />
+          <Route path="/set-password" element={<SetPassword link="invite" />} />
+          <Route path="/reset-password" element={<SetPassword link="reset" />} />
+          <Route path="/forgot-password" element={<ForgotPassword />} />
 
           <Route element={<RequireRole role="Patient" />}>
             <Route path="/patient" element={<AppShell />}>
@@ -42,6 +46,7 @@ export default function App() {
               <Route path="book" element={<BookAppointment />} />
               <Route path="appointments" element={<MyAppointments />} />
               <Route path="profile" element={<MyProfile />} />
+              <Route path="password" element={<ChangePassword />} />
             </Route>
           </Route>
 
@@ -51,6 +56,7 @@ export default function App() {
               <Route path="patients" element={<DoctorPatients />} />
               <Route path="patients/:patientId" element={<PatientRecordPage />} />
               <Route path="schedule" element={<DoctorSchedule />} />
+              <Route path="password" element={<ChangePassword />} />
             </Route>
           </Route>
 

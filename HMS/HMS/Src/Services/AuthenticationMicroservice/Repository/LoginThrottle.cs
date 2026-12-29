@@ -1,6 +1,5 @@
 using System.Diagnostics.Metrics;
 using System.Net;
-using System.Net.Sockets;
 using System.Threading.RateLimiting;
 
 namespace AuthenticationMicroservice.Repository
@@ -31,7 +30,7 @@ namespace AuthenticationMicroservice.Repository
 
 		private readonly PartitionedRateLimiter<Attempt> _limiter = PartitionedRateLimiter.CreateChained(
 			// The address limit goes first, so a blocked address can't keep creating per-email counters.
-			PartitionedRateLimiter.Create<Attempt, string>(attempt => IsPublic(attempt.ClientIp)
+			PartitionedRateLimiter.Create<Attempt, string>(attempt => ClientAddress.IsPublic(attempt.ClientIp)
 				? Limit(attempt.ClientIp!.ToString(), AttemptsPerIp)
 				: RateLimitPartition.GetNoLimiter(string.Empty)),
 			PartitionedRateLimiter.Create<Attempt, string>(attempt =>
@@ -63,32 +62,6 @@ namespace AuthenticationMicroservice.Repository
 				Window = Window,
 				QueueLimit = 0,
 			});
-
-		private static bool IsPublic(IPAddress? address)
-		{
-			if (address is null)
-			{
-				return false;
-			}
-
-			var ip = address.IsIPv4MappedToIPv6 ? address.MapToIPv4() : address;
-			if (IPAddress.IsLoopback(ip))
-			{
-				return false;
-			}
-
-			if (ip.AddressFamily == AddressFamily.InterNetworkV6)
-			{
-				return !ip.IsIPv6LinkLocal && !ip.IsIPv6UniqueLocal;
-			}
-
-			var bytes = ip.GetAddressBytes();
-			return !(bytes[0] == 10
-				|| (bytes[0] == 172 && bytes[1] is >= 16 and <= 31)
-				|| (bytes[0] == 192 && bytes[1] == 168)
-				|| (bytes[0] == 169 && bytes[1] == 254)
-				|| (bytes[0] == 100 && bytes[1] is >= 64 and <= 127));
-		}
 
 		private sealed record Attempt(IPAddress? ClientIp, string Email);
 	}

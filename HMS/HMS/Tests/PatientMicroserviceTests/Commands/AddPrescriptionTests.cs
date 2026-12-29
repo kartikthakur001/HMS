@@ -31,7 +31,7 @@ namespace PatientMicroserviceTests.Commands
 			var patient = NewPatient();
 			var firstDoctor = Guid.NewGuid();
 			var secondDoctor = Guid.NewGuid();
-			_patients.Setup(p => p.GetByPatientIdAsync(patient.PatientId, It.IsAny<CancellationToken>())).ReturnsAsync(patient);
+			_patients.Setup(p => p.FindForUpdateAsync(patient.PatientId, It.IsAny<CancellationToken>())).ReturnsAsync(patient);
 			var handler = new AddPrescriptionCommandHandler(_patients.Object, _doctors.Object, _mapper.Object);
 
 			await handler.Handle(Prescribe(patient, firstDoctor, "Ibuprofen"), CancellationToken.None);
