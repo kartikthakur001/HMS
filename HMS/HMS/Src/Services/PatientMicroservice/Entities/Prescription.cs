@@ -16,8 +16,9 @@
 			this.DateIssued = DateIssued;
 		}
 
-		public void Update(IList<MedicineDetail>? MedicineDetails,DateOnly DateIssued)
+		public void Update(Guid DoctorId,IList<MedicineDetail>? MedicineDetails,DateOnly DateIssued)
 		{
+			this.DoctorId = DoctorId;
 			this.MedicineDetails = MedicineDetails;
 			this.DateIssued = DateIssued;
 		}

@@ -131,7 +131,7 @@ namespace PatientMicroserviceTests.Repository
 			}
 			else
 			{
-				patient.Prescription.Update(medicines.ToList(), issued);
+				patient.Prescription.Update(Guid.NewGuid(), medicines.ToList(), issued);
 			}
 			await repository.SaveChangesAsync(patient);
 		}
