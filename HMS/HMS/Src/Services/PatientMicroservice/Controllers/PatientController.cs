@@ -152,9 +152,9 @@ namespace PatientMicroservice.Controllers
 				var result = await _mediator.Send(command, cancellationToken);
 				return result is null ? NotFound() : Ok(result);
 			}
-			catch (DbUpdateConcurrencyException)
+			catch (DbUpdateConcurrencyException ex)
 			{
-				_logger.LogWarning("{Command} for patient {PatientId} refused: the record changed since it was read.", command.GetType().Name, patientId);
+				_logger.LogWarning(ex, "{Command} for patient {PatientId} refused: the record changed since it was read.", command.GetType().Name, patientId);
 				return Conflict("This patient's record changed while you were saving, so nothing was saved. Reload and try again.");
 			}
 		}
