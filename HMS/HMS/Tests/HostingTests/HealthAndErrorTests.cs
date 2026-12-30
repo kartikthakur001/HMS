@@ -31,7 +31,7 @@ namespace HostingTests
 
 			Assert.Equal(HttpStatusCode.OK, response.StatusCode);
 			Assert.Equal("Healthy", body.GetProperty("status").GetString());
-			Assert.Equal(HealthEndpoints.Version, body.GetProperty("version").GetString());
+			Assert.Equal(HealthEndpoints.BuildCommit, body.GetProperty("version").GetString());
 			Assert.Equal(checks, string.Join(',', body.GetProperty("checks").EnumerateObject().Select(check => check.Name)));
 		}
 

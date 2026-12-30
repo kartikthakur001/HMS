@@ -23,7 +23,7 @@ namespace Hms.Hosting.Health
 		private static readonly TimeSpan CheckTimeout = TimeSpan.FromSeconds(10);
 
 		/// <summary>The commit this build came from, or "unknown". The .NET SDK appends it as "1.0.0+commit".</summary>
-		public static string Version { get; } =
+		public static string BuildCommit { get; } =
 			typeof(HealthEndpoints).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?
 				.InformationalVersion.Split('+').ElementAtOrDefault(1) ?? "unknown";
 
@@ -47,7 +47,7 @@ namespace Hms.Hosting.Health
 		public static void MapHmsHealthChecks(this IEndpointRouteBuilder endpoints)
 		{
 			var health = endpoints.MapGroup("/health").AllowAnonymous().ExcludeFromDescription();
-			health.MapGet("/live", () => Results.Ok(new HealthAnswer(nameof(HealthStatus.Healthy), Version, [])));
+			health.MapGet("/live", () => Results.Ok(new HealthAnswer(nameof(HealthStatus.Healthy), BuildCommit, [])));
 			health.MapGet("/ready", (HealthReports reports, CancellationToken token) => AnswerAsync(reports, Ready, token));
 			health.MapGet("/deploy", (HealthReports reports, CancellationToken token) => AnswerAsync(reports, Deploy, token));
 		}
@@ -57,7 +57,7 @@ namespace Hms.Hosting.Health
 			var report = await reports.GetAsync(tag, cancellationToken);
 			var checks = report.Entries.ToDictionary(entry => entry.Key, entry => entry.Value.Status.ToString());
 			return Results.Json(
-				new HealthAnswer(report.Status.ToString(), Version, checks),
+				new HealthAnswer(report.Status.ToString(), BuildCommit, checks),
 				statusCode: report.Status == HealthStatus.Unhealthy ? StatusCodes.Status503ServiceUnavailable : StatusCodes.Status200OK);
 		}
 
